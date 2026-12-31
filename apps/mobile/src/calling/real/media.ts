@@ -30,6 +30,8 @@ let live: Live | null = null;
 let ready = false;
 let muted = false;
 let speaker = false;
+/** Rejoining the same call must not turn a muted microphone back on. */
+let lastCallId: string | null = null;
 
 /** iPhone only: let WebRTC touch the microphone and speaker only while the system says the call may use them. */
 async function followSystemAudio(): Promise<void> {
@@ -103,8 +105,11 @@ export const realCallMedia: CallMedia = {
   async connect(ticket, handlers) {
     if (!ticket.url) throw new Error('The server gave no audio address. Check ROOMS_MODE on the server.');
     if (live) await close(live);
-    muted = false;
-    speaker = false;
+    if (ticket.callId !== lastCallId) {
+      muted = false;
+      speaker = false;
+      lastCallId = ticket.callId;
+    }
     const call: Live = {
       closing: false,
       room: new Room({
@@ -120,6 +125,7 @@ export const realCallMedia: CallMedia = {
       await prepare();
       watch(call, handlers);
       await call.room.connect(ticket.url, ticket.token, { autoSubscribe: true });
+      // Also publishes nothing yet if muted. Turning the microphone on later publishes it then.
       await call.room.localParticipant.setMicrophoneEnabled(!muted);
     } catch (error) {
       const hungUp = call.closing;

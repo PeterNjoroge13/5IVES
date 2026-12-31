@@ -93,11 +93,13 @@ export class CallLedger {
     return { action: 'track', callId, answerNow: entry.answeredInApp && session.status === 'ringing' };
   }
 
-  outgoing(callId: string, sessionId: string): void {
+  /** Returns a reason if the call already ended while the system was still starting it. */
+  outgoing(callId: string, sessionId: string): EndReason | null {
     const entry = this.entry(callId);
     entry.sessionId = sessionId;
     entry.outgoing = true;
     entry.answered = true;
+    return entry.ended;
   }
 
   /** The system says the person answered. Returns the call to tell the app about, once. */

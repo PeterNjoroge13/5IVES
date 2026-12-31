@@ -26,8 +26,10 @@ const systemReason: Record<EndReason, Calls.CallEndedReason> = {
 const ledger = new CallLedger();
 let handlers: NativeCallHandlers | null = null;
 
+/** The server owns the call, so trouble with the system's screen is worth a note but must never stop a call. */
+const complain = (error: unknown) => console.warn('System call screen:', error instanceof Error ? error.message : 'failed');
 const quietly = (work: Promise<unknown>) => {
-  work.catch((error: unknown) => console.warn('System call screen:', error instanceof Error ? error.message : 'failed'));
+  work.catch(complain);
 };
 
 async function tellConnected(step: ConnectStep): Promise<void> {
@@ -146,7 +148,8 @@ export const realCallUI: NativeCallUI = {
 
   async showOutgoing(person) {
     const sessionId = await Calls.startOutgoingCall({ id: person.friendUid, displayName: person.friendName }, callOptions);
-    ledger.outgoing(person.callId, sessionId);
+    const endedMeanwhile = ledger.outgoing(person.callId, sessionId);
+    if (endedMeanwhile) return Calls.reportCallEnded(sessionId, systemReason[endedMeanwhile]);
     // The "started" event may have come before we knew the ID.
     const session = await Calls.getActiveCallSession();
     if (session?.id === sessionId && session.status === 'connecting') await tellConnected(ledger.started(sessionId));
@@ -164,15 +167,15 @@ export const realCallUI: NativeCallUI = {
    * turns the microphone on only after this, and may put a waiting app to sleep before it.
    */
   async connected(callId) {
-    await tellConnected(ledger.connected(callId));
+    await tellConnected(ledger.connected(callId)).catch(complain);
   },
 
   async ended(callId, reason) {
     const open = ledger.endedByApp(callId, reason);
     if (!open) return;
     // An answer the system is still waiting on has to be settled first.
-    if (open.requestId && Platform.OS === 'ios') await Calls.failIncomingCallConnected(open.sessionId, open.requestId);
-    await Calls.reportCallEnded(open.sessionId, systemReason[reason]);
+    if (open.requestId && Platform.OS === 'ios') await Calls.failIncomingCallConnected(open.sessionId, open.requestId).catch(complain);
+    await Calls.reportCallEnded(open.sessionId, systemReason[reason]).catch(complain);
   },
 
   async setMuted(callId, muted) {
@@ -182,7 +185,7 @@ export const realCallUI: NativeCallUI = {
       await Calls.setMuted(sessionId, muted);
     } catch (error) {
       ledger.muteFailed(callId, muted);
-      throw error;
+      complain(error);
     }
   },
 };

@@ -79,6 +79,11 @@ describe('outgoing calls', () => {
     expect(ledger.connected('c1')).toBeNull();
     expect(ledger.started('s1')).toBeNull();
   });
+  it('notices a call that ended while the system was still starting it', () => {
+    expect(ledger.outgoing('c1', 's1')).toBeNull();
+    ledger.endedByApp('c2', 'ended');
+    expect(ledger.outgoing('c2', 's2')).toBe('ended');
+  });
   it('is a hang up when ended on the system screen, never a decline', () => {
     ledger.outgoing('c1', 's1');
     expect(ledger.endedBySystem('s1')).toEqual({ callId: 'c1', kind: 'hangUp' });
