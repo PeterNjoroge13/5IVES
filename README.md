@@ -26,9 +26,12 @@ Then open http://localhost:4173 in two browser windows. Each window is its own p
 | `npm run typecheck` and `npm run lint` | Types and style |
 | `npm run test:unit` | Matching, time zones, the life of a call, streaks |
 | `npm run test:emulators` | The server and the security rules, on a local database |
-| `npm run test:e2e` | Whole calls between two or three browsers, and a picture of every screen in `e2e/.artifacts/screens` |
+| `npm run test:e2e` | Whole calls between two or three browsers, an account from sign-up to deletion, the website, and a picture of every screen in `e2e/.artifacts/screens` |
+| `npm run test:sound` | A call with real sound through a real LiveKit server. Needs the `livekit-server` program, see the top of `e2e/sound-test.mjs` |
 
-If `test:e2e` can't find a browser, run `npx playwright install chromium` once. Stop the demo before running the last two.
+GitHub runs all but the last on every push, and also compiles the real iPhone and Android apps.
+
+If `test:e2e` can't find a browser, run `npx playwright install chromium` once. Stop the demo before running the last three.
 
 ## How it's organized
 
@@ -37,11 +40,13 @@ apps/mobile       The app: iPhone, Android, and web for local testing
 functions         The server (Firebase Cloud Functions)
 packages/shared   Rules both of them use: matching, calls, streaks, time
 e2e               Browser tests
-scripts           The demo, its made-up people, and a test ring sender
+site              The public website: invite links, privacy, terms
+scripts           The demo, a test ring sender, and tools for running the app
 docs              See below
 ```
 
 - [SETUP_FOR_ME](docs/SETUP_FOR_ME.md): going from this demo to real phones, step by step
+- [RUNNING](docs/RUNNING.md): alerts, backups, reports and closing accounts, once it's live
 - [DEVICE_TESTING](docs/DEVICE_TESTING.md): what to check with two real phones
 - [PLAN](docs/PLAN.md), [DECISIONS](docs/DECISIONS.md), [DESIGN](docs/DESIGN.md): how it works and why
 - [PROGRESS](docs/PROGRESS.md), [BLOCKERS](docs/BLOCKERS.md): where things stand

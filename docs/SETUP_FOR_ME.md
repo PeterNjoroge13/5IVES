@@ -44,7 +44,8 @@ Do this first. The bundle ID is the app's permanent ID with Apple and Google. Af
    - `bundleId`: something only you would use, like `com.yourname.appname`. Use small letters and numbers, with no spaces or dashes
    - `scheme`: one lowercase word, used by links that open the app
    - `slug`: the name in lowercase with dashes
-   - `webOrigin`: leave it until you own a domain
+   - `supportEmail`: an address you read. Privacy, Terms and the website show it
+   - `webOrigin`: leave it. The server's `WEB_ORIGIN` decides where invite links go
 3. Save, then run `npm run typecheck` to make sure everything still works.
 
 ## 2. Create the Firebase project
@@ -138,7 +139,7 @@ Run everything from the project's main folder. The project already includes the 
 |---|---|
 | `PUSH_MODE` | `real` |
 | `ROOMS_MODE` | `livekit` |
-| `WEB_ORIGIN` | Your domain, starting with `https://` and with no slash at the end. Until you have one, use `https://YOUR-PROJECT-ID.web.app` |
+| `WEB_ORIGIN` | `https://YOUR-PROJECT-ID.web.app`, or your own domain once it's connected to Firebase Hosting. No slash at the end |
 | `APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_BUNDLE_ID` | From step 4 |
 | `APNS_ENV` | `sandbox` for an app you put on the phone with Xcode. `production` for TestFlight, the App Store and EAS |
 | `LIVEKIT_URL` | From step 3 |
@@ -156,15 +157,18 @@ Run everything from the project's main folder. The project already includes the 
    The last two ask you to paste the value. Nothing appears while you paste. That's normal.
 4. Deploy:
    ```
-   npx firebase deploy --project YOUR-PROJECT-ID --only firestore:rules,firestore:indexes,functions
+   npx firebase deploy --project YOUR-PROJECT-ID --only firestore:rules,firestore:indexes,functions,hosting
    ```
    - The first time takes several minutes. It may ask to turn on some Google services. Say yes.
    - If it fails with a message about permissions right after turning something on, wait five minutes and run it again.
    - If it asks how long to keep old container images, 1 day is fine.
 5. In the Firebase console, open **Functions**. You should see a list, including `answerCall` and `minuteJob`. Open the logs and check that `minuteJob` runs every minute without errors.
 6. In **Firestore Database > Indexes**, wait until everything says **Enabled**.
+7. Run `npm run smoke -- --project YOUR-PROJECT-ID`. Every line should say `ok`. Do this after every deploy.
 
-There are no automatic deletion (TTL) policies to set up in this version.
+This also puts a small website at `https://YOUR-PROJECT-ID.web.app`, with invite pages, Privacy, Terms and how to delete an account.
+
+The server deletes old planning data by itself. There is nothing to set up for that.
 
 Always include `--project`. Without it, the commands use the pretend project from the demo.
 
@@ -237,7 +241,16 @@ Set `APNS_ENV=production` in `functions/.env` for these builds and deploy again.
 
 `APNS_ENV` is a single setting. If one iPhone got the app from Xcode and another from TestFlight or EAS, only one of them will ring. Use the same kind of build on every iPhone while testing.
 
-## 10. Test
+## 10. Make invite links open the app
+
+Optional. Without it, a link opens the website, which has an "Open in the app" button.
+
+1. Copy `site/.env.example` to `site/.env` and fill in your Apple **Team ID** and the Android **SHA-256** fingerprint. The `keytool` command in step 6 shows it, right under `SHA1`.
+2. Set `APP_LINK_DOMAIN=YOUR-PROJECT-ID.web.app` in `apps/mobile/.env.local`.
+3. In Apple's **Identifiers**, open your app and tick **Associated Domains**.
+4. Deploy again, then run `npx expo prebuild --clean` and build the app again.
+
+## 11. Test
 
 1. Open the app on each phone, sign in, and say yes to notifications and the microphone.
 2. Send a test ring to one phone. `DEVICE_TESTING.md` shows how.
@@ -251,15 +264,15 @@ None of this is needed to use the app with your own phones.
 
 **Both stores**
 
-- **Privacy policy and terms.** Both stores need a public link to a privacy policy. The app only has placeholders. Say what is stored: name, photo, time zone, hours, friends and call history. Say that calls are never recorded. Ask someone qualified to check it.
+- **Privacy policy and terms.** Both stores need a public link. Yours is `https://YOUR-PROJECT-ID.web.app/privacy`. The text describes what the app really does, but nobody qualified has checked it, so the pages say "Draft". Once someone has, set `legalIsDraft` to `false` in `packages/shared/src/legal.ts`.
 - **Deleting an account.** Apple requires a way to [delete the account inside the app](https://developer.apple.com/support/offering-account-deletion-in-your-app). It's in Settings.
-- **Safety.** Blocking and reporting are built in, but nobody reads the reports yet. They're in the `reports` collection in Firestore. Decide who checks it and how often.
-- **A domain.** Invite links need a web page behind them. See "Known gaps".
+- **Safety.** Blocking, reporting and closing accounts are built in. Someone has to read the reports. [RUNNING](RUNNING.md) shows how to get an email for each one.
+- **Store links.** When the app has store pages, put them in `appStoreUrl` and `playStoreUrl` in `brand.ts`. The invite page then stops saying "Coming soon".
 
 **Apple**
 
 - Apps with Google sign-in generally have to offer Sign in with Apple too. Keep both.
-- Apple also asks apps to cut the link with Apple when an account is deleted. See "Known gaps".
+- Apple also asks apps to cut the link with Apple when an account is deleted. The app does this, and needs the Services ID and second key from step 6 to be in Firebase.
 - If an upload is refused with **ITMS-90683** about a camera text, it's because the calling library contains camera code, although the app never uses it. Set `APP_STORE_CAMERA_TEXT` (there's an example in `.env.example`) and build again.
 - You'll be asked about encryption. Calls are encrypted with standard methods. Read Apple's questions and answer for yourself.
 
@@ -267,15 +280,15 @@ None of this is needed to use the app with your own phones.
 
 - **Full-screen calls.** In Play Console, open **App content** and fill in the [full-screen intent declaration](https://support.google.com/googleplay/android-developer/answer/13392821?hl=en). Choose the option about receiving calls. Without approval, Android 14 and later may show calls as a banner until the person allows more.
 - **Foreground service.** On the same page, declare the **phone call** type. Google asks for a short video of a call being started.
-- **Deleting an account.** Google wants the in-app option and also [a web page](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) where people can ask for deletion without the app. That page doesn't exist yet.
+- **Deleting an account.** Google wants the in-app option and also [a web page](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) where people can ask for deletion without the app. Yours is `https://YOUR-PROJECT-ID.web.app/delete-account`.
 - **Testers.** A personal account created after 13 November 2023 needs [12 testers for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en-GB) before it can publish.
 - **Sign-in.** Play signs the app with its own key. Copy that key's SHA-1 from Play Console into Firebase, or Google sign-in will fail for people who install from the store.
 
 ## Known gaps
 
 - **Google sign-in on Android** may need a separate Android client ID, and Expo now recommends a different library for it. Test this early. Until it works, use an iPhone or ask Claude Code to switch the library.
-- **Invite links need hosting.** This project has no hosting set up yet, so a link sent to a real friend leads nowhere. Ask Claude Code to add Firebase Hosting for the web version. To make links open the app directly, you also need your own domain, `APP_LINK_DOMAIN`, and two small files on that domain.
-- **Cutting the link with Apple** when an account is deleted isn't written.
+- **Someone who installs the app from an invite has to open the link again.** The stores don't pass it along. The invite page tells them.
+- **Fake apps.** Firebase App Check, which proves a request comes from the real app, needs Firebase's native library and isn't set up. Every request still needs a sign-in, is checked, and is limited.
 - **Nothing native has run on a phone.**
 
 ## If something goes wrong

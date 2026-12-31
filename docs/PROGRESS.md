@@ -14,6 +14,9 @@ Last updated 2026-12-31. All nine phases are done, except what needs real phones
 - Security rules, including every "must fail" case
 - Two new people going from sign-up to a finished call, in two browsers
 - One "keep talking" vote, no answer, a decline, and "Try someone else" reaching a third browser
+- An account from sign-up to deletion: the website invite, data download, a report, closing the account, an app that is too old
+- A real five-minute call with real sound: two browsers through a real LiveKit server. It ended by itself, 0.2 seconds late (`npm run test:sound -- --real`)
+- The iPhone and Android apps compile, on GitHub, for every push. The iPhone one is a simulator build without signing
 - The content of Apple and Google push messages, LiveKit tokens and webhook signatures
 
 **Seen working locally**
@@ -23,16 +26,17 @@ Last updated 2026-12-31. All nine phases are done, except what needs real phones
 
 **Written, but needs a real phone or account**
 - The phone's own call screen, ringing while locked or closed, push delivery
-- Real sound through LiveKit
+- Real sound between two phones
+- Cutting the link with Apple when an account is deleted
+- Alerts and backups. `RUNNING.md` has the steps
 - Apple and Google sign-in
 - Permission prompts, haptics, native sharing
 - Deploying the server. Nothing has been deployed
 
 **Not done**
-- Hosting for invite links, and links that open the app directly
-- Real privacy policy and terms. The current pages are drafts
+- Someone qualified has to read the privacy policy and terms. They describe what the app does, but are marked as drafts
 - Screen reader and large text checks on a phone
-- Watching a full five-minute call in real time. The tests use 15-second calls and a simulated clock
+- Firebase App Check, which needs Firebase's native library
 
 ## Good next steps
 

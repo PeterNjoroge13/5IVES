@@ -27,3 +27,14 @@ The planner loads every eligible person every 15 minutes. That's fine up to roug
 16. **Demo friends pick up by themselves** when nobody is signed in as them, unless the developer tools say "Do nothing".
 17. **One opaque ID per ring and call.** It's a hash of the date and both people, so planning twice can't make duplicates and the ID reveals nothing.
 18. **Renamed from "Ring" to "Fives"** on 2026-12-31, at the owner's request. Spelled as a word, not "5ives": it reads the way it sounds and is easier to search for. In code, "ring" now only means what a phone does, or the circle on screen.
+
+## Getting ready for real people
+
+19. **How often.** Every day, every few days, or about once a week. It can only lower the number of calls, never raise it above one a day. The weekly choice picks its day at random, so it doesn't settle on the same weekday. Friends can't see it.
+20. **A note per friend, shown during the call.** The brief says the call screen holds nothing but the name, countdown and buttons. This is one quiet line, only if the person wrote one, in space that was already reserved. The "Keep talking?" question replaces it.
+21. **Photos can't be web addresses any more.** A made-up address in a profile would have told its owner when a friend looked, and from where.
+22. **Request limits have two layers.** A cheap one in memory for floods, and exact ones in the database where abuse matters.
+23. **The website is plain pages, not the app's web version.** An invite opens at once, and a page this small can block every outside script.
+24. **Crash reports go to the server's log**, without saying who it was, and disappear after 30 days. No analytics or crash company is involved.
+25. **No admin dashboard.** The brief rules it out. `npm run admin` covers reports, closing accounts and old versions.
+26. **Each cleanup shares a schedule with an existing job**, because Google charges for each schedule after the third.

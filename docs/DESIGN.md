@@ -48,6 +48,8 @@ Defined in `src/ui/theme.ts`. Screens never use a raw hex value. `test/theme.tes
 
 Lamp yellow is the only warm accent. Tomato only ever means hanging up or something that can't be undone. No gradients, no glass, no purple.
 
+People can pick one of five colors for their circle when they have no photo. All five come from this palette and keep the letter easy to read. Light or dark follows the phone unless they choose.
+
 ## Type
 
 - **Bricolage Grotesque** (600, 700): names, headlines and the countdown.
