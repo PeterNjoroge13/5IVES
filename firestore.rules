@@ -1,0 +1,53 @@
+rules_version = '2';
+
+// The app reads what belongs to it and writes nothing. Every change goes through a function.
+// Anything not listed here is closed: scheduledRings, dailySlots, calls/*/private, pairStats, invites,
+// blocks, reports, rateLimits, devices.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function me() {
+      return request.auth.uid;
+    }
+    function signedIn() {
+      return request.auth != null;
+    }
+    function pairWith(uid) {
+      return me() < uid ? me() + '_' + uid : uid + '_' + me();
+    }
+
+    match /users/{uid} {
+      allow get: if signedIn() && me() == uid;
+
+      match /state/call {
+        allow get: if signedIn() && me() == uid;
+      }
+    }
+
+    // Friends, and people with a request between them. One at a time, so nobody can browse.
+    match /publicProfiles/{uid} {
+      allow get: if signedIn()
+        && (me() == uid || exists(/databases/$(database)/documents/friendships/$(pairWith(uid))));
+    }
+
+    match /friendships/{pair} {
+      allow read: if signedIn() && me() in resource.data.members;
+    }
+
+    match /friendPrefs/{uid}/friends/{friend} {
+      allow read: if signedIn() && me() == uid;
+    }
+
+    match /calls/{callId} {
+      allow read: if signedIn() && me() in resource.data.members;
+    }
+
+    match /recaps/{recapId} {
+      allow read: if signedIn() && me() == resource.data.uid;
+    }
+
+    // Only ever written in the emulator, where it stands in for push notifications.
+    match /devOutbox/{uid}/pushes/{push} {
+      allow read: if signedIn() && me() == uid;
+    }
+  }
+}
