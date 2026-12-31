@@ -20,3 +20,9 @@ Newest last. Each one is the simplest option that fits the brief, unless noted.
 ## Where this stops scaling
 
 The planner loads every eligible person every 15 minutes. That's fine up to roughly tens of thousands of people. After that: keep a `nextPlanAt` per person, plan friend-graph clusters in separate tasks, and store hours as UTC ranges that are recalculated when they change.
+
+## Added during the build
+
+15. **Firebase CLI 15, not 16.** Version 16 needs Java 25.
+16. **Demo friends pick up by themselves** when nobody is signed in as them, unless the developer tools say "Do nothing".
+17. **One opaque ID per ring and call.** It's a hash of the date and both people, so planning twice can't make duplicates and the ID reveals nothing.

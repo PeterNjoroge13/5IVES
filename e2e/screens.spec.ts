@@ -13,7 +13,7 @@ for (const colorScheme of ['light', 'dark'] as const)
     expect(screens.length).toBeGreaterThan(50);
     for (const name of screens) {
       await page.goto(`/dev/gallery?show=${name}`);
-      if (name !== 'loading') await expect(page.getByRole('heading').or(page.getByRole('button')).first()).toBeVisible();
+      await expect(page.getByRole('heading').or(page.getByRole('button')).or(page.getByRole('status')).first()).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(250);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);

@@ -41,7 +41,7 @@ Node 24.12+ and Java 21+ are required.
 
 - `npm run demo`: the whole app locally with six demo people
 - `npm run typecheck`, `npm run lint`
-- `npm run test:unit`: pure logic. `npm run test:emulators`: rules and backend. `npm run test:e2e`: two browsers
+- `npm run test:unit`: pure logic. `npm run test:emulators`: rules and backend. `npm run test:e2e`: two browsers. The last two need the demo stopped
 
 ## Conventions
 
