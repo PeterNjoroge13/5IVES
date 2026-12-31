@@ -1,9 +1,11 @@
-import { brand, type Millis } from '@app/shared';
+import { brand, legal, legalIsDraft, legalUpdated, type Millis, type Rhythm } from '@app/shared';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { zoneCity, zoneTime } from '../../lib/format';
+import type { Look } from '../../lib/look';
 import { ids } from '../../lib/testIds';
-import { Button, Confirm, Field, InlineError, InlineLoading, LinkButton, Row, Screen, space, Txt } from '../../ui';
+import { LOOKS, RHYTHMS } from './SettingsView';
+import { Button, Choices, Confirm, Field, InlineError, InlineLoading, LinkButton, Row, Screen, space, Txt } from '../../ui';
 
 /** Used if the phone can't list every zone. */
 const COMMON = [
@@ -63,7 +65,7 @@ export const DeleteAccountView = ({ onDelete, onBack }: { onDelete: () => Promis
   const [error, setError] = useState<string | null>(null);
   return (
     <Screen testID={ids.screen.deleteAccount} title="Delete your account" onBack={onBack} footer={<Button label="Delete my account" kind="danger" onPress={() => { setError(null); setAsking(true); }} testID={ids.deleteAccount.confirm} />}>
-      <Txt>This removes your profile, your friends, your hours and your recaps.</Txt>
+      <Txt>This removes your profile, your friends, your hours, your notes and your recaps.</Txt>
       <Txt style={{ marginTop: space.m }}>Friends keep their own call history, without your name on it.</Txt>
       <Txt c="soft" style={{ marginTop: space.m }}>If you only want some quiet, you can take a break in Settings.</Txt>
       <Confirm
@@ -85,29 +87,31 @@ export const DeleteAccountView = ({ onDelete, onBack }: { onDelete: () => Promis
   );
 };
 
-const LEGAL = {
-  privacy: {
-    title: 'Privacy',
-    parts: [
-      ['Your calls', 'Calls are never recorded or written down. We keep who talked, when, and for how long, so we can show your history.'],
-      ['Who sees you', 'Only your friends, and people you share an invite with, can see your name and photo. There are no public profiles.'],
-      ['What your friends never see', "If you decline, miss a call, take a break or change how often you're paired, your friends aren't told."],
-      ['Leaving', 'Delete your account in Settings and your details are removed.'],
-    ],
-  },
-  terms: {
-    title: 'Terms',
-    parts: [
-      ['Who can join', 'You need to be 18 or older.'],
-      ['Be kind', "Don't harass, threaten or pretend to be someone else. We can close accounts that do."],
-      ['Not for emergencies', `${brand.name} can't call emergency services.`],
-    ],
-  },
-} as const;
-export const LegalView = ({ page, onBack }: { page: keyof typeof LEGAL; onBack: () => void }) => (
-  <Screen testID={ids.screen[page]} title={LEGAL[page].title} onBack={onBack}>
-    <Txt v="small" c="soft" style={{ marginBottom: space.l }}>Draft. The full version will be here before {brand.name} opens to the public.</Txt>
-    {LEGAL[page].parts.map(([heading, text]) => (
+export const RhythmView = ({ value, busy, error, onChoose, onBack }: { value: Rhythm; busy?: boolean; error?: string | null; onChoose: (r: Rhythm) => void; onBack: () => void }) => (
+  <Screen testID={ids.screen.rhythm} title="How often?" onBack={onBack}>
+    <Txt c="soft" style={{ marginBottom: space.m }}>Never more than once a day, and only in your hours. Your friends can&apos;t see this.</Txt>
+    {error ? <Txt c="dangerText" role="alert" style={{ marginBottom: space.l }}>{error}</Txt> : null}
+    <Choices<Rhythm>
+      label="How often"
+      value={value}
+      disabled={busy}
+      onChange={onChoose}
+      testID={ids.rhythm.option}
+      options={(['daily', 'some', 'weekly'] as const).map((id) => ({ id, title: RHYTHMS[id] }))}
+    />
+  </Screen>
+);
+
+export const LookView = ({ value, onChoose, onBack }: { value: Look; onChoose: (l: Look) => void; onBack: () => void }) => (
+  <Screen testID={ids.screen.look} title="Light or dark" onBack={onBack}>
+    <Choices<Look> label="Light or dark" value={value} onChange={onChoose} testID={ids.look.option} options={(['auto', 'light', 'dark'] as const).map((id) => ({ id, title: LOOKS[id] }))} />
+  </Screen>
+);
+
+export const LegalView = ({ page, onBack }: { page: 'privacy' | 'terms'; onBack: () => void }) => (
+  <Screen testID={ids.screen[page]} title={legal[page].title} onBack={onBack}>
+    <Txt v="small" c="soft" style={{ marginBottom: space.l }}>{legalIsDraft ? `Draft. The final version will be here before ${brand.name} opens to the public.` : `Last changed ${legalUpdated}.`}</Txt>
+    {legal[page].parts.map(([heading, text]) => (
       <View key={heading} style={{ marginBottom: space.xl }}>
         <Txt v="heading">{heading}</Txt>
         <Txt style={{ marginTop: space.xs }}>{text}</Txt>

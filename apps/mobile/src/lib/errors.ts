@@ -1,6 +1,7 @@
 import type { AppErrorCode } from '@app/shared';
 
 const WORDS: Record<AppErrorCode, string> = {
+  closed: 'This account has been closed.',
   signedOut: 'Please sign in again.',
   invalid: "Something in there doesn't look right. Check it and try again.",
   notAllowed: "That isn't available right now.",

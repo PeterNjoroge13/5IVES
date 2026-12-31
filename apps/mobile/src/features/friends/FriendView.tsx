@@ -4,12 +4,13 @@ import { View } from 'react-native';
 import type { Friend } from '../../lib/data';
 import { firstName } from '../../lib/format';
 import { ids } from '../../lib/testIds';
+import { NoteField } from './NoteField';
 import { Avatar, Button, Choices, Confirm, Hairline, PhoneIcon, Row, Screen, space, Txt } from '../../ui';
 
 const plural = (n: number, one: string, many = `${one}s`) => (n === 1 ? one : many);
 
 export const FriendView = ({
-  friend, now, zone, calling, callError, savingFrequency, onBack, onCall, onFrequency, onRemove, onBlock, onReport,
+  friend, now, zone, calling, callError, savingFrequency, onBack, onCall, onFrequency, onNote, onRemove, onBlock, onReport,
 }: {
   friend: Friend;
   now: Millis;
@@ -20,6 +21,7 @@ export const FriendView = ({
   onBack: () => void;
   onCall: () => void;
   onFrequency: (f: Frequency) => void;
+  onNote: (note: string) => Promise<void>;
   /** Reject with a sentence to keep the dialog open. */
   onRemove: () => Promise<void>;
   onBlock: () => Promise<void>;
@@ -50,7 +52,7 @@ export const FriendView = ({
   };
   return (
     <Screen testID={ids.screen.friend} onBack={onBack}>
-      <Avatar uid={friend.uid} name={friend.name} photoURL={friend.photoURL} size={96} />
+      <Avatar uid={friend.uid} name={friend.name} photoURL={friend.photoURL} tint={friend.tint} size={96} />
       <Txt v="title" style={{ marginTop: space.l }}>{friend.name}</Txt>
       <Txt c="soft" style={{ marginTop: space.xs, marginBottom: space.xl }}>{sinceTalked(f.lastTalkedAt, now, zone)}</Txt>
       <Button label={`Call ${name} now`} icon={PhoneIcon} busy={calling} onPress={onCall} testID={ids.friend.callNow} />
@@ -67,6 +69,8 @@ export const FriendView = ({
           <Hairline />
         </View>
       ) : null}
+
+      <NoteField note={friend.note ?? ''} name={name} onSave={onNote} />
 
       <Txt v="heading" style={{ marginTop: space.xxl }}>How often?</Txt>
       <Txt v="small" c="soft" style={{ marginTop: space.xs }}>Only you can see this.</Txt>

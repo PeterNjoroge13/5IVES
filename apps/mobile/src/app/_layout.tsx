@@ -12,32 +12,40 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { CallProvider } from '../features/call/CallProvider';
 import { useInviteAfterSetup } from '../features/invite/useInviteAfterSetup';
+import { UpdateGate } from '../features/UpdateGate';
 import { AuthProvider, useAuth } from '../lib/auth';
 import { DataProvider, useData } from '../lib/data';
 import { env } from '../lib/env';
 import { useFlow } from '../lib/flow';
+import { useDarkWanted, useLookReady } from '../lib/look';
+import { watchForProblems } from '../lib/problems';
 import { Loading, NoticeHost, OfflineBar, useColors } from '../ui';
 import { useWebStyles } from '../ui/WebStyles';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+watchForProblems();
 export { ErrorBoundary } from '../features/ErrorBoundary';
 
 export default function RootLayout() {
   const [fontsReady, fontError] = useFonts({ BricolageGrotesque_600SemiBold, BricolageGrotesque_700Bold, InstrumentSans_400Regular, InstrumentSans_500Medium, InstrumentSans_600SemiBold });
   const ready = fontsReady || !!fontError;
+  const lookReady = useLookReady();
+  const dark = useDarkWanted();
   useWebStyles();
   useEffect(() => {
-    if (ready) void SplashScreen.hideAsync().catch(() => undefined);
-  }, [ready]);
-  if (!ready) return null;
+    if (ready && lookReady) void SplashScreen.hideAsync().catch(() => undefined);
+  }, [ready, lookReady]);
+  if (!ready || !lookReady) return null;
   return (
     <SafeAreaProvider>
       <AuthProvider>
         <DataProvider>
-          <StatusBar style="auto" />
+          <StatusBar style={dark ? 'light' : 'dark'} />
           <Frame>
             <CallProvider>
-              <Pages />
+              <UpdateGate>
+                <Pages />
+              </UpdateGate>
             </CallProvider>
           </Frame>
         </DataProvider>
@@ -92,6 +100,8 @@ const Pages = () => {
         <Stack.Screen name="settings/time-zone" />
         <Stack.Screen name="settings/pause" />
         <Stack.Screen name="settings/blocked" />
+        <Stack.Screen name="settings/rhythm" />
+        <Stack.Screen name="settings/look" />
         <Stack.Screen name="settings/delete" />
       </Stack.Protected>
       <Stack.Protected guard={env.backend === 'emulator'} redirectTo="index">

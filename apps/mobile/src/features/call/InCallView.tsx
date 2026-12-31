@@ -21,8 +21,10 @@ const ringsOf = (phase: SessionView['phase']): RingsMode =>
   phase === 'active' ? 'joined' : phase === 'connecting' ? 'touching' : phase === 'ending' ? 'parted' : 'ringing';
 
 /** Name, rings, time, three buttons. Every changing part has its space reserved, so nothing jumps. */
-export const InCallView = ({ friend, state, now, level = 0, onKeepTalking, onMute, onSpeaker, onHangUp }: {
+export const InCallView = ({ friend, note, state, now, level = 0, onKeepTalking, onMute, onSpeaker, onHangUp }: {
   friend: CallFace;
+  /** My own reminder, in the space the questions use. They always win. */
+  note?: string;
   state: InCallState;
   now: Millis;
   level?: number;
@@ -86,6 +88,8 @@ export const InCallView = ({ friend, state, now, level = 0, onKeepTalking, onMut
             <Txt v="heading" center>One more minute</Txt>
             <Txt v="small" c="soft" center>That was a good long one. Time to say goodbye.</Txt>
           </View>
+        ) : active && note ? (
+          <Txt c="soft" center numberOfLines={4} testID={ids.call.note}>{note}</Txt>
         ) : null}
       </View>
     </Screen>

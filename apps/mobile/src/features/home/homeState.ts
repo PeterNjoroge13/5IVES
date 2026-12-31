@@ -10,7 +10,8 @@ export type HomeState =
   | { kind: 'missed'; friendUid: string; canCallBack: boolean }
   | { kind: 'noHours' }
   | { kind: 'hoursOver' }
-  | { kind: 'waiting' };
+  /** `someDay` when they asked for less than one a day. It says nothing about today. */
+  | { kind: 'waiting'; someDay?: boolean };
 
 export const homeState = (i: {
   uid: string;
@@ -41,5 +42,5 @@ export const homeState = (i: {
   if (i.noOverlap && i.friendUids.every((f) => i.noOverlap?.includes(f))) return { kind: 'noHours' };
   const midnight = DateTime.fromMillis(now, { zone: me.timeZone }).plus({ days: 1 }).startOf('day').toMillis();
   if (availabilityIntervals(me.availability, me.timeZone, now, midnight).length === 0) return { kind: 'hoursOver' };
-  return { kind: 'waiting' };
+  return me.rhythm && me.rhythm !== 'daily' ? { kind: 'waiting', someDay: true } : { kind: 'waiting' };
 };

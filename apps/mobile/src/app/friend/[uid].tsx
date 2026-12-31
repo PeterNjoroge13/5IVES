@@ -48,6 +48,9 @@ export default function FriendPage() {
           .catch((e: unknown) => notify(toAppError(e).message))
           .finally(() => setWanted(null));
       }}
+      onNote={async (note) => {
+        await call('setFriendNote', { friendUid: uid, note });
+      }}
       onRemove={leave('removeFriend', `${firstName(friend.name)} is removed.`)}
       onBlock={leave('blockUser', `${firstName(friend.name)} is blocked.`)}
       onReport={() => router.push(`/report/${uid}`)}

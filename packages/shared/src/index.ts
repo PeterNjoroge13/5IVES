@@ -8,3 +8,6 @@ export * from './recap';
 export * from './call';
 export * from './api';
 export * from './words';
+export * from './rhythm';
+export * from './version';
+export * from './legal';

@@ -12,6 +12,9 @@ export interface TimeWindow {
 /** A window belongs to the weekday on which it starts. */
 export type Availability = Record<Weekday, TimeWindow[]>;
 
+/** How often a person wants their automatic five. Only they can see it. */
+export type Rhythm = 'daily' | 'some' | 'weekly';
+
 export type Frequency = 'more' | 'normal' | 'less' | 'never';
 
 /** users/{uid}: readable by the owner only. */
@@ -35,12 +38,17 @@ export interface UserDoc {
   /** Quiet notifications such as "Want to call back?". Incoming calls are not affected. */
   notificationsEnabled: boolean;
   plan: 'free';
+  /** Missing means "daily". */
+  rhythm?: Rhythm;
+  /** Which avatar color they picked, from 0. Missing means one is chosen from their ID. */
+  tint?: number | null;
 }
 
 /** publicProfiles/{uid}: readable by the owner, friends and people with a pending request. */
 export interface PublicProfile {
   displayName: string;
   photoURL: string | null;
+  tint?: number | null;
 }
 
 export type PushKind = 'apnsVoip' | 'fcm' | 'local';
@@ -78,7 +86,10 @@ export interface PairStatsDoc {
 
 /** friendPrefs/{uid}/friends/{friendUid}: readable by the owner only. */
 export interface FriendPrefDoc {
-  frequency: Frequency;
+  /** Missing means "normal". */
+  frequency?: Frequency;
+  /** Something to bring up next time. Only the person who wrote it can see it. */
+  note?: string;
 }
 
 /** invites/{code}: server only. */
@@ -186,6 +197,11 @@ export interface RecapDoc {
   mostCalled: string;
   /** The longest silence a call ended. Null if there were only first calls. */
   longestGap: { uid: string; displayName: string; days: number } | null;
+}
+
+/** config/app: readable by anyone. Lets an app that is too old to work say so. */
+export interface AppConfigDoc {
+  minVersion?: { ios?: string; android?: string; web?: string };
 }
 
 /** Stands in for a deleted person in old calls and other people's recaps. */

@@ -15,10 +15,10 @@ export default function Profile() {
     <ProfileView
       setup={false}
       uid={uid}
-      initial={{ name: me.displayName, photoURL: me.photoURL }}
+      initial={{ name: me.displayName, photoURL: me.photoURL, tint: me.tint ?? null }}
       pickPhoto={pickPhoto}
       onSave={async (d) => {
-        await call('updateProfile', { displayName: d.name, ...(d.photoURL !== me.photoURL && { photoURL: d.photoURL }) });
+        await call('updateProfile', { displayName: d.name, tint: d.tint ?? null, ...(d.photoURL !== me.photoURL && { photoURL: d.photoURL }) });
         notify('Saved.');
         back();
       }}

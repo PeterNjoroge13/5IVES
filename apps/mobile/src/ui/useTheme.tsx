@@ -1,13 +1,13 @@
 import { createContext, use, type ReactNode } from 'react';
-import { useColorScheme } from 'react-native';
+import { useDarkWanted } from '../lib/look';
 import { palettes, type Palette } from './theme';
 
 const Forced = createContext<Palette | null>(null);
-/** Colors for the current light or dark setting. */
+/** Colors for the current look. */
 export const useColors = (): Palette => {
-  const scheme = useColorScheme();
+  const dark = useDarkWanted();
   const forced = use(Forced);
-  return forced ?? (scheme === 'dark' ? palettes.dark : palettes.light);
+  return forced ?? (dark ? palettes.dark : palettes.light);
 };
 export const useIsDark = (): boolean => useColors().bg === palettes.dark.bg;
 

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { homeState } from '../src/features/home/homeState';
 import { recapScene } from '../src/features/recap/scene';
 import { toAppError } from '../src/lib/errors';
+import { placeOf, scrub } from '../src/lib/scrub';
 import { clockLeft, clockSoFar, hoursSummary, resumeTime, spokenLeft, timeLabel } from '../src/lib/format';
 
 const zone = 'America/New_York';
@@ -83,5 +84,20 @@ describe('recap picture', () => {
   });
   it('keeps every ring on the card', () => {
     for (const s of recapScene(recap, true)) if (s.kind === 'ring') expect(s.x + s.r).toBeLessThanOrEqual(1080 - 80);
+  });
+});
+describe('fewer calls than one a day', () => {
+  it('says any day, never whether today is one', () => {
+    expect(see({ me: { ...me, rhythm: 'weekly' } })).toEqual({ kind: 'waiting', someDay: true });
+    expect(see({ me: { ...me, rhythm: 'daily' } })).toEqual({ kind: 'waiting' });
+  });
+});
+describe('crash reports', () => {
+  it('leave out who it was', () => {
+    const text = scrub('Failed for ann.lee@example.com at users/abcDEF1234567890abcDEF12345 with data:image/jpeg;base64,AAAA in Home.tsx:12', 500);
+    expect(text).toBe('Failed for [email] at users/[id] with [picture] in Home.tsx:12');
+    expect(scrub('x'.repeat(900), 500)).toHaveLength(500);
+    expect(placeOf('/friend/abc123?x=1')).toBe('/friend');
+    expect(placeOf('/')).toBe('/');
   });
 });

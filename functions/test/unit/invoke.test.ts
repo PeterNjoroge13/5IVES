@@ -3,6 +3,7 @@ import { api } from '@app/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Ctx } from '../../src/core/ctx';
 import { devHandlers, handlers, invoke } from '../../src/invoke';
+import { PER_MINUTE } from '../../src/throttle';
 import { makePush, makeRooms, makeTasks } from '../../src/services';
 import { RealPush } from '../../src/services/push';
 import { CloudTasks } from '../../src/services/tasks';
@@ -14,6 +15,7 @@ const ctx =
   () =>
     ({
       isLocal,
+      now: () => 1_800_000_000_000,
       db: {
         doc: () => {
           throw new Error('secret database detail at 10.0.0.1');
@@ -30,11 +32,11 @@ describe('the door every request comes through', () => {
   it('has a handler for each function in the contract', () => {
     expect(Object.keys(handlers).sort()).toEqual(Object.keys(api).sort());
   });
-  it('needs a signed-in person for everything except looking at an invite', async () => {
+  it('needs a signed-in person for everything except looking at an invite and reporting a crash', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     for (const name of Object.keys(api) as (keyof typeof api)[]) {
       const e = await fail(invoke(ctx(), name, null, {}));
-      if (name === 'previewInvite') expect(e?.code).toBe('invalid-argument');
+      if (name === 'previewInvite' || name === 'reportProblem') expect(e?.code).toBe('invalid-argument');
       else
         expect(e).toMatchObject({
           code: 'unauthenticated',
@@ -72,6 +74,19 @@ describe('the door every request comes through', () => {
     });
     expect(JSON.stringify(e)).not.toContain('10.0.0.1');
     expect(log).toHaveBeenCalled();
+  });
+  it('slows down a flood from one person without slowing down anyone else', async () => {
+    const word = async (uid: string) =>
+      ((await fail(invoke(ctx(), 'setPaused', uid, { pause: 'forever' })))?.details as { code: string }).code;
+    for (let i = 0; i < PER_MINUTE.person; i++) expect(await word('flood')).toBe('invalid');
+    expect(await word('flood')).toBe('slowDown');
+    expect(await word('someone-else')).toBe('invalid');
+  });
+  it('writes a crash to the log without saying who it happened to', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const crash = { message: 'x is undefined', stack: 'at y', where: '/home', version: '1.0.0', platform: 'ios' };
+    await expect(invoke(ctx(), 'reportProblem', null, crash, '192.0.2.7')).resolves.toEqual({ ok: true });
+    expect(log).toHaveBeenCalledWith('APP PROBLEM', crash);
   });
   it('refuses the developer tools outside the emulator', async () => {
     for (const name of Object.keys(devHandlers) as (keyof typeof devHandlers)[])

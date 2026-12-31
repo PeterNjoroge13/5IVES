@@ -41,6 +41,9 @@ beforeAll(async () => {
     'blocks/bob_ann': { blocker: 'bob', blocked: 'ann' },
     'reports/x': { reporter: 'bob', about: 'ann' },
     'rateLimits/callback_ann': { uids: ['ann'] },
+    'suspensions/ann': { why: 'x' },
+    'config/app': { minVersion: { ios: '1.0.0' } },
+    'config/other': { secret: true },
     'recaps/ann_202612': { uid: 'ann', month: '2026-12' },
     'devOutbox/ann/pushes/p1': { type: 'note' },
     'callTimings/c1': { ringMs: 1 },
@@ -85,6 +88,9 @@ describe('what belongs to me', () => {
   it('a missing call state is an empty answer, not an error', async () => {
     await assertSucceeds(read('bob', 'users/bob/state/call'));
   });
+  it('the oldest version that still works is no secret, even before signing in', async () => {
+    await assertSucceeds(read(null, 'config/app'));
+  });
   it('someone with a pending request sees my name', async () => {
     await assertSucceeds(read('pam', 'publicProfiles/ann'));
   });
@@ -124,6 +130,8 @@ describe("what doesn't", () => {
     'blocks/bob_ann',
     'reports/x',
     'rateLimits/callback_ann',
+    'suspensions/ann',
+    'config/other',
     'users/ann/devices/device-main',
     'callTimings/c1',
     'devSettings/timing',
@@ -176,6 +184,7 @@ describe('writing', () => {
     'blocks/bob_ann',
     'reports/x',
     'pairStats/ann_bob',
+    'config/app',
     'devOutbox/ann/pushes/p1',
   ])('the app can never write %s', async (path) => {
     const ref = doc(as('ann'), path);

@@ -9,6 +9,7 @@ export const ids = {
     pause: 'screen-pause', blocked: 'screen-blocked', privacy: 'screen-privacy', terms: 'screen-terms',
     deleteAccount: 'screen-delete-account', recap: 'screen-recap',
     incoming: 'screen-incoming', inCall: 'screen-in-call', afterCall: 'screen-after-call', gallery: 'screen-gallery',
+    rhythm: 'screen-rhythm', look: 'screen-look', update: 'screen-update',
   },
   back: 'btn-back',
   retry: 'btn-retry',
@@ -18,7 +19,7 @@ export const ids = {
   tab: { home: 'tab-home', friends: 'tab-friends', settings: 'tab-settings' },
   welcome: { start: 'btn-get-started' },
   signIn: { apple: 'btn-sign-in-apple', google: 'btn-sign-in-google', person: (uid: string) => `btn-sign-in-${uid}`, newPerson: 'btn-sign-in-new' },
-  you: { name: 'input-name', photo: 'btn-photo', removePhoto: 'btn-remove-photo', adult: 'check-adult', next: 'btn-you-next' },
+  you: { name: 'input-name', photo: 'btn-photo', removePhoto: 'btn-remove-photo', tint: (n: number) => `choice-color-${n}`, adult: 'check-adult', next: 'btn-you-next' },
   hours: {
     preset: (id: string) => `choice-hours-${id}`,
     addWindow: (day: string) => `btn-add-hours-${day}`,
@@ -46,12 +47,17 @@ export const ids = {
   friend: {
     callNow: 'btn-call-now', frequency: (f: string) => `choice-frequency-${f}`,
     remove: 'btn-remove-friend', block: 'btn-block-friend', report: 'btn-report-friend',
+    note: 'input-note', saveNote: 'btn-save-note',
   },
   report: { reason: (r: string) => `choice-reason-${r}`, details: 'input-report-details', send: 'btn-report-send', block: 'btn-report-block', done: 'btn-report-done' },
   settings: {
     profile: 'row-profile', hours: 'row-hours', timeZone: 'row-time-zone', pause: 'row-pause', notifications: 'switch-notifications',
     recaps: 'row-recaps', blocked: 'row-blocked', privacy: 'row-privacy', terms: 'row-terms', signOut: 'btn-sign-out', deleteAccount: 'row-delete-account',
+    rhythm: 'row-rhythm', look: 'row-look', download: 'row-download-data',
   },
+  rhythm: { option: (r: string) => `choice-rhythm-${r}` },
+  look: { option: (l: string) => `choice-look-${l}` },
+  update: { go: 'btn-update' },
   profile: { save: 'btn-profile-save' },
   timeZone: { search: 'input-time-zone', device: 'btn-time-zone-device', option: (zone: string) => `option-zone-${zone}` },
   pause: { option: (p: string) => `choice-pause-${p}` },
@@ -60,7 +66,7 @@ export const ids = {
   recap: { share: 'btn-recap-share', names: 'switch-recap-names', card: 'recap-card' },
   call: {
     answer: 'btn-answer', decline: 'btn-decline', mute: 'btn-mute', speaker: 'btn-speaker', hangUp: 'btn-hang-up',
-    status: 'call-status', clock: 'call-clock', keepTalking: 'btn-keep-talking', gotIt: 'keep-talking-got-it',
+    status: 'call-status', note: 'call-note', clock: 'call-clock', keepTalking: 'btn-keep-talking', gotIt: 'keep-talking-got-it',
     outcome: 'after-call-outcome', streak: 'after-call-streak', done: 'btn-call-done', tryElse: 'btn-try-someone-else', maybeTomorrow: 'btn-maybe-tomorrow',
   },
   dev: {

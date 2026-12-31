@@ -19,11 +19,11 @@ export const availabilitySchema = z.strictObject(
   Object.fromEntries(WEEKDAYS.map((d) => [d, dayWindows])) as Record<(typeof WEEKDAYS)[number], typeof dayWindows>,
 );
 export const displayNameSchema = z.string().trim().min(1, 'Add your name').max(40, 'That name is a little long');
-/** A small picture stored inline, or an https address from a sign-in provider. */
+/** A small picture stored inline. Never a web address: loading one would tell its owner who is looking, and from where. */
 export const photoSchema = z
   .string()
   .max(LIMITS.photoMaxChars)
-  .regex(/^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+|https:\/\/\S+)$/)
+  .regex(/^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$/)
   .nullable();
 const timeZone = z.string().max(64).refine(isValidTimeZone, 'Unknown time zone');
 const none = z.strictObject({});
@@ -43,17 +43,20 @@ export const api = {
     photoURL: photoSchema.optional(),
     timeZone: timeZone.optional(),
     notificationsEnabled: z.boolean().optional(),
+    tint: z.number().int().min(0).max(LIMITS.tints - 1).nullable().optional(),
   }),
+  setRhythm: z.strictObject({ rhythm: z.enum(['daily', 'some', 'weekly']) }),
   updateAvailability: z.strictObject({ availability: availabilitySchema }),
   setPaused: z.strictObject({ pause: z.enum(['off', 'day', 'week', 'indefinite']) }),
   skipToday: z.strictObject({ skip: z.boolean() }),
   createInvite: none,
-  /** The only one that works signed out. */
+  /** Works signed out. */
   previewInvite: z.strictObject({ code }),
   redeemInvite: z.strictObject({ code }),
   respondToFriendRequest: z.strictObject({ friendUid: uid, accept: z.boolean() }),
   removeFriend: byFriend,
   setFriendFrequency: z.strictObject({ friendUid: uid, frequency: z.enum(['more', 'normal', 'less', 'never']) }),
+  setFriendNote: z.strictObject({ friendUid: uid, note: z.string().trim().max(LIMITS.noteMaxChars, 'That note is a little long') }),
   /** Which friends share no hours with me. Says nothing about pauses. */
   getSharedHours: none,
   registerDevice: z.strictObject({
@@ -79,6 +82,16 @@ export const api = {
     reason: z.enum(['harassment', 'inappropriate', 'impersonation', 'other']),
     details: z.string().trim().max(1000),
   }),
+  /** Everything kept about me, for me. */
+  exportMyData: none,
+  /** Works signed out. A crash, described without saying who it happened to. */
+  reportProblem: z.strictObject({
+    message: z.string().max(500),
+    stack: z.string().max(4000),
+    where: z.string().max(100),
+    version: z.string().max(40),
+    platform: z.enum(['ios', 'android', 'web']),
+  }),
   deleteAccount: z.strictObject({ confirm: z.literal(true) }),
 } as const;
 
@@ -98,6 +111,7 @@ interface Ok {
 export interface ApiOutput {
   completeOnboarding: Ok;
   updateProfile: Ok;
+  setRhythm: Ok;
   updateAvailability: Ok;
   setPaused: Ok;
   skipToday: Ok;
@@ -107,6 +121,7 @@ export interface ApiOutput {
   respondToFriendRequest: Ok;
   removeFriend: Ok;
   setFriendFrequency: Ok;
+  setFriendNote: Ok;
   getSharedHours: { noOverlap: string[] };
   registerDevice: Ok;
   unregisterDevice: Ok;
@@ -121,12 +136,14 @@ export interface ApiOutput {
   unblockUser: Ok;
   listBlocked: { people: { uid: string; displayName: string }[] };
   reportUser: Ok;
+  exportMyData: { file: string };
+  reportProblem: Ok;
   deleteAccount: Ok;
 }
 
 /** Sent as `details.code` on an error, so the app can react without reading the sentence. */
 export type AppErrorCode =
-  | 'signedOut' | 'invalid' | 'notAllowed' | 'notFound' | 'slowDown'
+  | 'closed' | 'signedOut' | 'invalid' | 'notAllowed' | 'notFound' | 'slowDown'
   | 'inviteInvalid' | 'inviteOwn' | 'alreadyFriends'
   | 'tooLate' | 'otherDevice' | 'unreachable' | 'nobodyFree' | 'fallbackUsed' | 'busy' | 'unexpected';
 

@@ -102,6 +102,7 @@ export const deleteAccount = async (ctx: Ctx, uid: string): Promise<{ ok: true }
     await db.recursiveDelete(db.doc(`devOutbox/${uid}`));
   }
   await db.recursiveDelete(db.doc(`friendPrefs/${uid}`));
+  await db.doc(`suspensions/${uid}`).delete();
   await r.profile(uid).delete();
   await db.recursiveDelete(r.user(uid));
 

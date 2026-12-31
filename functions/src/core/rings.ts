@@ -8,6 +8,8 @@ import {
   otherMember,
   pairId,
   planRings,
+  RHYTHM_REACH_DAYS,
+  rhythmAllows,
   scorePair,
   sortPair,
   type AudioTicket,
@@ -117,10 +119,19 @@ export const cancelPlanned = async (ctx: Ctx, uid: string, friendUid?: string): 
 export const planAll = async (ctx: Ctx): Promise<number> => {
   const { db } = ctx;
   const now = ctx.now();
-  const [users, planned] = await Promise.all([
+  const [users, planned, slots] = await Promise.all([
     db.collection('users').where('onboardingComplete', '==', true).get(),
     db.collection('scheduledRings').where('status', '==', 'planned').get(),
+    db
+      .collection('dailySlots')
+      .where('scheduledFor', '>', now - (RHYTHM_REACH_DAYS + 1) * DAY)
+      .get(),
   ]);
+  const datesOf = new Map<string, string[]>();
+  for (const d of slots.docs) {
+    const s = d.data() as DailySlotDoc;
+    datesOf.set(s.uid, [...(datesOf.get(s.uid) ?? []), s.localDate]);
+  }
   const people = new Map(users.docs.map((d) => [d.id, d.data() as UserDoc]));
   const outdated = planned.docs.filter((d) => {
     const ring = d.data() as ScheduledRingDoc;
@@ -131,21 +142,19 @@ export const planAll = async (ctx: Ctx): Promise<number> => {
         !u ||
         !isReachable(ctx, u) ||
         !canRingAt(u, ring.scheduledFor) ||
-        localDate(ring.scheduledFor, u.timeZone) !== ring.localDates[i]
+        localDate(ring.scheduledFor, u.timeZone) !== ring.localDates[i] ||
+        !rhythmAllows(u.rhythm, uid, ring.localDates[i] as string, datesOf.get(uid) ?? [])
       );
     });
   });
   await eachSafely('Calling off a ring', outdated, (d) => cancelRing(ctx, d.id));
 
-  const [friendships, prefs, stats, blocks, slots] = await Promise.all([
+  const calledOff = new Set(outdated.map((d) => d.id));
+  const [friendships, prefs, stats, blocks] = await Promise.all([
     db.collection('friendships').where('status', '==', 'accepted').get(),
     db.collectionGroup('friends').get(),
     db.collection('pairStats').get(),
     db.collection('blocks').get(),
-    db
-      .collection('dailySlots')
-      .where('scheduledFor', '>', now - 2 * DAY)
-      .get(),
   ]);
   const blocked = new Set(
     blocks.docs.map((d) => d.data() as BlockDoc).map((b) => pairId(b.blocker, b.blocked)),
@@ -154,7 +163,7 @@ export const planAll = async (ctx: Ctx): Promise<number> => {
   const prefMap: Record<string, Record<string, Frequency>> = {};
   for (const d of prefs.docs) {
     const owner = d.ref.parent.parent?.id;
-    if (owner) (prefMap[owner] ??= {})[d.id] = (d.data() as FriendPrefDoc).frequency;
+    if (owner) (prefMap[owner] ??= {})[d.id] = (d.data() as FriendPrefDoc).frequency ?? 'normal';
   }
   const history: Parameters<typeof planRings>[0]['history'] = {};
   for (const d of friendships.docs)
@@ -172,7 +181,9 @@ export const planAll = async (ctx: Ctx): Promise<number> => {
     })),
     prefs: prefMap,
     history,
-    existingSlots: slots.docs.map((d) => d.data() as DailySlotDoc),
+    existingSlots: slots.docs
+      .map((d) => d.data() as DailySlotDoc)
+      .filter((s) => s.status !== 'planned' || !calledOff.has(s.ringId)),
     now,
     rng: ctx.rng,
   });
@@ -305,6 +316,12 @@ export const tryFallback = async (
       const date = localDate(t, them.timeZone);
       const near = await nearbySlots(ctx, tx, friend, date);
       if (near.day?.status === 'rung' || tooClose(near.others, t)) return null;
+      if (them.rhythm && them.rhythm !== 'daily') {
+        // They asked for fewer calls. That counts here too.
+        const theirs = await tx.get(db.collection('dailySlots').where('uid', '==', friend));
+        const dates = theirs.docs.map((d) => (d.data() as DailySlotDoc).localDate);
+        if (!rhythmAllows(them.rhythm, friend, date, dates)) return null;
+      }
       // Their own planned ring gives way, and the third person goes back to the planner.
       const cancelPlan = near.day ? await prepareCancel(ctx, tx, near.day.ringId) : null;
 

@@ -1,7 +1,8 @@
-import type { AppErrorCode } from '@app/shared';
+import { brand, type AppErrorCode } from '@app/shared';
 
 /** What people read. Short, plain, and never anyone's fault. */
 const MESSAGES: Record<AppErrorCode, string> = {
+  closed: `This account has been closed. If you think that's a mistake, write to ${brand.supportEmail}.`,
   signedOut: 'Please sign in again.',
   invalid: "Something there doesn't look right. Check it and try again.",
   notAllowed: "You can't do that here.",

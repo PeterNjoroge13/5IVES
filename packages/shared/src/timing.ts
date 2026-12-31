@@ -49,4 +49,6 @@ export const LIMITS = {
   inviteTtlMs: 14 * 24 * 60 * M,
   inviteMaxUses: 10,
   photoMaxChars: 80_000,
+  noteMaxChars: 200,
+  tints: 5,
 } as const;

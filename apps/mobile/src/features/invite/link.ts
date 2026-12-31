@@ -2,9 +2,9 @@ import { brand } from '@app/shared';
 import { Platform, Share } from 'react-native';
 import { env } from '../../lib/env';
 
-/** On this computer the link has to open this computer's app. */
-export const inviteUrl = (code: string): string =>
-  `${Platform.OS === 'web' && env.backend === 'emulator' ? window.location.origin : brand.webOrigin}/i/${code}`;
+/** The server knows its own address. On this computer the link has to open this computer's app. */
+export const inviteUrl = ({ code, url }: { code: string; url: string }): string =>
+  Platform.OS === 'web' && env.backend === 'emulator' ? `${window.location.origin}/i/${code}` : url;
 
 const message = (url: string) => `Let's talk more. ${brand.name} calls us both at the same moment, once a day, for five minutes. ${url}`;
 

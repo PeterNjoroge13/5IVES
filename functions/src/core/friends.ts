@@ -180,7 +180,18 @@ export const setFriendFrequency = async (ctx: Ctx, uid: string, i: ApiInput<'set
   await ctx.db.runTransaction(async (tx) => {
     const f = (await tx.get(r.friendship(uid, i.friendUid))).data();
     if (f?.status !== 'accepted') throw new AppError('notFound');
-    tx.set(r.pref(uid, i.friendUid), { frequency: i.frequency });
+    tx.set(r.pref(uid, i.friendUid), { frequency: i.frequency }, { merge: true });
+  });
+  return OK;
+};
+
+/** A reminder to myself. The friend can't see it, or tell that there is one. */
+export const setFriendNote = async (ctx: Ctx, uid: string, i: ApiInput<'setFriendNote'>) => {
+  const r = at(ctx.db);
+  await ctx.db.runTransaction(async (tx) => {
+    const f = (await tx.get(r.friendship(uid, i.friendUid))).data();
+    if (f?.status !== 'accepted') throw new AppError('notFound');
+    tx.set(r.pref(uid, i.friendUid), { note: i.note.trim() }, { merge: true });
   });
   return OK;
 };
@@ -221,6 +232,9 @@ export interface ReportDoc {
   reason: ApiInput<'reportUser'>['reason'];
   details: string;
   createdAt: number;
+  /** Set from scripts/admin.mjs once someone has looked. */
+  handledAt?: number;
+  outcome?: string;
 }
 
 export const reportUser = async (ctx: Ctx, uid: string, i: ApiInput<'reportUser'>) => {
@@ -234,7 +248,9 @@ export const reportUser = async (ctx: Ctx, uid: string, i: ApiInput<'reportUser'
       details: i.details,
       createdAt: ctx.now(),
     };
-    await ctx.db.collection('reports').add(report);
+    const { id } = await ctx.db.collection('reports').add(report);
+    // Set up an alert on these words (docs/RUNNING.md), so that a report reaches a person.
+    console.warn('NEW REPORT', { id, reason: i.reason });
   }
   return OK;
 };

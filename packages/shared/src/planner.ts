@@ -1,6 +1,7 @@
+import { rhythmAllows } from './rhythm';
 import { LIMITS } from './timing';
 import { addDays, availabilityIntervals, canRingAt, firstInstantOf, intersect, localDate, type Interval } from './time';
-import { pairId, type Availability, type Frequency, type Millis } from './types';
+import { pairId, type Availability, type Frequency, type Millis, type Rhythm } from './types';
 
 export type Rng = () => number;
 
@@ -14,6 +15,7 @@ export interface PlannerUser {
   onboardingComplete: boolean;
   /** Has at least one device, or is a demo person. */
   reachable: boolean;
+  rhythm?: Rhythm;
 }
 export interface PlannerFriendship {
   members: [string, string];
@@ -115,6 +117,10 @@ export const planRings = (input: PlannerInput): PlannedRing[] => {
   }
 
   const taken = new Set(input.existingSlots.map((s) => `${s.uid}|${s.localDate}`));
+  const datesOf = new Map<string, string[]>();
+  const addDate = (uid: string, date: string) => datesOf.set(uid, [...(datesOf.get(uid) ?? []), date]);
+  for (const s of input.existingSlots) addDate(s.uid, s.localDate);
+  const inRhythm = (u: PlannerUser, date: string) => rhythmAllows(u.rhythm, u.uid, date, datesOf.get(u.uid) ?? []);
   const ringTimes = new Map<string, Millis[]>();
   for (const s of input.existingSlots) ringTimes.set(s.uid, [...(ringTimes.get(s.uid) ?? []), s.scheduledFor]);
 
@@ -134,6 +140,7 @@ export const planRings = (input: PlannerInput): PlannedRing[] => {
     const h = input.history[key] ?? { lastTalkedAt: null, missStreak: 0 };
     for (const g of splitByDates(overlap, a, b)) {
       if (taken.has(`${a.user.uid}|${g.dateA}`) || taken.has(`${b.user.uid}|${g.dateB}`)) continue;
+      if (!inRhythm(a.user, g.dateA) || !inRhythm(b.user, g.dateB)) continue;
       edges.push({ a: a.user, b: b.user, ...g, score: scorePair({ ...h, prefA, prefB }, now, rng) });
     }
   }
@@ -202,12 +209,15 @@ export const planRings = (input: PlannerInput): PlannedRing[] => {
       fewest = set.size;
     }
     if (best === null) break;
-    const at = pickMinute(best);
+    // An earlier pick in this same run may have used up someone's few days.
+    const at = inRhythm(best.a, best.dateA) && inRhythm(best.b, best.dateB) ? pickMinute(best) : null;
     if (at === null) {
       drop(best);
       continue;
     }
     plan.push({ members: [best.a.uid, best.b.uid], localDates: [best.dateA, best.dateB], scheduledFor: at });
+    addDate(best.a.uid, best.dateA);
+    addDate(best.b.uid, best.dateB);
     pairsPlanned.add(pairId(best.a.uid, best.b.uid));
     for (const uid of [best.a.uid, best.b.uid]) ringTimes.set(uid, [...(ringTimes.get(uid) ?? []), at]);
     for (const n of [nodeA(best), nodeB(best)]) {

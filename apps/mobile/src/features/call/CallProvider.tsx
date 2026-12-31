@@ -52,7 +52,7 @@ export const useCallFriend = (): ((uid: string) => Promise<string | null>) => {
 /** Runs the call for whoever is signed in, and draws it over everything else. */
 export const CallProvider = ({ children }: { children: ReactNode }) => {
   const { uid } = useAuth();
-  const { me, callState, person } = useData();
+  const { me, callState, person, friends } = useData();
   const [session, setSession] = useState<CallSession | null>(null);
   const personNow = useRef(person);
   useEffect(() => {
@@ -118,14 +118,14 @@ export const CallProvider = ({ children }: { children: ReactNode }) => {
       </View>
       {showing && session ? (
         <View style={StyleSheet.absoluteFill}>
-          <Showing session={session} view={view} person={person} />
+          <Showing session={session} view={view} person={person} note={friends.find((f) => f.uid === view.friendUid)?.note} />
         </View>
       ) : null}
     </Session>
   );
 };
 
-const Showing = ({ session, view, person }: { session: CallSession; view: SessionView; person: (uid: string) => { name: string; photoURL: string | null } }) => {
+const Showing = ({ session, view, person, note }: { session: CallSession; view: SessionView; person: (uid: string) => { name: string; photoURL: string | null; tint?: number | null }; note?: string }) => {
   const { phase, call } = view;
   const now = useNow(phase === 'active' ? 250 : null);
   const [level, setLevel] = useState(0);
@@ -148,6 +148,7 @@ const Showing = ({ session, view, person }: { session: CallSession; view: Sessio
   return (
     <InCallView
       friend={friend}
+      note={note}
       state={view}
       now={now}
       level={level}

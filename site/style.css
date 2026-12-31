@@ -1,0 +1,29 @@
+/* Colors come from tokens.css, which scripts/build-site.mjs makes from the app's own. */
+@font-face { font-family: Display; src: url(/fonts/display.ttf); font-display: swap; }
+@font-face { font-family: Body; src: url(/fonts/body.ttf); font-display: swap; }
+@font-face { font-family: Body; font-weight: 600; src: url(/fonts/strong.ttf); font-display: swap; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--text); font: 17px/25px Body, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { margin: 0 auto; max-width: 27.5rem; min-height: 100vh; min-height: 100dvh; padding: 24px; display: flex; flex-direction: column; }
+main { flex: 1; display: flex; flex-direction: column; }
+h1 { font: 700 32px/36px Display, system-ui, sans-serif; letter-spacing: -0.6px; margin: 0; text-wrap: balance; }
+h2 { font: 700 21px/27px Display, system-ui, sans-serif; letter-spacing: -0.2px; margin: 0 0 4px; }
+p { margin: 12px 0 0; color: var(--soft); overflow-wrap: anywhere; }
+section { margin-top: 24px; }
+section p { margin: 0; color: var(--text); }
+a { color: inherit; }
+.logo { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; font: 700 21px/27px Display, system-ui, sans-serif; text-decoration: none; align-self: flex-start; }
+main > h1:first-child { margin-top: 32px; }
+.logo svg { width: 24px; height: 32px; }
+.rings { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 270px; }
+.rings svg { width: 100%; max-width: 340px; overflow: visible; }
+.face { position: relative; }
+.button { display: flex; align-items: center; justify-content: center; min-height: 54px; padding: 12px 24px; margin-top: 24px; border-radius: 12px; border: 0; background: var(--lamp); color: var(--on-lamp); font: 600 17px/25px Body, system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; }
+.stores { list-style: none; margin: 24px 0 0; padding: 0; }
+.stores li { display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); font-weight: 600; }
+.stores span { color: var(--soft); font-weight: 400; }
+.small { font-size: 15px; line-height: 21px; }
+footer { display: flex; flex-wrap: wrap; column-gap: 24px; margin-top: 48px; color: var(--soft); font-size: 15px; }
+footer a { min-height: 48px; display: inline-flex; align-items: center; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; border-radius: 6px; }
+[hidden] { display: none !important; }

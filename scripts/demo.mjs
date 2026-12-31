@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = join(root, 'apps/mobile/dist');
 const WEB_PORT = 4173;
-const PORTS = { 'the web app': WEB_PORT, 'sign-in': 9099, 'the database': 8080, 'the server': 5001 };
+const PORTS = { 'the web app': WEB_PORT, 'sign-in': 9099, 'the database': 8080, 'the server': 5001, 'the website': 5002 };
 const forTests = process.argv.includes('--for-tests');
 
 const stop = (message) => {
@@ -60,11 +60,12 @@ if (built < Math.max(...sources, statSync(join(root, 'scripts/demo-people.mjs'))
 }
 console.log('Building the server.');
 run(['build.mjs'], join(root, 'functions'));
+run(['scripts/build-site.mjs']);
 
 console.log('Starting the emulators.');
 const emulators = spawn(
   process.execPath,
-  [bin('firebase-tools/lib/bin/firebase.js'), 'emulators:start', '--project', 'demo-friendcall', '--only', 'auth,firestore,functions'],
+  [bin('firebase-tools/lib/bin/firebase.js'), 'emulators:start', '--project', 'demo-friendcall', '--only', 'auth,firestore,functions,hosting'],
   { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, WEB_ORIGIN: `http://localhost:${WEB_PORT}` } },
 );
 let closing = false;
@@ -160,6 +161,8 @@ See two phones side by side:
 
 Alone? Leave it on "Answer" and the demo friend picks up by itself.
 "Fast calls" makes a whole call last 15 seconds instead of 5 minutes.
+
+The public website is at http://localhost:5002
 
 Everything is local and is wiped when you stop. Press Ctrl+C to stop.`);
 });

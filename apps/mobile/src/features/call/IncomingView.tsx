@@ -7,6 +7,7 @@ export interface CallFace {
   uid: string;
   name: string;
   photoURL: string | null;
+  tint?: number | null;
 }
 
 /** The lamp comes on: the only fully yellow screen in the app. */

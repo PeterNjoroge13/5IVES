@@ -2,7 +2,7 @@ rules_version = '2';
 
 // The app reads what belongs to it and writes nothing. Every change goes through a function.
 // Anything not listed here is closed: scheduledRings, dailySlots, calls/*/private, pairStats, invites,
-// blocks, reports, rateLimits, devices.
+// blocks, reports, rateLimits, suspensions, devices.
 service cloud.firestore {
   match /databases/{database}/documents {
     function me() {
@@ -43,6 +43,11 @@ service cloud.firestore {
 
     match /recaps/{recapId} {
       allow read: if signedIn() && me() == resource.data.uid;
+    }
+
+    // Holds only the oldest app version that still works. Read before signing in too.
+    match /config/app {
+      allow get: if true;
     }
 
     // Only ever written in the emulator, where it stands in for push notifications.

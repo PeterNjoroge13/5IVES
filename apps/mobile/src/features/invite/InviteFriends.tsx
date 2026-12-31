@@ -12,7 +12,7 @@ export const InviteFriends = ({ setup, onDone }: { setup: boolean; onDone: () =>
   const [shared, setShared] = useState(false);
   const load = useCallback(() => {
     setError(null);
-    call('createInvite', {}).then(({ code }) => setLink(inviteUrl(code)), (e: unknown) => setError(toAppError(e).message));
+    call('createInvite', {}).then((made) => setLink(inviteUrl(made)), (e: unknown) => setError(toAppError(e).message));
   }, []);
   useEffect(load, [load]);
   const act = async (task: () => Promise<'shared' | 'copied' | 'closed'>) => {

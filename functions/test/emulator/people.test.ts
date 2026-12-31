@@ -64,9 +64,9 @@ describe('setting up', () => {
       hasDevice: true,
       createdAt: START,
     });
-    expect((await w.r.profile(uid).get()).data()).toEqual({ displayName: 'Ann B', photoURL: null });
+    expect((await w.r.profile(uid).get()).data()).toEqual({ displayName: 'Ann B', photoURL: null, tint: null });
     await updateProfile(w.ctx, uid, { displayName: 'Annie' });
-    expect((await w.r.profile(uid).get()).data()).toEqual({ displayName: 'Annie', photoURL: null });
+    expect((await w.r.profile(uid).get()).data()).toEqual({ displayName: 'Annie', photoURL: null, tint: null });
     await deleteAccount(w.ctx, uid);
     // The old sign-in still works for a while. It must not bring anything back.
     await expectError(completeOnboarding(w.ctx, uid, input), 'signedOut');

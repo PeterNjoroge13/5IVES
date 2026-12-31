@@ -19,7 +19,7 @@ export const FriendsView = ({
   onInvite: () => void;
   onRespond: (uid: string, accept: boolean) => void;
 }) => {
-  const face = (f: Friend) => <Avatar uid={f.uid} name={f.name} photoURL={f.photoURL} size={44} />;
+  const face = (f: Friend) => <Avatar uid={f.uid} name={f.name} photoURL={f.photoURL} tint={f.tint} size={44} />;
   const empty = !friends.length && !requests.length && !waitingOn.length;
   return (
     <Screen testID={ids.screen.friends} title="Friends" bottom={false}>

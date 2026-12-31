@@ -9,6 +9,11 @@ export const brand = {
   slug: 'friend-call-app',
   /** Placeholder until a real domain exists. */
   webOrigin: 'https://example.com',
+  /** Placeholder. Shown in Privacy, Terms and on the website. */
+  supportEmail: 'support@example.com',
+  /** Store pages, once they exist. Until then the website says "Coming soon". */
+  appStoreUrl: null as string | null,
+  playStoreUrl: null as string | null,
   colors: {
     night: '#10231F',
     paper: '#EFF2E8',

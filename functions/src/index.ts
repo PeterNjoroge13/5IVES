@@ -13,6 +13,8 @@ import { sweepCalls, tickCall } from './core/calls';
 import type { Ctx } from './core/ctx';
 import { makeRecaps } from './core/recaps';
 import { dispatchDue, planAll } from './core/rings';
+import { endSuspendedCalls } from './core/safety';
+import { tidy } from './core/upkeep';
 import { localTiming } from './dev/dev';
 import { runDemoFriends } from './dev/demoFriends';
 import { invoke, type DevName } from './invoke';
@@ -62,11 +64,12 @@ const getCtx = (): Ctx => {
 };
 
 const callable = (name: ApiName | DevName) =>
-  onCall((r) => invoke(getCtx, name, r.auth?.uid ?? null, r.data));
+  onCall((r) => invoke(getCtx, name, r.auth?.uid ?? null, r.data, r.rawRequest.ip));
 
 export const completeOnboarding = callable('completeOnboarding');
 export const updateProfile = callable('updateProfile');
 export const updateAvailability = callable('updateAvailability');
+export const setRhythm = callable('setRhythm');
 export const setPaused = callable('setPaused');
 export const skipToday = callable('skipToday');
 export const createInvite = callable('createInvite');
@@ -75,6 +78,7 @@ export const redeemInvite = callable('redeemInvite');
 export const respondToFriendRequest = callable('respondToFriendRequest');
 export const removeFriend = callable('removeFriend');
 export const setFriendFrequency = callable('setFriendFrequency');
+export const setFriendNote = callable('setFriendNote');
 export const getSharedHours = callable('getSharedHours');
 export const registerDevice = callable('registerDevice');
 export const unregisterDevice = callable('unregisterDevice');
@@ -89,17 +93,25 @@ export const blockUser = callable('blockUser');
 export const unblockUser = callable('unblockUser');
 export const listBlocked = callable('listBlocked');
 export const reportUser = callable('reportUser');
+export const exportMyData = callable('exportMyData');
+export const reportProblem = callable('reportProblem');
 export const deleteAccount = callable('deleteAccount');
 
 export const planJob = onSchedule('every 15 minutes', async () => void (await planAll(getCtx())));
 export const minuteJob = onSchedule('every 1 minutes', async () => {
   const c = getCtx();
-  // Each half runs even if the other fails.
-  const results = await Promise.allSettled([dispatchDue(c), sweepCalls(c)]);
+  // Each part runs even if another fails.
+  const results = await Promise.allSettled([dispatchDue(c), sweepCalls(c), endSuspendedCalls(c)]);
   for (const r of results)
     if (r.status === 'rejected') console.error('Part of the minute job failed', r.reason);
 });
-export const recapJob = onSchedule('every 1 hours', () => makeRecaps(getCtx()));
+/** Two hourly jobs in one, because Google charges for each schedule after the third. */
+export const recapJob = onSchedule('every 1 hours', async () => {
+  const c = getCtx();
+  const results = await Promise.allSettled([makeRecaps(c), tidy(c)]);
+  for (const r of results)
+    if (r.status === 'rejected') console.error('Part of the hourly job failed', r.reason);
+});
 
 export const callTick = onTaskDispatched<{ callId: string }>(
   { retryConfig: { maxAttempts: 3, minBackoffSeconds: 1 }, rateLimits: { maxConcurrentDispatches: 500 } },

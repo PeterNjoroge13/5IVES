@@ -1,0 +1,54 @@
+import { brand } from './brand';
+
+/**
+ * The words behind Privacy, Terms and account deletion, in the app and on the website.
+ * They describe what the code does. Someone qualified should read them before the app opens to the public.
+ */
+export interface LegalPage {
+  title: string;
+  parts: readonly (readonly [heading: string, text: string])[];
+}
+const mail = brand.supportEmail;
+
+export const legalUpdated = 'December 31, 2026';
+/** Turn off once the text has been checked. The pages say so while this is on. */
+export const legalIsDraft = true;
+
+export const legal: { privacy: LegalPage; terms: LegalPage; deletion: LegalPage } = {
+  privacy: {
+    title: 'Privacy',
+    parts: [
+      ['Your calls', 'Calls are never recorded or written down. We keep who talked, when, and for how long, so we can show your history. We also keep whether each person answered, which only the server can see.'],
+      ['What we keep about you', "Your name, your photo if you add one, your time zone, the hours you chose, your settings, your friends, any notes you write about them, your invites, and who you've blocked or reported. We also keep an address for each phone, so that it can ring. Apple or Google gives us your email when you sign in. Your friends never see it."],
+      ['Who sees you', "Your friends, people with a friend request between you, and anyone you send an invite link to can see your name and photo. There are no public profiles."],
+      ['What your friends never see', "If you decline, miss a call, take a break, choose fewer calls or change how often you're paired, your friends aren't told. Your notes are only for you."],
+      ['Companies that help run this', 'Google Firebase stores the data and runs the server. LiveKit carries the sound during a call. Apple and Google deliver the ring to your phone. We don\'t sell your data, and there are no ads or tracking.'],
+      ['If the app breaks', 'It sends us a short technical report: what failed, the app version and the kind of phone. Your name and account are not in it. These reports are deleted after about a month.'],
+      ['How long we keep it', 'Until you delete your account. Used invites and planning data are deleted after about two weeks.'],
+      ['Your choices', 'You can download your data or delete your account in Settings at any time.'],
+      ['Age', `${brand.name} is for people who are 18 or older.`],
+      ['Questions', `Write to ${mail}.`],
+    ],
+  },
+  terms: {
+    title: 'Terms',
+    parts: [
+      ['Who can join', 'You need to be 18 or older, and to use your own account.'],
+      ['Be kind', "Don't harass, threaten, or pretend to be someone else, and don't share photos that are sexual, hateful or not yours to share. You can block and report people from their page. We look at reports and close accounts that break these rules."],
+      ['Recording', "The app doesn't record. Don't record a friend without asking them. In many places that's against the law."],
+      ['Not for emergencies', `${brand.name} can't call emergency services. Use your phone for that.`],
+      ['When things go wrong', "Calls depend on phones, networks and other companies, so we can't promise that every one gets through."],
+      ['Leaving', 'You can delete your account at any time in Settings.'],
+      ['Questions', `Write to ${mail}.`],
+    ],
+  },
+  deletion: {
+    title: 'Delete your account',
+    parts: [
+      ['In the app', 'Open Settings, choose Delete account, and confirm. It happens right away and can\'t be undone.'],
+      ['Without the app', `Write to ${mail} from the email address you signed up with, and ask us to delete your account.`],
+      ['What is deleted', 'Your profile, photo, phones, hours, settings, friends, notes, invites and recaps.'],
+      ['What stays', "Your friends keep the dates and lengths of their own calls, without your name. If someone reported a problem, we keep the kind of problem and the date, without names."],
+    ],
+  },
+};

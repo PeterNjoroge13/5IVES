@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { Friend } from '../../lib/data';
 import { ids } from '../../lib/testIds';
 import { Confirm, ErrorScreen, Loading, Screen, Txt } from '../../ui';
+import { UpdateView } from '../UpdateGate';
 import { AfterCallView } from '../call/AfterCallView';
 import { IncomingView } from '../call/IncomingView';
 import { InCallView, type InCallState } from '../call/InCallView';
@@ -14,7 +15,7 @@ import { HomeView } from '../home/HomeView';
 import { InviteFriendsView } from '../invite/InviteFriendsView';
 import { InviteLandingView, type Landing } from '../invite/InviteLandingView';
 import { RecapView } from '../recap/RecapView';
-import { BlockedView, DeleteAccountView, LegalView, TimeZoneView } from '../settings/pages';
+import { BlockedView, DeleteAccountView, LegalView, LookView, RhythmView, TimeZoneView } from '../settings/pages';
 import { PauseView, SettingsView } from '../settings/SettingsView';
 import { HoursView } from '../setup/HoursView';
 import { PermissionsView } from '../setup/PermissionsView';
@@ -92,6 +93,7 @@ export const GALLERY: Record<string, () => ReactNode> = {
   'invite-setup': () => invite({}),
   'invite-error': () => invite({ link: null, error: "That didn't work. Check your connection and try again.", setup: false }),
   'home-waiting': () => home({ kind: 'waiting' }),
+  'home-some-day': () => home({ kind: 'waiting', someDay: true }),
   'home-no-friends': () => home({ kind: 'noFriends', waitingOn: 0 }, { friends: [] }),
   'home-almost': () => home({ kind: 'noFriends', waitingOn: 1 }, { friends: [] }),
   'home-no-hours': () => home({ kind: 'noHours' }),
@@ -105,8 +107,8 @@ export const GALLERY: Record<string, () => ReactNode> = {
   'home-news': () => home({ kind: 'waiting' }, { requestCount: 1, recapMonth: 'December' }),
   friends: () => friendsView({ requests: [priya], waitingOn: [friend('demo-ada', 'Ada Bello', { ...friendship(null, 0), status: 'pending' })] }),
   'friends-empty': () => friendsView({ friends: [] }),
-  friend: () => <FriendView friend={marcus} now={NOW} zone={zone} onBack={none} onCall={none} onFrequency={none} onRemove={soon} onBlock={soon} onReport={none} />,
-  'friend-new': () => <FriendView friend={friends[0] as Friend} callError="They can't be reached right now. Try another time." now={NOW} zone={zone} onBack={none} onCall={none} onFrequency={none} onRemove={soon} onBlock={soon} onReport={none} />,
+  friend: () => <FriendView friend={{ ...marcus, note: 'How did the move to Denver go?' }} now={NOW} zone={zone} onBack={none} onCall={none} onFrequency={none} onNote={soon} onRemove={soon} onBlock={soon} onReport={none} />,
+  'friend-new': () => <FriendView friend={friends[0] as Friend} callError="They can't be reached right now. Try another time." now={NOW} zone={zone} onBack={none} onCall={none} onFrequency={none} onNote={soon} onRemove={soon} onBlock={soon} onReport={none} />,
   report: () => <ReportView name="Marcus Reyes" onSend={soon} onBlock={soon} onBack={none} />,
   'report-sent': () => <ReportView name="Marcus Reyes" sent onSend={soon} onBlock={soon} onBack={none} />,
   incoming: () => <IncomingView friend={face} onAnswer={none} onDecline={none} />,
@@ -115,6 +117,7 @@ export const GALLERY: Record<string, () => ReactNode> = {
   'call-getting': () => inCall({ phase: 'getting' }),
   'call-connecting': () => inCall({ phase: 'connecting' }),
   'call-active': () => inCall({}),
+  'call-note': () => <InCallView friend={face} note="How did the move to Denver go?" now={NOW} state={{ phase: 'active', quality: 'good', muted: false, speaker: false, voted: false, error: null, call: base }} onKeepTalking={none} onMute={none} onSpeaker={none} onHangUp={none} />,
   'call-muted': () => inCall({ muted: true, speaker: true }),
   'call-weak': () => inCall({ quality: 'weak' }),
   'call-reconnecting': () => inCall({ quality: 'reconnecting' }),
@@ -131,7 +134,11 @@ export const GALLERY: Record<string, () => ReactNode> = {
   'after-nobody-free': () => after({ status: 'missed', outcome: 'didntLineUp' }, false, 'Nobody else is free right now. Maybe tomorrow.'),
   recap: () => <RecapView recap={recap} others={[{ ...recap, month: '2026-11', totalCalls: 9 }]} photoOf={() => null} onOpen={none} onBack={none} />,
   'recap-one': () => <RecapView recap={{ ...recap, totalCalls: 1, totalSeconds: 300, people: recap.people.slice(0, 1), longestGap: null }} others={[]} photoOf={() => null} onOpen={none} onBack={none} />,
-  settings: () => <SettingsView uid="demo-maya" me={me} now={NOW} hasRecaps notifications onOpen={none} onNotifications={none} onSignOut={soon} />,
+  settings: () => <SettingsView uid="demo-maya" me={me} now={NOW} hasRecaps notifications look="auto" account="Google, maya@example.com" onDownload={none} onOpen={none} onNotifications={none} onSignOut={soon} />,
+  profile: () => <ProfileView setup={false} uid="demo-maya" initial={{ name: 'Maya Okafor', photoURL: null, tint: 2 }} pickPhoto={async () => null} onSave={none} onBack={none} />,
+  rhythm: () => <RhythmView value="some" onChoose={none} onBack={none} />,
+  look: () => <LookView value="auto" onChoose={none} onBack={none} />,
+  update: () => <UpdateView onUpdate={none} />,
   pause: () => <PauseView me={me} now={NOW} busy={null} onChoose={none} onBack={none} />,
   'pause-on': () => <PauseView me={{ ...me, ringsPaused: true, pausedUntil: NOW + 3 * DAY }} now={NOW} busy={null} onChoose={none} onBack={none} />,
   'time-zone': () => <TimeZoneView current={zone} device="Africa/Nairobi" now={NOW} onChoose={none} onBack={none} />,

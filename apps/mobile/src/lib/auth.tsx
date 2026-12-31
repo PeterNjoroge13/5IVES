@@ -28,3 +28,10 @@ export const signOut = async (): Promise<void> => {
   await Promise.race([getDeviceId().then((deviceId) => call('unregisterDevice', { deviceId })), giveUp]).catch(() => undefined);
   await firebaseSignOut(auth);
 };
+
+/** "Apple, maya@example.com", so people with more than one account know which this is. */
+export const signedInWith = (): string | null => {
+  const from = auth.currentUser?.providerData[0];
+  const provider = from?.providerId === 'apple.com' ? 'Apple' : from?.providerId === 'google.com' ? 'Google' : null;
+  return [provider, from?.email].filter(Boolean).join(', ') || null;
+};

@@ -42,7 +42,7 @@ export const completeOnboarding = async (ctx: Ctx, uid: string, i: ApiInput<'com
       onboardingComplete: true,
     };
     tx.set(r.user(uid), user);
-    tx.set(r.profile(uid), { displayName: i.displayName, photoURL: i.photoURL });
+    tx.set(r.profile(uid), { displayName: i.displayName, photoURL: i.photoURL, tint: user.tint ?? null });
   });
   return OK;
 };
@@ -58,8 +58,8 @@ export const updateProfile = async (ctx: Ctx, uid: string, i: ApiInput<'updatePr
     if (!Object.keys(changes).length) return;
     tx.update(r.user(uid), changes);
     const next = { ...old, ...changes };
-    if (next.displayName !== old.displayName || next.photoURL !== old.photoURL)
-      tx.set(r.profile(uid), { displayName: next.displayName, photoURL: next.photoURL });
+    if (next.displayName !== old.displayName || next.photoURL !== old.photoURL || next.tint !== old.tint)
+      tx.set(r.profile(uid), { displayName: next.displayName, photoURL: next.photoURL, tint: next.tint ?? null });
   });
   return OK;
 };
@@ -77,6 +77,9 @@ const updateMe = async (ctx: Ctx, uid: string, changes: (u: UserDoc) => Partial<
 
 export const updateAvailability = (ctx: Ctx, uid: string, i: ApiInput<'updateAvailability'>) =>
   updateMe(ctx, uid, () => ({ availability: i.availability }));
+
+export const setRhythm = (ctx: Ctx, uid: string, i: ApiInput<'setRhythm'>) =>
+  updateMe(ctx, uid, () => ({ rhythm: i.rhythm }));
 
 export const setPaused = (ctx: Ctx, uid: string, i: ApiInput<'setPaused'>) =>
   updateMe(ctx, uid, (u) => {

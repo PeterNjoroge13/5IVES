@@ -9,6 +9,7 @@ const onboarding = { displayName: 'Ann', photoURL: null, timeZone: 'Africa/Nairo
 const valid: Record<ApiName, unknown> = {
   completeOnboarding: onboarding,
   updateProfile: { displayName: 'Ann' },
+  setRhythm: { rhythm: 'weekly' },
   updateAvailability: { availability: evenings },
   setPaused: { pause: 'week' },
   skipToday: { skip: true },
@@ -18,6 +19,7 @@ const valid: Record<ApiName, unknown> = {
   respondToFriendRequest: { friendUid: 'bob', accept: false },
   removeFriend: { friendUid: 'bob' },
   setFriendFrequency: { friendUid: 'bob', frequency: 'never' },
+  setFriendNote: { friendUid: 'bob', note: 'New job' },
   getSharedHours: {},
   registerDevice: { deviceId: DEVICE, platform: 'ios', pushKind: 'apnsVoip', pushToken: 't', alertToken: null },
   unregisterDevice: { deviceId: DEVICE },
@@ -32,6 +34,8 @@ const valid: Record<ApiName, unknown> = {
   unblockUser: { friendUid: 'bob' },
   listBlocked: {},
   reportUser: { friendUid: 'bob', reason: 'other', details: '' },
+  exportMyData: {},
+  reportProblem: { message: 'm', stack: '', where: '/home', version: '1.0.0', platform: 'ios' },
   deleteAccount: { confirm: true },
 };
 
@@ -76,10 +80,10 @@ describe('details', () => {
     expect(displayNameSchema.safeParse('   ').success).toBe(false);
     expect(displayNameSchema.safeParse('x'.repeat(41)).success).toBe(false);
   });
-  it('photos are small pictures or https links', () => {
+  it('photos are small pictures, never links that could track who looks', () => {
     const p = (s: unknown) => photoSchema.safeParse(s).success;
-    expect([p(null), p('https://x.test/a.png'), p('data:image/png;base64,AAAA')]).toEqual([true, true, true]);
-    expect([p('http://x.test/a.png'), p('javascript:alert(1)'), p('data:image/svg+xml;base64,AAAA'), p('data:text/html;base64,AAAA')]).toEqual(Array(4).fill(false));
+    expect([p(null), p('data:image/png;base64,AAAA')]).toEqual([true, true]);
+    expect([p('https://x.test/a.png'), p('http://x.test/a.png'), p('javascript:alert(1)'), p('data:image/svg+xml;base64,AAAA'), p('data:text/html;base64,AAAA')]).toEqual(Array(5).fill(false));
     expect(p(`data:image/png;base64,${'A'.repeat(LIMITS.photoMaxChars)}`)).toBe(false);
   });
   it('invite codes are trimmed, reports are limited, and dev defaults are filled in', () => {

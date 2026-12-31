@@ -18,6 +18,9 @@ export interface Friend {
   uid: string;
   name: string;
   photoURL: string | null;
+  tint?: number | null;
+  /** My own reminder about them. */
+  note?: string;
   friendship: FriendshipDoc;
   frequency: Frequency;
 }
@@ -40,7 +43,7 @@ export interface Data {
   recaps: RecapDoc[];
   callState: MyCallState | null;
   /** Also works for people who are no longer friends, with a neutral name. */
-  person(uid: string): { name: string; photoURL: string | null };
+  person(uid: string): { name: string; photoURL: string | null; tint?: number | null };
 }
 
 export const SOMEONE = 'Your friend';
@@ -79,7 +82,7 @@ const Listeners = ({ uid, children }: { uid: string; children: ReactNode }) => {
   const [me, setMe] = useState<UserDoc | null | undefined>();
   const [friendships, setFriendships] = useState<FriendshipDoc[] | undefined>();
   const [profiles, setProfiles] = useState<Record<string, PublicProfile>>({});
-  const [prefs, setPrefs] = useState<Record<string, Frequency>>({});
+  const [prefs, setPrefs] = useState<Record<string, FriendPrefDoc>>({});
   const [calls, setCalls] = useState<CallRecord[] | undefined>();
   const [recaps, setRecaps] = useState<RecapDoc[]>([]);
   const [callState, setCallState] = useState<MyCallState | null>(null);
@@ -105,7 +108,7 @@ const Listeners = ({ uid, children }: { uid: string; children: ReactNode }) => {
         setCalls(s.docs.map((d) => ({ ...(d.data() as CallDoc), id: d.id })));
       }, essential),
       onSnapshot(collection(db, 'friendPrefs', uid, 'friends'), (s) => {
-        setPrefs(Object.fromEntries(s.docs.map((d) => [d.id, (d.data() as FriendPrefDoc).frequency])));
+        setPrefs(Object.fromEntries(s.docs.map((d) => [d.id, d.data() as FriendPrefDoc])));
       }, quiet),
       onSnapshot(query(collection(db, 'recaps'), where('uid', '==', uid)), (s) => {
         setRecaps(s.docs.map((d) => d.data() as RecapDoc).sort((a, b) => b.month.localeCompare(a.month)));
@@ -137,10 +140,11 @@ const Listeners = ({ uid, children }: { uid: string; children: ReactNode }) => {
     const person = (id: string) => ({
       name: profiles[id]?.displayName ?? SOMEONE,
       photoURL: profiles[id]?.photoURL ?? null,
+      tint: profiles[id]?.tint ?? null,
     });
     const all: Friend[] = (friendships ?? []).map((friendship) => {
       const id = otherMember(friendship.members, uid);
-      return { uid: id, ...person(id), friendship, frequency: prefs[id] ?? 'normal' };
+      return { uid: id, ...person(id), friendship, frequency: prefs[id]?.frequency ?? 'normal', note: prefs[id]?.note ?? '' };
     });
     const pending = all.filter((f) => f.friendship.status === 'pending');
     const loaded = me !== undefined && friendships !== undefined && calls !== undefined;

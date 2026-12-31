@@ -16,7 +16,7 @@ export interface HomeActions {
   openRequests(): void;
   openRecap(): void;
 }
-type Person = (uid: string) => { name: string; photoURL: string | null };
+type Person = (uid: string) => { name: string; photoURL: string | null; tint?: number | null };
 
 interface Words {
   title: string;
@@ -53,6 +53,7 @@ const words = (s: HomeState, person: Person, zone: string, now: Millis): Words =
     case 'hoursOver':
       return { title: "That's it for today", body: 'Your hours are over. Calls only come in the hours you chose.', mode: 'apart' };
     case 'waiting':
+      if (s.someDay) return { title: `Your next ${noun} could be any day`, body: "Pick up when it rings. It's only five minutes.", mode: 'apart' };
       return { title: `You'll get your ${noun} sometime today`, body: "Pick up when it rings. It's only five minutes.", mode: 'apart' };
   }
 };
@@ -111,7 +112,7 @@ export const HomeView = ({
               key={f.uid}
               title={f.name}
               detail={sinceTalked(f.friendship.lastTalkedAt, now, zone)}
-              left={<Avatar uid={f.uid} name={f.name} photoURL={f.photoURL} size={44} />}
+              left={<Avatar uid={f.uid} name={f.name} photoURL={f.photoURL} tint={f.tint} size={44} />}
               onPress={() => on.openFriend(f.uid)}
               testID={ids.home.friend(f.uid)}
             />

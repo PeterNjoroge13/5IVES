@@ -1,13 +1,17 @@
-import { isPaused, type Millis, type UserDoc } from '@app/shared';
+import { isPaused, type Millis, type Rhythm, type UserDoc } from '@app/shared';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { hoursSummary, resumeTime, zoneCity } from '../../lib/format';
+import type { Look } from '../../lib/look';
 import { ids } from '../../lib/testIds';
 import { Avatar, Button, Confirm, Row, Screen, space, ToggleRow, Txt } from '../../ui';
 
-export type SettingsPage = 'profile' | 'hours' | 'timeZone' | 'pause' | 'blocked' | 'privacy' | 'terms' | 'delete' | 'recaps';
+export type SettingsPage = 'profile' | 'hours' | 'timeZone' | 'pause' | 'blocked' | 'privacy' | 'terms' | 'delete' | 'recaps' | 'rhythm' | 'look';
 
-export const SettingsView = ({ uid, me, now, hasRecaps, notifications, savingNotifications, error, onOpen, onNotifications, onSignOut }: {
+export const RHYTHMS: Record<Rhythm, string> = { daily: 'Every day', some: 'Every few days', weekly: 'About once a week' };
+export const LOOKS: Record<Look, string> = { auto: 'Same as my phone', light: 'Light', dark: 'Dark' };
+
+export const SettingsView = ({ uid, me, now, hasRecaps, notifications, savingNotifications, error, look, account, downloading, onDownload, onOpen, onNotifications, onSignOut }: {
   uid: string;
   me: UserDoc;
   now: Millis;
@@ -15,6 +19,11 @@ export const SettingsView = ({ uid, me, now, hasRecaps, notifications, savingNot
   notifications: boolean;
   savingNotifications?: boolean;
   error?: string | null;
+  look: Look;
+  /** "Apple, maya@example.com". */
+  account?: string | null;
+  downloading?: boolean;
+  onDownload: () => void;
   onOpen: (page: SettingsPage) => void;
   onNotifications: (on: boolean) => void;
   onSignOut: () => Promise<void>;
@@ -25,11 +34,13 @@ export const SettingsView = ({ uid, me, now, hasRecaps, notifications, savingNot
   return (
     <Screen testID={ids.screen.settings} title="Settings" bottom={false}>
       {error ? <Txt c="dangerText" role="alert" style={{ marginBottom: space.m }}>{error}</Txt> : null}
-      <Row title={me.displayName} detail="Name and photo" left={<Avatar uid={uid} name={me.displayName} photoURL={me.photoURL} size={52} />} onPress={() => onOpen('profile')} testID={ids.settings.profile} />
+      <Row title={me.displayName} detail="Name and photo" left={<Avatar uid={uid} name={me.displayName} photoURL={me.photoURL} tint={me.tint} size={52} />} onPress={() => onOpen('profile')} testID={ids.settings.profile} />
       <Row title="Your hours" detail={hoursSummary(me.availability)} onPress={() => onOpen('hours')} testID={ids.settings.hours} />
+      <Row title="How often" detail={RHYTHMS[me.rhythm ?? 'daily']} onPress={() => onOpen('rhythm')} testID={ids.settings.rhythm} />
       <Row title="Time zone" detail={zoneCity(me.timeZone)} onPress={() => onOpen('timeZone')} testID={ids.settings.timeZone} />
       <Row title="Take a break" detail={!paused ? 'Off' : me.pausedUntil === null ? 'Until you turn it off' : `Until ${resumeTime(me.pausedUntil, me.timeZone, now)}`} onPress={() => onOpen('pause')} testID={ids.settings.pause} />
       <ToggleRow title="Notifications" detail={`When you missed a friend, or someone says yes. Calls always come through.`} value={notifications} disabled={savingNotifications} onChange={onNotifications} testID={ids.settings.notifications} />
+      <Row title="Light or dark" detail={LOOKS[look]} onPress={() => onOpen('look')} testID={ids.settings.look} />
       {hasRecaps ? <Row title="Your months" detail="Past recaps" onPress={() => onOpen('recaps')} testID={ids.settings.recaps} /> : null}
       <View style={{ marginTop: space.xxl }}>
         <Row title="Blocked people" onPress={() => onOpen('blocked')} testID={ids.settings.blocked} />
@@ -37,7 +48,8 @@ export const SettingsView = ({ uid, me, now, hasRecaps, notifications, savingNot
         <Row title="Terms" onPress={() => onOpen('terms')} testID={ids.settings.terms} />
       </View>
       <View style={{ marginTop: space.xxl }}>
-        <Row title="Sign out" chevron={false} onPress={() => setAsking(true)} testID={ids.settings.signOut} />
+        <Row title="Sign out" detail={account} chevron={false} onPress={() => setAsking(true)} testID={ids.settings.signOut} />
+        <Row title="Download my data" detail={downloading ? 'Getting it ready' : 'Everything we keep about you, in one file'} chevron={false} onPress={() => !downloading && onDownload()} testID={ids.settings.download} />
         <Row title="Delete account" danger onPress={() => onOpen('delete')} testID={ids.settings.deleteAccount} />
       </View>
       <Confirm
