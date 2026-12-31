@@ -1,0 +1,291 @@
+# Setting up the real thing
+
+You don't need any of this to try the app. `npm run demo` runs everything on your own computer with pretend phones and pretend sound.
+
+This guide is for making real phones ring. It's written for someone with a Mac who hasn't done this before. Do the steps in order, because later ones need values from earlier ones. Plan on a few evenings, mostly spent waiting for accounts to be approved.
+
+**What to expect:** the real calling code is written and type-checked, and the native projects generate correctly. It has never run on a phone. Expect to find problems the first time.
+
+## What it costs
+
+Checked on 2026-12-31. Some pages were read from saved copies up to about two months old, so look at the page again before you pay.
+
+| What | Cost | Needed for |
+|---|---|---|
+| [Apple Developer Program](https://developer.apple.com/help/account/membership/program-enrollment/) | 99 USD a year | Ringing any iPhone |
+| [Google Play Console](https://support.google.com/googleplay/android-developer/answer/6112435?hl=en) | 25 USD, once | Only the Play Store. Your own Android phone doesn't need it |
+| [Firebase Blaze plan](https://firebase.google.com/pricing) | Pay for what you use, after a free amount every month | The backend. Cloud Functions don't run on the free Spark plan |
+| [Cloud Scheduler](https://cloud.google.com/scheduler/pricing) | 3 jobs free per billing account, then 0.10 USD a month each | This app has exactly 3 |
+| [Secret Manager](https://cloud.google.com/secret-manager/pricing) | 6 active secret versions free | This app has 3 |
+| [LiveKit Cloud](https://livekit.com/pricing) | 0 USD on the Build plan, with 5,000 participant minutes a month | Call sound |
+| [EAS builds](https://expo.dev/pricing) | 0 USD for up to 15 iPhone and 15 Android builds a month | Optional. You can build on your Mac instead |
+
+A 5-minute call between two people uses 10 participant minutes, so LiveKit's free plan covers about 500 calls a month.
+
+## Where the values go
+
+Keep a private note with these as you collect them. Three places hold them:
+
+- **App settings:** `apps/mobile/.env.local`. Copy it from `apps/mobile/.env.example`. These end up inside the app, so they are not secret.
+- **Server settings:** `functions/.env`. Copy it from `functions/.env.example`.
+- **Server secrets:** stored by Google with a command in step 7. Never write these in a file in this project.
+
+Git ignores the first two files, and also `.p8` files and `google-services.json`. The repo is public, so run `git status` before every commit and make sure none of them is listed.
+
+---
+
+## 1. Choose the name and the bundle ID
+
+Do this first. The bundle ID is the app's permanent ID with Apple and Google. After the app is in a store, it can't change.
+
+1. Pick a name. "Ring" is a placeholder, and Amazon sells products under that name.
+2. Open `packages/shared/src/brand.ts` and change:
+   - `name` and `tagline`: what people see
+   - `bundleId`: something only you would use, like `com.yourname.appname`. Use small letters and numbers, with no spaces or dashes
+   - `scheme`: one lowercase word, used by links that open the app
+   - `slug`: the name in lowercase with dashes
+   - `webOrigin`: leave it until you own a domain
+3. Save, then run `npm run typecheck` to make sure everything still works.
+
+## 2. Create the Firebase project
+
+Firebase is the server and the database.
+
+1. Go to [console.firebase.google.com](https://console.firebase.google.com), sign in and create a project. You can turn Google Analytics off, because the app doesn't use it.
+2. Write down the **Project ID**. It's often the name plus a few characters.
+3. Upgrade to the **Blaze** plan. The link is at the bottom of the left menu. It asks for a card.
+4. **Set a budget alert.** Go to **Settings > Usage and billing > Details & settings**, find **Budget alerts** and create one for all services. 10 USD, with alerts at 50% and 100%, is a sensible start.
+   - An alert only sends an email. [It doesn't stop charges](https://firebase.google.com/docs/projects/billing/avoid-surprise-bills).
+5. **Set a spend cap too.** On the same page, open **Service-level spend caps** and set one for **Cloud Functions**. This one [pauses the service](https://firebase.google.com/docs/projects/billing/spend-caps) for the rest of the month when it's reached. It is a preview feature, it can react several minutes late, and it doesn't cover the database. While paused, nobody's phone rings.
+6. In the left menu, open **Firestore Database** and create a database:
+   - Edition: **Standard**
+   - Location: one in the central US, such as `nam5` or `us-central1`, because the server code runs in `us-central1`. The location can't change later
+   - Start in **production mode**
+7. Go to **Settings > Project settings > General > Your apps**. Press the web icon (`</>`), type any nickname, and don't tick Hosting. It shows a block of settings. Copy four of them into `apps/mobile/.env.local`:
+
+| Firebase shows | Put it in |
+|---|---|
+| `apiKey` | `EXPO_PUBLIC_FIREBASE_API_KEY` |
+| `authDomain` | `EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN` |
+| `projectId` | `EXPO_PUBLIC_FIREBASE_PROJECT_ID` |
+| `appId` | `EXPO_PUBLIC_FIREBASE_APP_ID` |
+
+## 3. Create the LiveKit account
+
+LiveKit carries the sound between two phones.
+
+1. Sign up at [cloud.livekit.io](https://cloud.livekit.io) and create a project.
+2. Copy the project URL. It starts with `wss://`. Put it in `functions/.env` as `LIVEKIT_URL`.
+3. Go to **Settings > API keys** and create a key. You get an **API key** and an **API secret**. Put both in your private note. They are used in step 7.
+
+You'll come back here in step 8.
+
+## 4. Set up Apple
+
+1. Join the [Apple Developer Program](https://developer.apple.com/programs/enroll/). Your Apple Account needs two-factor authentication. Use your real legal name, because a nickname delays approval. The App Store shows that name as the seller.
+2. At [developer.apple.com/account](https://developer.apple.com/account), find **Membership details**. Copy the **Team ID** into `functions/.env` as `APNS_TEAM_ID`.
+3. Open **Certificates, Identifiers & Profiles > Identifiers** and press **+**. Choose **App IDs**, then **App**.
+   - Bundle ID: choose **Explicit** and type the same one as in `brand.ts`
+   - Tick **Push Notifications** and **Sign In with Apple**
+   - Put the bundle ID in `functions/.env` as `APNS_BUNDLE_ID` too
+4. Open **Keys** and press **+** to make the key that rings iPhones:
+   - Give it any name and tick **Apple Push Notification service (APNs)**
+   - Press **Configure**. If it asks for an environment, choose the one that covers both sandbox and production. Choose **Team Scoped**
+   - Press **Continue**, **Confirm**, then **Download**. [You can only download it once](https://developer.apple.com/help/account/keys/create-a-private-key)
+   - Copy the **Key ID** into `functions/.env` as `APNS_KEY_ID`
+   - Keep the `.p8` file somewhere safe, outside this project
+
+Older guides talk about a "VoIP certificate". You don't need one. This key also works for call pushes.
+
+## 5. Set up Android
+
+1. In Firebase, go to **Project settings > General > Your apps > Add app** and choose Android.
+2. For the package name, use the bundle ID from `brand.ts`.
+3. Download `google-services.json` and put it in `apps/mobile/`. The app builds without it, but then Android phones can't ring.
+4. Skip the rest of Firebase's instructions. The project already does those parts.
+
+There is no Android key to set. The server is allowed to send because it belongs to the same Firebase project.
+
+## 6. Turn on sign-in
+
+In Firebase, open **Authentication > Sign-in method**.
+
+**Apple**
+
+1. Choose Apple and turn it on.
+2. To let the app cut its link with Apple when someone deletes their account, Firebase also needs a Services ID, your Team ID, and a second `.p8` key with **Sign In with Apple** ticked. Firebase's page shows where each goes, and [its guide](https://firebase.google.com/docs/auth/ios/apple) has the steps. You can leave this until you publish.
+
+**Google**
+
+1. Choose Google and turn it on. Pick a support email.
+2. Open its **Web SDK configuration** and copy the **Web client ID** into `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`.
+3. For iPhone: go to **Project settings > Your apps > Add app**, choose Apple, and type your bundle ID. Download `GoogleService-Info.plist` and open it in a text editor. Copy the value after `CLIENT_ID` into `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`. You don't need the file for anything else.
+4. For Android: Google also needs to know which computer signed the app. After your first Android build in step 9, run this in `apps/mobile`:
+   ```
+   keytool -list -v -keystore android/app/debug.keystore -alias androiddebugkey -storepass android
+   ```
+   Copy the line that starts with `SHA1`. In Firebase, open your Android app's settings and press **Add fingerprint**. Then download `google-services.json` again.
+
+   Google sign-in on Android is the least certain part of sign-in. See "Known gaps" at the end.
+
+## 7. Put the server online
+
+Run everything from the project's main folder. The project already includes the Firebase tool, so `npx firebase` works without installing anything.
+
+1. Finish `functions/.env`:
+
+| Setting | Value |
+|---|---|
+| `PUSH_MODE` | `real` |
+| `ROOMS_MODE` | `livekit` |
+| `WEB_ORIGIN` | Your domain, starting with `https://` and with no slash at the end. Until you have one, use `https://YOUR-PROJECT-ID.web.app` |
+| `APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_BUNDLE_ID` | From step 4 |
+| `APNS_ENV` | `sandbox` for an app you put on the phone with Xcode. `production` for TestFlight, the App Store and EAS |
+| `LIVEKIT_URL` | From step 3 |
+
+2. Sign in:
+   ```
+   npx firebase login
+   ```
+3. Save the three secrets. Replace `YOUR-PROJECT-ID` everywhere.
+   ```
+   npx firebase functions:secrets:set APNS_PRIVATE_KEY --project YOUR-PROJECT-ID --data-file /path/to/AuthKey_XXXXXXXXXX.p8
+   npx firebase functions:secrets:set LIVEKIT_API_KEY --project YOUR-PROJECT-ID
+   npx firebase functions:secrets:set LIVEKIT_API_SECRET --project YOUR-PROJECT-ID
+   ```
+   The last two ask you to paste the value. Nothing appears while you paste. That's normal.
+4. Deploy:
+   ```
+   npx firebase deploy --project YOUR-PROJECT-ID --only firestore:rules,firestore:indexes,functions
+   ```
+   - The first time takes several minutes. It may ask to turn on some Google services. Say yes.
+   - If it fails with a message about permissions right after turning something on, wait five minutes and run it again.
+   - If it asks how long to keep old container images, 1 day is fine.
+5. In the Firebase console, open **Functions**. You should see a list, including `answerCall` and `minuteJob`. Open the logs and check that `minuteJob` runs every minute without errors.
+6. In **Firestore Database > Indexes**, wait until everything says **Enabled**.
+
+There are no automatic deletion (TTL) policies to set up in this version.
+
+Always include `--project`. Without it, the commands use the pretend project from the demo.
+
+## 8. Tell LiveKit where the server is
+
+The server trusts LiveKit's word on who is really connected, so calls won't start properly without this.
+
+1. In the Firebase console, open **Functions** and copy the address of `livekitWebhook`.
+2. In LiveKit, go to **Settings > Webhooks > Create new webhook**. Paste the address. For **Signing API key**, choose the same key as in step 3.
+3. Open the webhook's **Actions** and choose **Send a test event**. It should be delivered. A 401 means the signing key doesn't match. A 404 means `ROOMS_MODE` isn't `livekit`.
+
+## 9. Put the app on your phones
+
+First, set these in `apps/mobile/.env.local`:
+
+```
+EXPO_PUBLIC_BACKEND=live
+EXPO_PUBLIC_CALL_UI=system
+EXPO_PUBLIC_CALL_MEDIA=livekit
+```
+
+Expo Go, the app from the store, can't run this project. It needs its own build. There are two ways.
+
+### Option A: build on your Mac (free, good for the first try)
+
+You need about 60 GB of free space for both tools together, which is a rough guess and not an official number.
+
+**iPhone**
+
+1. Install Xcode from the Mac App Store. Open it once and let it finish installing.
+2. In **Xcode > Settings > Accounts**, add your Apple Account.
+3. On the iPhone, turn on **Settings > Privacy & Security > Developer Mode**. This option appears after the phone has been connected to a Mac with Xcode.
+4. Connect the phone with a cable and tap **Trust**.
+5. Run:
+   ```
+   cd apps/mobile
+   npx expo run:ios --device
+   ```
+6. If it stops because of signing, open the `.xcworkspace` file in `apps/mobile/ios` with Xcode. Click the project name at the top left, open **Signing & Capabilities**, and choose your team. Then run the command again.
+
+**Android**
+
+1. Follow [Expo's setup page](https://docs.expo.dev/get-started/set-up-your-environment/) for Android Studio. Choose Android, a physical device, a development build, and a local build. It lists the right Java and Android versions.
+2. On the phone, go to **Settings > About phone** and tap **Build number** seven times. Then turn on **USB debugging** in **Developer options**.
+3. Connect the phone with a cable and accept the message on its screen.
+4. Run:
+   ```
+   cd apps/mobile
+   npx expo run:android --device
+   ```
+
+These builds load the app's code from your Mac, so the Mac has to be on and on the same Wi-Fi. For a version that works anywhere, which you need for the tests in `DEVICE_TESTING.md`, add `--configuration Release` on iPhone or `--variant release` on Android.
+
+After you change anything in `brand.ts` or `app.config.ts`, run `npx expo prebuild --clean` before building again.
+
+### Option B: build with EAS (no Xcode needed)
+
+[EAS](https://docs.expo.dev/build/introduction/) builds the app on Expo's computers and gives you a link to install it. The free plan has a monthly limit, and you wait in a queue. You still need the paid Apple account for an iPhone.
+
+1. Create an account at [expo.dev](https://expo.dev).
+2. In `apps/mobile`, run `npx eas-cli login`, then `npx eas-cli init`. It creates a project and shows an ID. Add it to `.env.local` as `EAS_PROJECT_ID`.
+3. Run `npx eas-cli build:configure`. It creates `eas.json`.
+4. EAS can't see the files Git ignores, so give it the values. On expo.dev, open your project's **Environment variables** and add every `EXPO_PUBLIC_` value and `EAS_PROJECT_ID`. Add `google-services.json` as a **file** variable called `GOOGLE_SERVICES_JSON`.
+5. Run `npx eas-cli device:create` and open the link on your iPhone to register it.
+6. Run `npx eas-cli build --profile preview --platform all`.
+
+Set `APNS_ENV=production` in `functions/.env` for these builds and deploy again.
+
+### One setting covers all iPhones
+
+`APNS_ENV` is a single setting. If one iPhone got the app from Xcode and another from TestFlight or EAS, only one of them will ring. Use the same kind of build on every iPhone while testing.
+
+## 10. Test
+
+1. Open the app on each phone, sign in, and say yes to notifications and the microphone.
+2. Send a test ring to one phone. `DEVICE_TESTING.md` shows how.
+3. Make a real call between two phones, then work through the rest of the checklist.
+
+---
+
+## Before you publish
+
+None of this is needed to use the app with your own phones.
+
+**Both stores**
+
+- **Privacy policy and terms.** Both stores need a public link to a privacy policy. The app only has placeholders. Say what is stored: name, photo, time zone, hours, friends and call history. Say that calls are never recorded. Ask someone qualified to check it.
+- **Deleting an account.** Apple requires a way to [delete the account inside the app](https://developer.apple.com/support/offering-account-deletion-in-your-app). It's in Settings.
+- **Safety.** Blocking and reporting are built in, but nobody reads the reports yet. They're in the `reports` collection in Firestore. Decide who checks it and how often.
+- **A domain.** Invite links need a web page behind them. See "Known gaps".
+
+**Apple**
+
+- Apps with Google sign-in generally have to offer Sign in with Apple too. Keep both.
+- Apple also asks apps to cut the link with Apple when an account is deleted. See "Known gaps".
+- If an upload is refused with **ITMS-90683** about a camera text, it's because the calling library contains camera code, although the app never uses it. Set `APP_STORE_CAMERA_TEXT` (there's an example in `.env.example`) and build again.
+- You'll be asked about encryption. Calls are encrypted with standard methods. Read Apple's questions and answer for yourself.
+
+**Google**
+
+- **Full-screen calls.** In Play Console, open **App content** and fill in the [full-screen intent declaration](https://support.google.com/googleplay/android-developer/answer/13392821?hl=en). Choose the option about receiving calls. Without approval, Android 14 and later may show calls as a banner until the person allows more.
+- **Foreground service.** On the same page, declare the **phone call** type. Google asks for a short video of a call being started.
+- **Deleting an account.** Google wants the in-app option and also [a web page](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) where people can ask for deletion without the app. That page doesn't exist yet.
+- **Testers.** A personal account created after 13 November 2023 needs [12 testers for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en-GB) before it can publish.
+- **Sign-in.** Play signs the app with its own key. Copy that key's SHA-1 from Play Console into Firebase, or Google sign-in will fail for people who install from the store.
+
+## Known gaps
+
+- **Google sign-in on Android** may need a separate Android client ID, and Expo now recommends a different library for it. Test this early. Until it works, use an iPhone or ask Claude Code to switch the library.
+- **Invite links need hosting.** This project has no hosting set up yet, so a link sent to a real friend leads nowhere. Ask Claude Code to add Firebase Hosting for the web version. To make links open the app directly, you also need your own domain, `APP_LINK_DOMAIN`, and two small files on that domain.
+- **Cutting the link with Apple** when an account is deleted isn't written.
+- **Nothing native has run on a phone.**
+
+## If something goes wrong
+
+| You see | Try |
+|---|---|
+| `BadDeviceToken` in the logs or the test script | `APNS_ENV` is the wrong one of the two. Change it and deploy again |
+| `InvalidProviderToken` | The Key ID, Team ID or `.p8` file don't belong together |
+| `TopicDisallowed` | `APNS_BUNDLE_ID` isn't exactly the app's bundle ID, or the key isn't Team Scoped |
+| `... is not set` in the function logs | That setting is missing from `functions/.env`, or the secret wasn't saved. Fix it and deploy again |
+| CocoaPods can't find `LiveKitWebRTC` | Run `npx expo prebuild --clean`, then build again |
+| The app says the local stand-ins only work with the emulators | Set the three values at the start of step 9 |
+| Android never rings | Check that `google-services.json` was in `apps/mobile` when you built |
