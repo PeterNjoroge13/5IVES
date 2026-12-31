@@ -13,7 +13,9 @@ for (const colorScheme of ['light', 'dark'] as const)
     expect(screens.length).toBeGreaterThan(50);
     for (const name of screens) {
       await page.goto(`/dev/gallery?show=${name}`);
-      await expect(page.getByRole('heading').or(page.getByRole('button')).or(page.getByRole('status')).first()).toBeVisible();
+      // Every screen but this one shows the loading screen first, and its spinner waits half a second.
+      if (name === 'loading') await page.waitForTimeout(1500);
+      else await expect(page.getByRole('heading').or(page.getByRole('button')).first()).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(250);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
