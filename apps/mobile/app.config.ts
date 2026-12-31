@@ -16,10 +16,16 @@ const hasGoogleServices = existsSync(resolve(__dirname, googleServicesFile));
 /** A domain you own, without https://. Leave it unset until the domain serves the two association files. */
 const linkDomain = process.env.APP_LINK_DOMAIN?.trim() || null;
 
-/** The WebRTC plugin always adds a camera text. This app has no camera feature, so take it out again. */
+/**
+ * The WebRTC plugin always adds a camera text. This app has no camera feature, so take it out again.
+ * Apple's upload check may still ask for one (ITMS-90683), because the WebRTC library contains camera code.
+ * Only if that happens, set APP_STORE_CAMERA_TEXT to an honest sentence. The app still never opens the camera.
+ */
 const withoutCameraText: ConfigPlugin = (config) =>
   withInfoPlist(config, (c) => {
-    delete c.modResults.NSCameraUsageDescription;
+    const text = process.env.APP_STORE_CAMERA_TEXT;
+    if (text) c.modResults.NSCameraUsageDescription = text;
+    else delete c.modResults.NSCameraUsageDescription;
     return c;
   });
 
@@ -84,6 +90,8 @@ export default ({ config }: ConfigContext): ExpoConfig =>
     },
     android: {
       package: brand.bundleId,
+      // iPhone gets this one by itself. Sign-in pages use it to come back to the app.
+      scheme: brand.bundleId,
       adaptiveIcon: { foregroundImage: image('adaptive-icon'), backgroundColor: brand.colors.night },
       blockedPermissions: ['android.permission.CAMERA', 'android.permission.SYSTEM_ALERT_WINDOW'],
       ...(hasGoogleServices && { googleServicesFile }),
