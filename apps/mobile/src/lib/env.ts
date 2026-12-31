@@ -1,0 +1,22 @@
+/** Read once. Expo replaces EXPO_PUBLIC_ values at build time, so each must be written out in full. */
+const pick = <T extends string>(value: string | undefined, allowed: readonly T[], fallback: T): T =>
+  allowed.includes(value as T) ? (value as T) : fallback;
+
+export const env = {
+  /** "emulator" talks to this computer. "live" talks to a real Firebase project. */
+  backend: pick(process.env.EXPO_PUBLIC_BACKEND, ['emulator', 'live'] as const, 'emulator'),
+  emulatorHost: process.env.EXPO_PUBLIC_EMULATOR_HOST ?? '127.0.0.1',
+  callUI: pick(process.env.EXPO_PUBLIC_CALL_UI, ['local', 'system'] as const, 'local'),
+  callMedia: pick(process.env.EXPO_PUBLIC_CALL_MEDIA, ['local', 'livekit'] as const, 'local'),
+  googleWebClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '',
+  googleIosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID ?? '',
+  firebase: {
+    apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY ?? 'demo-key',
+    authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN ?? 'demo-friendcall.firebaseapp.com',
+    projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID ?? 'demo-friendcall',
+    appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID ?? 'demo-app',
+  },
+} as const;
+
+if (env.backend === 'live' && (env.callUI === 'local' || env.callMedia === 'local'))
+  throw new Error('The local call stand-ins only work with the emulators. Set EXPO_PUBLIC_CALL_UI=system and EXPO_PUBLIC_CALL_MEDIA=livekit.');

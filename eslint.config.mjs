@@ -2,7 +2,7 @@ import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 
 export default tseslint.config(
-  { ignores: ['**/node_modules/**', '**/lib/**', '**/dist/**', '**/.expo/**', '**/ios/**', '**/android/**', 'e2e/.artifacts/**', '**/expo-env.d.ts'] },
+  { ignores: ['**/node_modules/**', 'functions/lib/**', '**/dist/**', '**/.expo/**', '**/ios/**', '**/android/**', 'e2e/.artifacts/**', '**/expo-env.d.ts'] },
   ...tseslint.configs.recommended,
   {
     rules: {
