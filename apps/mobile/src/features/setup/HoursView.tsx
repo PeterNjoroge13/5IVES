@@ -70,9 +70,14 @@ export const HoursView = ({ initial, setup, zone, onSave, onBack }: {
         <View style={{ marginTop: space.l }}>
           {WEEKDAYS.map((day) => (
             <View key={day}>
-              <View style={{ paddingVertical: space.m, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', columnGap: space.m }}>
-                <Txt v="strong" style={{ width: 108, paddingTop: 11 }}>{DAY_NAMES[day]}</Txt>
-                <View style={{ flexGrow: 1, flexBasis: 200 }}>
+              <View style={{ paddingVertical: space.s }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: space.m }}>
+                  <Txt v="strong">{DAY_NAMES[day]}</Txt>
+                  {hours[day].length < MAX_WINDOWS ? (
+                    <AddHours first={hours[day].length === 0} day={DAY_NAMES[day]} onPress={() => setDay(day, [...hours[day], nextWindow(hours[day])])} testID={ids.hours.addWindow(day)} />
+                  ) : null}
+                </View>
+                <View>
                   {hours[day].map((w, i) => (
                     <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, marginBottom: space.s }}>
                       <TimeButton value={w.start} label={`${DAY_NAMES[day]} from ${timeLabel(w.start)}`} onPress={() => setPicking({ day, index: i, side: 'start' })} testID={ids.hours.start(day, i)} />
@@ -81,9 +86,6 @@ export const HoursView = ({ initial, setup, zone, onSave, onBack }: {
                       <IconButton label={`Remove ${DAY_NAMES[day]} ${timeLabel(w.start)} to ${timeLabel(w.end)}`} icon={CloseIcon} onPress={() => setDay(day, hours[day].filter((_, n) => n !== i))} testID={ids.hours.remove(day, i)} />
                     </View>
                   ))}
-                  {hours[day].length < MAX_WINDOWS ? (
-                    <AddHours first={hours[day].length === 0} day={DAY_NAMES[day]} onPress={() => setDay(day, [...hours[day], nextWindow(hours[day])])} testID={ids.hours.addWindow(day)} />
-                  ) : null}
                 </View>
               </View>
               <Hairline />

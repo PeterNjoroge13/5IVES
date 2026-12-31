@@ -3,11 +3,12 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { View } from 'react-native';
 import { monthName } from '../../lib/format';
 import { ids } from '../../lib/testIds';
-import { Avatar, Button, notify, Row, Screen, ShareIcon, space, ToggleRow, Txt } from '../../ui';
+import { Avatar, Button, notify, Row, Screen, ShareIcon, space, ToggleRow, Txt, useColors } from '../../ui';
 import { RecapCard } from './RecapCard';
 import { shareRecap } from './share';
 
 export const RecapView = ({ recap, others, photoOf, onOpen, onBack }: { recap: RecapDoc; others: RecapDoc[]; photoOf: (uid: string) => string | null; onOpen: (month: string) => void; onBack: () => void }) => {
+  const c = useColors();
   const card = useRef<ComponentRef<typeof View>>(null);
   const [showNames, setShowNames] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -26,7 +27,9 @@ export const RecapView = ({ recap, others, photoOf, onOpen, onBack }: { recap: R
   };
   return (
     <Screen testID={ids.screen.recap} title={`Your ${month}`} onBack={onBack}>
-      <RecapCard ref={card} recap={recap} showNames={showNames} />
+      <View style={{ borderWidth: 1, borderColor: c.line }}>
+        <RecapCard ref={card} recap={recap} showNames={showNames} />
+      </View>
       <View style={{ marginTop: space.s }}>
         <ToggleRow title="Show names in the picture" detail="Off, so your friends stay private." value={showNames} onChange={setShowNames} testID={ids.recap.names} />
       </View>

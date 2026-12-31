@@ -3,7 +3,7 @@ import { useWindowDimensions, View } from 'react-native';
 import type { SessionView } from '../../calling/session';
 import { clockLeft, clockSoFar, firstName, spokenLeft } from '../../lib/format';
 import { ids } from '../../lib/testIds';
-import { Avatar, Button, CallButton, HangUpIcon, MicIcon, MicOffIcon, photoSize, Rings, Screen, space, SpeakerIcon, Txt, type RingsMode } from '../../ui';
+import { Avatar, Button, CallButton, fitName, HangUpIcon, MicIcon, MicOffIcon, photoSize, Rings, Screen, space, SpeakerIcon, Txt, type RingsMode } from '../../ui';
 import type { CallFace } from './IncomingView';
 
 export type InCallState = Pick<SessionView, 'phase' | 'quality' | 'muted' | 'speaker' | 'voted' | 'error'> & { call: CallDoc | null };
@@ -50,7 +50,7 @@ export const InCallView = ({ friend, state, now, level = 0, onKeepTalking, onMut
         </View>
       }
     >
-      <Txt v="hero" center numberOfLines={2}>{name}</Txt>
+      <Txt v="hero" center style={fitName(name, 44)}>{name}</Txt>
       <View aria-live="polite" accessibilityLiveRegion="polite" style={{ minHeight: 26 }}>
         <Txt c={state.quality === 'good' ? 'soft' : 'lampText'} v={state.quality === 'good' ? 'body' : 'strong'} center testID={ids.call.status}>{statusOf(state, name)}</Txt>
       </View>

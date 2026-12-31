@@ -160,10 +160,10 @@ export const ToggleRow = ({ title, detail, value, onChange, testID, disabled }: 
           disabled={disabled}
           accessibilityLabel={title}
           testID={testID}
-          trackColor={{ true: c.friend, false: c.edge }}
-          thumbColor={c.bg}
+          trackColor={{ true: c.lamp, false: c.edge }}
+          thumbColor={value ? c.onLamp : c.bg}
           ios_backgroundColor={c.edge}
-          {...({ activeThumbColor: c.bg } as object)}
+          {...({ activeThumbColor: c.onLamp } as object)}
         />
       }
     />

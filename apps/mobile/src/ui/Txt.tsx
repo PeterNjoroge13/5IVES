@@ -3,6 +3,13 @@ import { Text, type StyleProp, type TextProps, type TextStyle } from 'react-nati
 import { type, type Palette, type TypeStyle } from './theme';
 import { useColors } from './useTheme';
 
+/** Shrinks a big name just enough that its longest word stays on one line. */
+export const fitName = (name: string, size: number): { fontSize: number; lineHeight: number } => {
+  const longest = Math.max(...name.split(/\s+/).map((w) => w.length));
+  const fontSize = Math.min(size, Math.floor(335 / (longest * 0.6)));
+  return { fontSize, lineHeight: Math.round(fontSize * 1.05) };
+};
+
 const isDisplay = (v: TypeStyle) => v === 'hero' || v === 'title' || v === 'clock';
 
 export const Txt = ({

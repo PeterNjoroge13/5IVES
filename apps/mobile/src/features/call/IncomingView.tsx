@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { firstName } from '../../lib/format';
 import { ids } from '../../lib/testIds';
-import { Avatar, CallButton, CloseIcon, LampLight, PhoneIcon, photoSize, Rings, Screen, space, Txt } from '../../ui';
+import { Avatar, CallButton, CloseIcon, fitName, LampLight, PhoneIcon, photoSize, Rings, Screen, space, Txt } from '../../ui';
 
 export interface CallFace {
   uid: string;
@@ -22,7 +22,7 @@ export const IncomingView = ({ friend, error, onAnswer, onDecline }: { friend: C
       }
     >
       <View aria-live="assertive" accessibilityLiveRegion="assertive">
-        <Txt v="hero" style={{ fontSize: 54, lineHeight: 56 }}>{firstName(friend.name)}</Txt>
+        <Txt v="hero" style={fitName(firstName(friend.name), 54)}>{firstName(friend.name)}</Txt>
         <Txt v="heading" c="soft" role="presentation" style={{ marginTop: space.s }} testID={ids.call.status}>Your phones are ringing.{'\n'}Five minutes?</Txt>
         {error ? <Txt role="alert" v="strong" style={{ marginTop: space.m }}>{error}</Txt> : null}
       </View>

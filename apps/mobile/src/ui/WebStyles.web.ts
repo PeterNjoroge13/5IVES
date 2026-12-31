@@ -11,7 +11,7 @@ export const useWebStyles = (): void => {
       [role=button]:focus-visible, [role=radio]:focus-visible, [role=checkbox]:focus-visible, [role=tab]:focus-visible, [role=switch]:focus-visible, a:focus-visible, input[type=checkbox]:focus-visible {
         outline: 3px solid ${c.text}; outline-offset: 3px; border-radius: 6px;
       }
-      input:focus, textarea:focus { outline: none; }
+      input:focus, textarea:focus, [tabindex="-1"]:focus, [role=none]:focus, [aria-modal] :focus:not([role]) { outline: none; }
       body { -webkit-font-smoothing: antialiased; }
     `;
     document.head.appendChild(tag);

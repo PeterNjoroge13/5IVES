@@ -24,14 +24,14 @@ interface Words {
   mode: RingsMode;
   photoOf?: string;
 }
-const words = (s: HomeState, person: Person, zone: string): Words => {
+const words = (s: HomeState, person: Person, zone: string, now: Millis): Words => {
   const noun = brand.callNoun;
   const plural = sentence(`${noun}s`);
   switch (s.kind) {
     case 'paused':
       return {
         title: 'Paused',
-        body: s.until === null ? `No ${noun}s until you turn them back on.` : `${plural} start again ${resumeTime(s.until, zone)}.`,
+        body: s.until === null ? `No ${noun}s until you turn them back on.` : `${plural} start again ${resumeTime(s.until, zone, now)}.`,
         mode: 'parted',
       };
     case 'skipping':
@@ -75,7 +75,7 @@ export const HomeView = ({
   on: HomeActions;
   dev?: React.ReactNode;
 }) => {
-  const w = words(state, person, zone);
+  const w = words(state, person, zone, now);
   const size = 138;
   const photo = w.photoOf ? { uid: w.photoOf, ...person(w.photoOf) } : null;
   return (

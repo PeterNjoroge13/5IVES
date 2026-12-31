@@ -54,7 +54,8 @@ export const spokenLeft = (ms: number): string => {
 };
 
 export const monthName = (month: string): string => DateTime.fromISO(`${month}-01`).toFormat('LLLL');
-export const resumeTime = (at: Millis, zone: string): string => {
+export const resumeTime = (at: Millis, zone: string, now: Millis): string => {
   const dt = DateTime.fromMillis(at, { zone });
-  return `${dt.toFormat('cccc')} at ${dt.toFormat('h:mm a').toLowerCase()}`;
+  // A weekday alone could mean this week or next.
+  return `${dt.toFormat(at - now > 6 * 86_400_000 ? 'cccc, LLLL d' : 'cccc')} at ${dt.toFormat('h:mm a').toLowerCase()}`;
 };

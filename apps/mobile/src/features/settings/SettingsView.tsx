@@ -28,7 +28,7 @@ export const SettingsView = ({ uid, me, now, hasRecaps, notifications, savingNot
       <Row title={me.displayName} detail="Name and photo" left={<Avatar uid={uid} name={me.displayName} photoURL={me.photoURL} size={52} />} onPress={() => onOpen('profile')} testID={ids.settings.profile} />
       <Row title="Your hours" detail={hoursSummary(me.availability)} onPress={() => onOpen('hours')} testID={ids.settings.hours} />
       <Row title="Time zone" detail={zoneCity(me.timeZone)} onPress={() => onOpen('timeZone')} testID={ids.settings.timeZone} />
-      <Row title="Take a break" detail={!paused ? 'Off' : me.pausedUntil === null ? 'Until you turn it off' : `Until ${resumeTime(me.pausedUntil, me.timeZone)}`} onPress={() => onOpen('pause')} testID={ids.settings.pause} />
+      <Row title="Take a break" detail={!paused ? 'Off' : me.pausedUntil === null ? 'Until you turn it off' : `Until ${resumeTime(me.pausedUntil, me.timeZone, now)}`} onPress={() => onOpen('pause')} testID={ids.settings.pause} />
       <ToggleRow title="Notifications" detail={`When you missed a friend, or someone says yes. ${brand.callNoun.charAt(0).toUpperCase()}${brand.callNoun.slice(1)}s always come through.`} value={notifications} disabled={savingNotifications} onChange={onNotifications} testID={ids.settings.notifications} />
       {hasRecaps ? <Row title="Your months" detail="Past recaps" onPress={() => onOpen('recaps')} testID={ids.settings.recaps} /> : null}
       <View style={{ marginTop: space.xxl }}>
@@ -62,7 +62,7 @@ export const PauseView = ({ me, now, busy, error, onChoose, onBack }: { me: User
   return (
     <Screen testID={ids.screen.pause} title="Take a break" onBack={onBack}>
       <Txt c="soft" style={{ marginBottom: space.xl }}>
-        {!paused ? "No calls until it's over. Your friends aren't told." : me.pausedUntil === null ? "You're on a break until you say so." : `You're on a break until ${resumeTime(me.pausedUntil, me.timeZone)}.`}
+        {!paused ? "No calls until it's over. Your friends aren't told." : me.pausedUntil === null ? "You're on a break until you say so." : `You're on a break until ${resumeTime(me.pausedUntil, me.timeZone, now)}.`}
       </Txt>
       {error ? <Txt c="dangerText" role="alert" style={{ marginBottom: space.l }}>{error}</Txt> : null}
       <View style={{ gap: space.m }}>
