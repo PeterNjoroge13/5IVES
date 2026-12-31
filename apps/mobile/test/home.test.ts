@@ -65,7 +65,7 @@ describe('words', () => {
     expect(resumeTime(NOW + 168 * HOUR, zone, NOW)).toBe('Friday, January 15 at 5:00 pm');
   });
   it('shows the server\'s own sentence, and hides anything technical', () => {
-    expect(toAppError(Object.assign(new Error('Nobody is free.'), { details: { code: 'nobodyFree' } }))).toMatchObject({ code: 'nobodyFree', message: 'Nobody is free.' });
+    expect(toAppError(Object.assign(new Error('Nobody is free. [400]'), { details: { code: 'nobodyFree' } }))).toMatchObject({ code: 'nobodyFree', message: 'Nobody is free.' });
     expect(toAppError(new Error('internal: ECONNREFUSED')).message).not.toContain('ECONN');
   });
 });

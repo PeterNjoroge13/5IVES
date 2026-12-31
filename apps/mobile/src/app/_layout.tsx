@@ -21,7 +21,6 @@ import { useWebStyles } from '../ui/WebStyles';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 export { ErrorBoundary } from '../features/ErrorBoundary';
-export const unstable_settings = { anchor: 'index' };
 
 export default function RootLayout() {
   const [fontsReady, fontError] = useFonts({ BricolageGrotesque_600SemiBold, BricolageGrotesque_700Bold, InstrumentSans_400Regular, InstrumentSans_500Medium, InstrumentSans_600SemiBold });

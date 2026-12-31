@@ -136,6 +136,7 @@ const Showing = ({ session, view, person }: { session: CallSession; view: Sessio
   }, [phase]);
   // A call isn't a page to go back from.
   useEffect(() => {
+    if (Platform.OS === 'web') return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => true);
     return () => sub.remove();
   }, []);

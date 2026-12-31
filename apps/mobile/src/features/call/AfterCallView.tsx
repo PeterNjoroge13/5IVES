@@ -2,7 +2,7 @@ import { talkedFor, type CallDoc } from '@app/shared';
 import { View } from 'react-native';
 import { firstName } from '../../lib/format';
 import { ids } from '../../lib/testIds';
-import { Avatar, Button, photoSize, Rings, Screen, space, Txt } from '../../ui';
+import { Avatar, Button, Rings, Screen, space, Txt } from '../../ui';
 import type { CallFace } from './IncomingView';
 
 /** What happened, in one line. A miss reads the same whatever the reason was. */
@@ -32,7 +32,7 @@ export const AfterCallView = ({ friend, call, canTryElse, busy, error, onDone, o
       }
     >
       <View style={{ flexGrow: 1, justifyContent: 'center' }}>
-        <Rings mode="parted" size={150} photo={<Avatar {...friend} size={photoSize(150)} />} />
+        <Rings mode="parted" size={150} photo={(size) => <Avatar {...friend} size={size} />} />
         <View aria-live="polite" accessibilityLiveRegion="polite" style={{ marginTop: space.xxl }}>
           <Txt v="title" testID={ids.call.outcome}>
             {talked ? `You and ${firstName(friend.name)} talked for ${talkedFor(call.durationSeconds)}.` : "Didn't line up this time."}

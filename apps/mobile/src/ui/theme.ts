@@ -21,10 +21,11 @@ export interface Palette {
   danger: string;
   onDanger: string;
   dangerText: string;
+  knob: string;
   scrim: string;
 }
 
-const shared = { lamp, onLamp: night, onLampSoft: '#4A3A08', tomato, onTomato: '#FFFFFF', danger: '#C93D25', onDanger: '#FFFFFF' };
+const shared = { lamp, onLamp: night, onLampSoft: '#4A3A08', tomato, onTomato: '#FFFFFF', danger: '#C93D25', onDanger: '#FFFFFF', knob: '#FFFFFF' };
 
 export const palettes: { dark: Palette; light: Palette } = {
   dark: {

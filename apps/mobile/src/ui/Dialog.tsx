@@ -15,8 +15,10 @@ export const Sheet = ({ open, onClose, label, children, testID = ids.dialog.root
   const c = useColors();
   const edge = useSafeAreaInsets();
   const allowed = use(DialogsAllowed);
+  // Gone at once, with no fade, when a call comes in.
+  if (!allowed) return null;
   return (
-    <Modal visible={open && allowed} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View style={styles.fill}>
         <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim }]} onPress={onClose} aria-hidden tabIndex={-1} />
         <View

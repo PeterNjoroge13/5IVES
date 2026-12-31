@@ -2,7 +2,7 @@ import { brand } from '@app/shared';
 import { View } from 'react-native';
 import { firstName } from '../../lib/format';
 import { ids } from '../../lib/testIds';
-import { Avatar, Button, InlineError, InlineLoading, photoSize, Rings, Row, Screen, space, Txt } from '../../ui';
+import { Avatar, Button, InlineError, InlineLoading, Rings, Row, Screen, space, Txt } from '../../ui';
 
 export type Landing =
   | { kind: 'loading' }
@@ -41,7 +41,7 @@ export const InviteLandingView = ({ landing, signedIn, busy, error, stores, onAc
     >
       <Txt v="heading" role="presentation">{brand.name}</Txt>
       <View style={{ flexGrow: 1, justifyContent: 'center', minHeight: 270 }}>
-        <Rings mode="touching" size={156} photo={<Avatar uid={landing.name} name={landing.name} photoURL={landing.photoURL} size={photoSize(156)} />} />
+        <Rings mode="touching" size={156} photo={(size) => <Avatar uid={landing.name} name={landing.name} photoURL={landing.photoURL} size={size} />} />
       </View>
       <Txt v="title">{name} wants to talk to you more</Txt>
       <Txt c="soft" style={{ marginTop: space.m }}>Once a day, at a time neither of you knows, both your phones {brand.callNoun}. You talk for five minutes. That&apos;s all.</Txt>

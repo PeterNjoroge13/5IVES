@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import type { Friend } from '../../lib/data';
 import { firstName, resumeTime } from '../../lib/format';
 import { ids } from '../../lib/testIds';
-import { Avatar, Button, LinkButton, photoSize, Rings, Row, Screen, space, Txt, type RingsMode } from '../../ui';
+import { Avatar, Button, LinkButton, Rings, Row, Screen, space, Txt, type RingsMode } from '../../ui';
 import type { HomeState } from './homeState';
 
 export interface HomeActions {
@@ -81,7 +81,7 @@ export const HomeView = ({
   return (
     <Screen testID={ids.screen.home} bottom={false}>
       <View testID={ids.home.state(state.kind)}>
-        <Rings mode={w.mode} size={size} photo={photo ? <Avatar {...photo} size={photoSize(size)} /> : undefined} />
+        <Rings mode={w.mode} size={size} photo={photo ? (width) => <Avatar {...photo} size={width} /> : undefined} />
         <Txt v="title" style={{ marginTop: space.xl }}>{w.title}</Txt>
         <Txt c="soft" style={{ marginTop: space.s }}>{w.body}</Txt>
         {error ? <Txt c="dangerText" role="alert" style={{ marginTop: space.m }}>{error}</Txt> : null}

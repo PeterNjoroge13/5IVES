@@ -1,8 +1,28 @@
-import { Redirect } from 'expo-router';
+import { router, useFocusEffect, type Href } from 'expo-router';
+import { useCallback } from 'react';
 import { signOut, useAuth } from '../lib/auth';
 import { useData } from '../lib/data';
 import { useFlow } from '../lib/flow';
 import { ErrorScreen, Loading } from '../ui';
+
+/**
+ * Right after signing in or out, the router may not have unlocked the next page yet, and then it
+ * ignores the request. So this asks until it has left. A plain Redirect asks once and can get stuck.
+ */
+const GoTo = ({ href }: { href: Href }) => {
+  useFocusEffect(
+    useCallback(() => {
+      const go = () => router.replace(href);
+      const first = setTimeout(go, 0);
+      const again = setInterval(go, 250);
+      return () => {
+        clearTimeout(first);
+        clearInterval(again);
+      };
+    }, [href]),
+  );
+  return <Loading />;
+};
 
 /** Sends each person to the right place. */
 export default function Index() {
@@ -10,9 +30,9 @@ export default function Index() {
   const { status, me, retry } = useData();
   const { loaded, finishingSetup } = useFlow();
   if (uid === undefined || !loaded) return <Loading />;
-  if (uid === null) return <Redirect href="/welcome" />;
+  if (uid === null) return <GoTo href="/welcome" />;
   if (status === 'error') return <ErrorScreen onRetry={retry} onSignOut={() => void signOut()} />;
   if (status === 'loading') return <Loading />;
-  if (!me?.onboardingComplete) return <Redirect href="/setup/you" />;
-  return <Redirect href={finishingSetup ? '/setup/permissions' : '/home'} />;
+  if (!me?.onboardingComplete) return <GoTo href="/setup/you" />;
+  return <GoTo href={finishingSetup ? '/setup/permissions' : '/home'} />;
 }

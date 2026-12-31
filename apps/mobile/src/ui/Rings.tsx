@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -16,6 +16,7 @@ import Animated, {
 import Svg, { Circle } from 'react-native-svg';
 import type { Millis } from '@app/shared';
 import { serverClock } from '../lib/clock';
+import { columnWidth, space } from './theme';
 import { useColors } from './useTheme';
 
 /**
@@ -33,11 +34,17 @@ const STROKE = 5;
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
+/** The widest rings that still fit the column when they are apart. */
+export const useRingSize = (wanted: number): number => {
+  const { width } = useWindowDimensions();
+  return Math.min(wanted, Math.floor((Math.min(width, columnWidth) - space.xl * 2) / 2.2));
+};
+
 export const ringsHeight = (size: number): number => size * JOINED_SCALE + 8;
 
 export const Rings = ({
   mode,
-  size,
+  size: wanted,
   photo,
   countdown = null,
   level,
@@ -45,13 +52,14 @@ export const Rings = ({
   mode: RingsMode;
   /** Width of one ring while apart. The joined ring is 1.5 times as large. */
   size: number;
-  /** The friend's picture, drawn at `photoSize(size)`. */
-  photo?: ReactNode;
+  /** Draws the friend's picture at the given width. */
+  photo?: (width: number) => ReactNode;
   /** While joined: the ring burns down until `endsAt`. Null keeps it whole. */
   countdown?: { endsAt: Millis; totalMs: number } | null;
   /** How loud the friend is, 0 to 1. */
   level?: number;
 }) => {
+  const size = useRingSize(wanted);
   const c = useColors();
   const still = useReducedMotion();
   const reach = useSharedValue(REACH[mode]);
@@ -126,7 +134,7 @@ export const Rings = ({
           <Svg {...box}>
             <Circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={joined ? c.line : c.friend} strokeWidth={STROKE} />
           </Svg>
-          {photo ? <View style={[StyleSheet.absoluteFill, styles.center]}>{photo}</View> : null}
+          {photo ? <View style={[StyleSheet.absoluteFill, styles.center]}>{photo(Math.round(size - STROKE * 2 - 10))}</View> : null}
         </Animated.View>
         <Animated.View style={[StyleSheet.absoluteFill, meStyle]}>
           <Svg {...box}>
@@ -137,6 +145,5 @@ export const Rings = ({
     </View>
   );
 };
-export const photoSize = (size: number): number => Math.round(size - STROKE * 2 - 10);
 
 const styles = StyleSheet.create({ center: { alignItems: 'center', justifyContent: 'center' } });

@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { firstName } from '../../lib/format';
 import { ids } from '../../lib/testIds';
-import { Avatar, CallButton, CloseIcon, fitName, LampLight, PhoneIcon, photoSize, Rings, Screen, space, Txt } from '../../ui';
+import { Avatar, CallButton, CloseIcon, fitName, LampLight, PhoneIcon, Rings, Screen, space, Txt } from '../../ui';
 
 export interface CallFace {
   uid: string;
@@ -27,7 +27,7 @@ export const IncomingView = ({ friend, error, onAnswer, onDecline }: { friend: C
         {error ? <Txt role="alert" v="strong" style={{ marginTop: space.m }}>{error}</Txt> : null}
       </View>
       <View style={{ flexGrow: 1, justifyContent: 'center', minHeight: 260 }}>
-        <Rings mode="ringing" size={158} photo={<Avatar {...friend} size={photoSize(158)} />} />
+        <Rings mode="ringing" size={158} photo={(size) => <Avatar {...friend} size={size} />} />
       </View>
     </Screen>
   </LampLight>

@@ -35,6 +35,8 @@ export const toAppError = (e: unknown): AppError => {
   if (e instanceof AppError) return e;
   const details = typeof e === 'object' && e !== null && 'details' in e ? e.details : null;
   if (!hasCode(details)) return new AppError('unexpected', WORDS.unexpected);
-  const message = e instanceof Error && e.message && details.code !== 'unexpected' ? e.message : WORDS[details.code];
+  // The SDK adds the HTTP status to the end of the sentence.
+  const said = e instanceof Error ? e.message.replace(/\s*\[\d+\]$/, '') : '';
+  const message = said && details.code !== 'unexpected' ? said : WORDS[details.code];
   return new AppError(details.code, message);
 };

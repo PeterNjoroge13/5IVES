@@ -3,7 +3,7 @@ import { useWindowDimensions, View } from 'react-native';
 import type { SessionView } from '../../calling/session';
 import { clockLeft, clockSoFar, firstName, spokenLeft } from '../../lib/format';
 import { ids } from '../../lib/testIds';
-import { Avatar, Button, CallButton, fitName, HangUpIcon, MicIcon, MicOffIcon, photoSize, Rings, Screen, space, SpeakerIcon, Txt, type RingsMode } from '../../ui';
+import { Avatar, Button, CallButton, fitName, HangUpIcon, MicIcon, MicOffIcon, Rings, Screen, space, SpeakerIcon, Txt, type RingsMode } from '../../ui';
 import type { CallFace } from './IncomingView';
 
 export type InCallState = Pick<SessionView, 'phase' | 'quality' | 'muted' | 'speaker' | 'voted' | 'error'> & { call: CallDoc | null };
@@ -38,7 +38,7 @@ export const InCallView = ({ friend, state, now, level = 0, onKeepTalking, onMut
   const left = active && call.endsAt !== null ? call.endsAt - now : 0;
   const asking = active && !call.extended && call.promptAt !== null && now >= call.promptAt;
   const lastMinute = active && call.extended && call.warnAt !== null && now >= call.warnAt;
-  const size = height < 720 ? 126 : 158;
+  const size = height < 620 ? 76 : height < 720 ? 122 : 158;
   return (
     <Screen
       testID={ids.screen.inCall}
@@ -54,12 +54,12 @@ export const InCallView = ({ friend, state, now, level = 0, onKeepTalking, onMut
       <View aria-live="polite" accessibilityLiveRegion="polite" style={{ minHeight: 26 }}>
         <Txt c={state.quality === 'good' ? 'soft' : 'lampText'} v={state.quality === 'good' ? 'body' : 'strong'} center testID={ids.call.status}>{statusOf(state, name)}</Txt>
       </View>
-      <View style={{ flexGrow: 1, justifyContent: 'center', minHeight: size * 1.5 + 24 }}>
+      <View style={{ flexGrow: 1, justifyContent: 'center', minHeight: size * 1.5 + 12 }}>
         <Rings
           mode={ringsOf(phase)}
           size={size}
           level={active ? level : 0}
-          photo={<Avatar {...friend} size={photoSize(size)} />}
+          photo={(size) => <Avatar {...friend} size={size} />}
           countdown={active && !call.extended && call.endsAt !== null ? { endsAt: call.endsAt, totalMs: call.endsAt - (call.connectedAt as number) } : null}
         />
       </View>
@@ -70,7 +70,7 @@ export const InCallView = ({ friend, state, now, level = 0, onKeepTalking, onMut
           </Txt>
         ) : null}
       </View>
-      <View aria-live="polite" accessibilityLiveRegion="polite" style={{ minHeight: 132, justifyContent: 'center' }}>
+      <View aria-live="polite" accessibilityLiveRegion="polite" style={{ minHeight: height < 620 ? 96 : 132, justifyContent: 'center' }}>
         {asking && !voted ? (
           <View style={{ gap: space.s }}>
             <Button label="Keep talking?" hint="Only if you both say yes." onPress={onKeepTalking} testID={ids.call.keepTalking} />
