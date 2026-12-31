@@ -1,0 +1,38 @@
+{
+  "name": "friend-call-app",
+  "private": true,
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=24.12"
+  },
+  "workspaces": [
+    "packages/*",
+    "functions",
+    "apps/*",
+    "e2e"
+  ],
+  "scripts": {
+    "demo": "node scripts/demo.mjs",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint . --max-warnings 0",
+    "test": "npm run test:unit && npm run test:emulators",
+    "test:unit": "vitest run --project shared --project functions-unit --project mobile",
+    "test:emulators": "firebase emulators:exec --project demo-friendcall --only firestore,auth \"vitest run --project functions-emulator\"",
+    "test:e2e": "npm run test --workspace e2e",
+    "check": "npm run typecheck && npm run lint && npm run test"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@types/luxon": "^3.7.6",
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "firebase": "^13.5.1",
+    "firebase-tools": "^16.0.1",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.79.0",
+    "vitest": "^5.1.2"
+  }
+}

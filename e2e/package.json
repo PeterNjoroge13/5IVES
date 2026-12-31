@@ -1,0 +1,7 @@
+{
+  "name": "@app/e2e",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": { "test": "playwright test", "typecheck": "tsc --noEmit" },
+  "devDependencies": { "@playwright/test": "^1.66.1", "@types/node": "^22.0.0" }
+}
