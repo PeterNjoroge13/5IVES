@@ -36,6 +36,10 @@ export interface NativeCallUI {
   showOutgoing(person: CallPerson): Promise<void>;
   /** The person tapped Answer inside the app. */
   answeredInApp(callId: string): Promise<void>;
+  /**
+   * Call as soon as this phone's own sound is connected (MediaHandlers.onConnected), without waiting for the friend.
+   * iPhone turns the microphone on only after this.
+   */
   connected(callId: string): Promise<void>;
   /** Clears any system call screen. Safe to call twice. */
   ended(callId: string, reason: 'ended' | 'didntLineUp' | 'otherDevice' | 'failed'): Promise<void>;
