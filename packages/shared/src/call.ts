@@ -116,9 +116,9 @@ export const nextDeadline = (s: CallState, t: CallTiming): Millis | null => {
 /** Can this person's answer still be accepted? Worked out before the reducer runs. */
 export const checkAnswer = (s: CallState, uid: string, deviceId: string, now: Millis): AnswerResult => {
   const p = s.parts[uid];
-  if (!p) return 'tooLate';
+  if (!p || p.declinedAt !== null) return 'tooLate';
   if (p.answeredAt !== null && !isOver(s.call)) return p.answeredDevice === deviceId ? 'ok' : 'otherDevice';
-  return s.call.status === 'ringing' && now <= s.call.ringExpiresAt && p.declinedAt === null ? 'ok' : 'tooLate';
+  return s.call.status === 'ringing' && now <= s.call.ringExpiresAt ? 'ok' : 'tooLate';
 };
 
 export const reduceCall = (prev: CallState, event: CallEvent, now: Millis, t: CallTiming): Reduced => {
@@ -150,8 +150,15 @@ export const reduceCall = (prev: CallState, event: CallEvent, now: Millis, t: Ca
     return done();
   };
 
+  /**
+   * Talking stops when the first person leaves or time runs out, even if the server hears about it
+   * later. Otherwise a late timer or a drop could make a call count that shouldn't.
+   */
+  const talkEnd = (): Millis =>
+    Math.min(now, call.endsAt as Millis, ...Object.values(parts).flatMap((x) => (x.leftAt === null ? [] : [x.leftAt])));
+
   const startIfBothConnected = (): void => {
-    if (call.status !== 'connecting') return;
+    if (call.status !== 'connecting' || now > (call.connectDeadline as Millis)) return;
     if (!call.members.every((m) => (parts[m] as CallPrivateDoc).connectedAt !== null)) return;
     call.status = 'active';
     call.connectDeadline = null;
@@ -164,10 +171,7 @@ export const reduceCall = (prev: CallState, event: CallEvent, now: Millis, t: Ca
   if (event.type === 'tick') {
     if (call.status === 'ringing') return now >= call.ringExpiresAt ? finish('missed', now) : same;
     if (call.status === 'connecting') return now >= (call.connectDeadline as Millis) ? finish('failed', now) : same;
-    const endsAt = call.endsAt as Millis;
-    if (now >= endsAt) return finish('ended', endsAt);
-    for (const p of Object.values(parts)) if (p.leftAt !== null && now >= p.leftAt + t.dropGraceMs) return finish('ended', p.leftAt);
-    return same;
+    return now >= (nextDeadline(prev, t) as Millis) ? finish('ended', talkEnd()) : same;
   }
 
   const p = parts[event.uid];
@@ -190,7 +194,7 @@ export const reduceCall = (prev: CallState, event: CallEvent, now: Millis, t: Ca
     }
     case 'decline':
     case 'hangUp': {
-      if (call.status === 'active') return event.type === 'hangUp' ? finish('ended', now) : same;
+      if (call.status === 'active') return event.type === 'hangUp' ? finish('ended', talkEnd()) : same;
       if (call.status === 'connecting') return event.type === 'hangUp' ? finish('failed', now) : same;
       if (p.declinedAt !== null || (event.type === 'decline' && p.answeredAt !== null)) return same;
       // Still ringing. The friend's phone keeps ringing until the normal timeout, so nothing shows.

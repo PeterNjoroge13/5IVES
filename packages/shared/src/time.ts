@@ -23,12 +23,29 @@ export const minutesOf = (hhmm: string): number => {
 };
 const crosses = (w: TimeWindow): boolean => minutesOf(w.end) <= minutesOf(w.start);
 
+/**
+ * The first instant at which a local clock reads this time. When clocks go back a time happens twice,
+ * and Luxon would choose using today's date. When they go forward it may not happen at all, and the
+ * answer is the moment of the change.
+ */
+export const firstInstantOf = (
+  local: { year: number; month: number; day: number; hour?: number; minute?: number },
+  zone: DateTime['zone'] | string,
+): DateTime => {
+  let dt = DateTime.fromObject(local, { zone });
+  for (const other of dt.getPossibleOffsets()) if (other < dt) dt = other;
+  if (dt.hour !== (local.hour ?? 0) || dt.minute !== (local.minute ?? 0)) {
+    for (let p = dt.minus({ minutes: 1 }); p.offset === dt.offset; p = p.minus({ minutes: 1 })) dt = p;
+  }
+  return dt;
+};
+
 const atLocal = (day: DateTime, minutes: number): DateTime => {
   const base = minutes >= 1440 ? day.plus({ days: 1 }) : day;
   const m = minutes % 1440;
-  return DateTime.fromObject(
+  return firstInstantOf(
     { year: base.year, month: base.month, day: base.day, hour: Math.floor(m / 60), minute: m % 60 },
-    { zone: day.zone },
+    day.zone,
   );
 };
 

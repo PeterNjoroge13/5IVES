@@ -1,13 +1,15 @@
 import { DateTime } from 'luxon';
-import { otherMember, type CallDoc, type Millis, type RecapDoc } from './types';
+import { firstInstantOf } from './time';
+import { DELETED_NAME, DELETED_UID, otherMember, type CallDoc, type Millis, type RecapDoc } from './types';
 
 /** The month before the one this person is in now, as "yyyy-MM". */
 export const previousMonth = (now: Millis, zone: string): string =>
   DateTime.fromMillis(now, { zone }).startOf('month').minus({ days: 1 }).toFormat('yyyy-MM');
 
 export const monthRange = (month: string, zone: string): { start: Millis; end: Millis } => {
-  const start = DateTime.fromISO(`${month}-01`, { zone });
-  return { start: start.toMillis(), end: start.plus({ months: 1 }).toMillis() };
+  const first = DateTime.fromISO(`${month}-01`, { zone: 'utc' });
+  const startOf = (d: DateTime) => firstInstantOf({ year: d.year, month: d.month, day: 1 }, zone).toMillis();
+  return { start: startOf(first), end: startOf(first.plus({ months: 1 })) };
 };
 
 export const isRecapDay = (now: Millis, zone: string): boolean => DateTime.fromMillis(now, { zone }).day === 1;
@@ -28,7 +30,7 @@ export const buildRecap = (
     (c) => c.counted && c.connectedAt !== null && c.connectedAt >= start && c.connectedAt < end && c.members.includes(uid),
   );
   if (!mine.length) return null;
-  const nameOf = (id: string) => names[id] ?? 'A friend';
+  const nameOf = (id: string) => names[id] ?? (id === DELETED_UID ? DELETED_NAME : 'A friend');
   const by = new Map<string, { calls: number; seconds: number }>();
   let gap: RecapDoc['longestGap'] = null;
   for (const c of mine) {

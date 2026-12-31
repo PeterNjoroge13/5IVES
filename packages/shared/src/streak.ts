@@ -11,16 +11,18 @@ type Streak = Pick<FriendshipDoc, 'weekStreak' | 'lastStreakWeek'>;
 
 /**
  * Two friends can be in different calendar weeks at the same instant. The call counts for whichever
- * week helps them, so a Sunday evening call never breaks a streak because of time zones.
+ * week helps them, so a Sunday evening call never breaks a streak because of time zones. That means
+ * moving forward whenever possible: the friend who is already on Monday may not talk again that week.
  */
 export const advanceStreak = (s: Streak, at: Millis, zones: [string, string]): Streak => {
   const weeks = [...new Set(zones.map((z) => isoWeek(at, z)))].sort();
   const last = s.lastStreakWeek;
-  if (last && weeks.includes(last)) return { weekStreak: Math.max(1, s.weekStreak), lastStreakWeek: last };
   if (last && weeks.includes(nextWeek(last))) return { weekStreak: s.weekStreak + 1, lastStreakWeek: nextWeek(last) };
+  if (last && weeks.includes(last)) return { weekStreak: Math.max(1, s.weekStreak), lastStreakWeek: last };
   // An event that arrives very late must not wipe out a newer streak.
-  if (last && (weeks[weeks.length - 1] as string) < last) return { ...s };
-  return { weekStreak: 1, lastStreakWeek: weeks[0] as string };
+  const latest = weeks[weeks.length - 1] as string;
+  if (last && latest < last) return { ...s };
+  return { weekStreak: 1, lastStreakWeek: latest };
 };
 
 /** What to show: a streak stays alive through the week after the last call. */
