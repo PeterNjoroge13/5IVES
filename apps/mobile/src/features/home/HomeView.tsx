@@ -1,0 +1,125 @@
+import { brand, sinceTalked, talkedFor, type Millis } from '@app/shared';
+import { View } from 'react-native';
+import type { Friend } from '../../lib/data';
+import { firstName, resumeTime } from '../../lib/format';
+import { ids } from '../../lib/testIds';
+import { Avatar, Button, LinkButton, photoSize, Rings, Row, Screen, space, Txt, type RingsMode } from '../../ui';
+import type { HomeState } from './homeState';
+
+export interface HomeActions {
+  invite(): void;
+  editHours(): void;
+  resume(): void;
+  skip(on: boolean): void;
+  callBack(friendUid: string): void;
+  openFriend(uid: string): void;
+  openRequests(): void;
+  openRecap(): void;
+}
+type Person = (uid: string) => { name: string; photoURL: string | null };
+
+interface Words {
+  title: string;
+  body: string;
+  mode: RingsMode;
+  photoOf?: string;
+}
+const words = (s: HomeState, person: Person, zone: string): Words => {
+  const noun = brand.callNoun;
+  const plural = sentence(`${noun}s`);
+  switch (s.kind) {
+    case 'paused':
+      return {
+        title: 'Paused',
+        body: s.until === null ? `No ${noun}s until you turn them back on.` : `${plural} start again ${resumeTime(s.until, zone)}.`,
+        mode: 'parted',
+      };
+    case 'skipping':
+      return { title: 'Not today', body: `Your phone stays quiet. ${plural} come back tomorrow.`, mode: 'parted' };
+    case 'noFriends':
+      return s.waitingOn
+        ? { title: 'Almost there', body: "Your friend hasn't said yes yet. You can invite someone else too.", mode: 'apart' }
+        : { title: 'Who do you miss?', body: `Invite a friend. Once you're both here, both phones go off together once a day.`, mode: 'apart' };
+    case 'talked':
+      return { title: `You talked to ${firstName(person(s.friendUid).name)}`, body: `${sentence(talkedFor(s.seconds))} today. Nice one.`, mode: 'touching', photoOf: s.friendUid };
+    case 'missed':
+      return {
+        title: "Didn't line up this time",
+        body: s.canCallBack ? `You and ${firstName(person(s.friendUid).name)} can still catch each other.` : 'There will be another one.',
+        mode: 'parted',
+        photoOf: s.friendUid,
+      };
+    case 'noHours':
+      return { title: 'Your hours never meet', body: "You and your friends haven't picked any of the same hours. Adding a few more usually fixes it.", mode: 'parted' };
+    case 'hoursOver':
+      return { title: "That's it for today", body: `Your hours are over. ${plural} only come in the hours you chose.`, mode: 'apart' };
+    case 'waiting':
+      return { title: `You'll get a ${noun} sometime today`, body: "Pick up when it does. It's only five minutes.", mode: 'apart' };
+  }
+};
+const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+export const HomeView = ({
+  state, person, friends, requestCount, recapMonth, now, zone, busy, error, on, dev,
+}: {
+  state: HomeState;
+  person: Person;
+  friends: Friend[];
+  requestCount: number;
+  /** "December" when there's a new recap to look at. */
+  recapMonth: string | null;
+  now: Millis;
+  zone: string;
+  busy?: boolean;
+  error?: string | null;
+  on: HomeActions;
+  dev?: React.ReactNode;
+}) => {
+  const w = words(state, person, zone);
+  const size = 138;
+  const photo = w.photoOf ? { uid: w.photoOf, ...person(w.photoOf) } : null;
+  return (
+    <Screen testID={ids.screen.home} bottom={false}>
+      <View testID={ids.home.state(state.kind)}>
+        <Rings mode={w.mode} size={size} photo={photo ? <Avatar {...photo} size={photoSize(size)} /> : undefined} />
+        <Txt v="title" style={{ marginTop: space.xl }}>{w.title}</Txt>
+        <Txt c="soft" style={{ marginTop: space.s }}>{w.body}</Txt>
+        {error ? <Txt c="dangerText" role="alert" style={{ marginTop: space.m }}>{error}</Txt> : null}
+        <View style={{ marginTop: space.l }}>
+          {state.kind === 'waiting' ? <LinkButton label="Not today" onPress={() => on.skip(true)} disabled={busy} testID={ids.home.notToday} /> : null}
+          {state.kind === 'skipping' ? <Button label="Undo" kind="quiet" busy={busy} onPress={() => on.skip(false)} testID={ids.home.undoSkip} /> : null}
+          {state.kind === 'paused' ? <Button label="Resume now" busy={busy} onPress={on.resume} testID={ids.home.resume} /> : null}
+          {state.kind === 'noFriends' ? <Button label="Invite a friend" onPress={on.invite} testID={ids.home.invite} /> : null}
+          {state.kind === 'noHours' ? <Button label="Change my hours" onPress={on.editHours} testID={ids.home.editHours} /> : null}
+          {state.kind === 'missed' && state.canCallBack ? (
+            <Button label={`Call ${firstName(person(state.friendUid).name)}`} busy={busy} onPress={() => on.callBack(state.friendUid)} testID={ids.home.callBack} />
+          ) : null}
+        </View>
+      </View>
+
+      {requestCount || recapMonth ? (
+        <View style={{ marginTop: space.xl }}>
+          {requestCount ? <Row title={requestCount === 1 ? 'Someone wants to be friends' : `${requestCount} people want to be friends`} detail="Take a look" onPress={on.openRequests} testID={ids.home.requests} /> : null}
+          {recapMonth ? <Row title={`Your ${recapMonth}`} detail="Who you kept up with" onPress={on.openRecap} testID={ids.home.recap} /> : null}
+        </View>
+      ) : null}
+
+      {friends.length ? (
+        <View style={{ marginTop: space.huge }}>
+          <Txt v="heading" style={{ marginBottom: space.s }}>Your people</Txt>
+          {friends.map((f) => (
+            <Row
+              key={f.uid}
+              title={f.name}
+              detail={sinceTalked(f.friendship.lastTalkedAt, now, zone)}
+              left={<Avatar uid={f.uid} name={f.name} photoURL={f.photoURL} size={44} />}
+              onPress={() => on.openFriend(f.uid)}
+              testID={ids.home.friend(f.uid)}
+            />
+          ))}
+        </View>
+      ) : null}
+      {dev}
+    </Screen>
+  );
+};

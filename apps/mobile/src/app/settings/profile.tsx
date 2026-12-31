@@ -1,0 +1,28 @@
+import { pickPhoto } from '../../features/setup/photo';
+import { ProfileView } from '../../features/setup/ProfileView';
+import { call } from '../../lib/api';
+import { useAuth } from '../../lib/auth';
+import { useData } from '../../lib/data';
+import { goBack } from '../../lib/nav';
+import { notify } from '../../ui';
+
+export default function Profile() {
+  const { uid } = useAuth();
+  const { me } = useData();
+  if (!uid || !me) return null;
+  const back = () => goBack('/settings');
+  return (
+    <ProfileView
+      setup={false}
+      uid={uid}
+      initial={{ name: me.displayName, photoURL: me.photoURL }}
+      pickPhoto={pickPhoto}
+      onSave={async (d) => {
+        await call('updateProfile', { displayName: d.name, ...(d.photoURL !== me.photoURL && { photoURL: d.photoURL }) });
+        notify('Saved.');
+        back();
+      }}
+      onBack={back}
+    />
+  );
+}

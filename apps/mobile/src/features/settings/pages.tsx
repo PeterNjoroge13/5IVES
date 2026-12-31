@@ -1,0 +1,117 @@
+import { brand, type Millis } from '@app/shared';
+import { useMemo, useState } from 'react';
+import { View } from 'react-native';
+import { zoneCity, zoneTime } from '../../lib/format';
+import { ids } from '../../lib/testIds';
+import { Button, Confirm, Field, InlineError, InlineLoading, LinkButton, Row, Screen, space, Txt } from '../../ui';
+
+/** Used if the phone can't list every zone. */
+const COMMON = [
+  'America/New_York', 'America/Chicago', 'America/Denver', 'America/Phoenix', 'America/Los_Angeles', 'America/Anchorage', 'Pacific/Honolulu', 'America/Toronto', 'America/Vancouver', 'America/Mexico_City', 'America/Bogota', 'America/Lima', 'America/Sao_Paulo', 'America/Buenos_Aires',
+  'Europe/London', 'Europe/Dublin', 'Europe/Lisbon', 'Europe/Paris', 'Europe/Berlin', 'Europe/Madrid', 'Europe/Rome', 'Europe/Stockholm', 'Europe/Athens', 'Europe/Istanbul', 'Europe/Moscow',
+  'Africa/Lagos', 'Africa/Accra', 'Africa/Cairo', 'Africa/Johannesburg', 'Africa/Nairobi', 'Africa/Addis_Ababa',
+  'Asia/Dubai', 'Asia/Karachi', 'Asia/Kolkata', 'Asia/Dhaka', 'Asia/Bangkok', 'Asia/Jakarta', 'Asia/Singapore', 'Asia/Manila', 'Asia/Hong_Kong', 'Asia/Shanghai', 'Asia/Seoul', 'Asia/Tokyo', 'Australia/Perth', 'Australia/Brisbane', 'Australia/Sydney', 'Pacific/Auckland',
+];
+const allZones = (): string[] => {
+  const list = (Intl as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf;
+  try {
+    return list ? list('timeZone') : COMMON;
+  } catch {
+    return COMMON;
+  }
+};
+
+export const TimeZoneView = ({ current, device, now, busy, error, onChoose, onBack }: { current: string; device: string; now: Millis; busy?: boolean; error?: string | null; onChoose: (zone: string) => void; onBack: () => void }) => {
+  const [search, setSearch] = useState('');
+  const zones = useMemo(allZones, []);
+  const wanted = search.trim().toLowerCase().replace(/\s+/g, '_');
+  const found = (wanted ? zones.filter((z) => z.toLowerCase().includes(wanted)) : COMMON.filter((z) => z !== current)).slice(0, 40);
+  return (
+    <Screen testID={ids.screen.timeZone} title="Time zone" onBack={onBack}>
+      <Txt c="soft" style={{ marginBottom: space.l }}>Your hours follow this. It&apos;s {zoneTime(current, now)} in {zoneCity(current)}.</Txt>
+      {device !== current ? (
+        <View style={{ marginBottom: space.xl }}>
+          <Button label={`Use this phone's: ${zoneCity(device)}`} busy={busy} onPress={() => onChoose(device)} testID={ids.timeZone.device} />
+        </View>
+      ) : null}
+      {error ? <Txt c="dangerText" role="alert" style={{ marginBottom: space.l }}>{error}</Txt> : null}
+      <Field label="Find a city" value={search} onChangeText={setSearch} autoCorrect={false} placeholder="Nairobi" testID={ids.timeZone.search} />
+      <View style={{ marginTop: space.m }}>
+        {found.map((z) => <Row key={z} title={zoneCity(z)} detail={zoneTime(z, now)} chevron={false} onPress={() => !busy && onChoose(z)} testID={ids.timeZone.option(z)} />)}
+        {found.length ? null : <Txt style={{ paddingVertical: space.l }}>No match. Try the nearest big city.</Txt>}
+      </View>
+    </Screen>
+  );
+};
+
+export const BlockedView = ({ people, error, onRetry, onUnblock, onBack }: { people: { uid: string; displayName: string }[] | null; error?: string | null; onRetry: () => void; onUnblock: (uid: string) => Promise<void>; onBack: () => void }) => {
+  const [busy, setBusy] = useState<string | null>(null);
+  return (
+    <Screen testID={ids.screen.blocked} title="Blocked people" onBack={onBack}>
+      {error ? <InlineError message={error} onRetry={onRetry} /> : !people ? <InlineLoading /> : people.length === 0 ? <Txt c="soft">Nobody. If you block someone, you can undo it here.</Txt> : null}
+      {people?.map((p) => (
+        <Row key={p.uid} title={p.displayName} right={<LinkButton label="Unblock" disabled={busy === p.uid} onPress={() => { setBusy(p.uid); void onUnblock(p.uid).finally(() => setBusy(null)); }} testID={ids.blocked.unblock(p.uid)} />} />
+      ))}
+      {people?.length ? <Txt v="small" c="soft" style={{ marginTop: space.l }}>Unblocking doesn&apos;t make you friends again. One of you would need to send an invite.</Txt> : null}
+    </Screen>
+  );
+};
+
+export const DeleteAccountView = ({ onDelete, onBack }: { onDelete: () => Promise<void>; onBack: () => void }) => {
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <Screen testID={ids.screen.deleteAccount} title="Delete your account" onBack={onBack} footer={<Button label="Delete my account" kind="danger" onPress={() => { setError(null); setAsking(true); }} testID={ids.deleteAccount.confirm} />}>
+      <Txt>This removes your profile, your friends, your hours and your recaps.</Txt>
+      <Txt style={{ marginTop: space.m }}>Friends keep their own call history, without your name on it.</Txt>
+      <Txt c="soft" style={{ marginTop: space.m }}>If you only want some quiet, you can take a break in Settings.</Txt>
+      <Confirm
+        open={asking}
+        title="Delete everything?"
+        body="This can't be undone."
+        confirm="Delete for good"
+        cancel="Keep my account"
+        danger
+        busy={busy}
+        error={error}
+        onConfirm={() => {
+          setBusy(true);
+          onDelete().catch((e: unknown) => setError(e instanceof Error ? e.message : String(e))).finally(() => setBusy(false));
+        }}
+        onClose={() => setAsking(false)}
+      />
+    </Screen>
+  );
+};
+
+const LEGAL = {
+  privacy: {
+    title: 'Privacy',
+    parts: [
+      ['Your calls', 'Calls are never recorded or written down. We keep who talked, when, and for how long, so we can show your history.'],
+      ['Who sees you', 'Only your friends, and people you share an invite with, can see your name and photo. There are no public profiles.'],
+      ['What your friends never see', "If you decline, miss a call, take a break or change how often you're paired, your friends aren't told."],
+      ['Leaving', 'Delete your account in Settings and your details are removed.'],
+    ],
+  },
+  terms: {
+    title: 'Terms',
+    parts: [
+      ['Who can join', 'You need to be 18 or older.'],
+      ['Be kind', "Don't harass, threaten or pretend to be someone else. We can close accounts that do."],
+      ['Not for emergencies', `${brand.name} can't call emergency services.`],
+    ],
+  },
+} as const;
+export const LegalView = ({ page, onBack }: { page: keyof typeof LEGAL; onBack: () => void }) => (
+  <Screen testID={ids.screen[page]} title={LEGAL[page].title} onBack={onBack}>
+    <Txt v="small" c="soft" style={{ marginBottom: space.l }}>Draft. The full version will be here before {brand.name} opens to the public.</Txt>
+    {LEGAL[page].parts.map(([heading, text]) => (
+      <View key={heading} style={{ marginBottom: space.xl }}>
+        <Txt v="heading">{heading}</Txt>
+        <Txt style={{ marginTop: space.xs }}>{text}</Txt>
+      </View>
+    ))}
+  </Screen>
+);

@@ -1,0 +1,150 @@
+import { AVAILABILITY_PRESETS, everyDay, type CallDoc, type FriendshipDoc, type RecapDoc, type UserDoc } from '@app/shared';
+import type { ReactNode } from 'react';
+import type { Friend } from '../../lib/data';
+import { ids } from '../../lib/testIds';
+import { Confirm, ErrorScreen, Loading, Screen, Txt } from '../../ui';
+import { AfterCallView } from '../call/AfterCallView';
+import { IncomingView } from '../call/IncomingView';
+import { InCallView, type InCallState } from '../call/InCallView';
+import { FriendsView } from '../friends/FriendsView';
+import { FriendView } from '../friends/FriendView';
+import { ReportView } from '../friends/ReportView';
+import type { HomeState } from '../home/homeState';
+import { HomeView } from '../home/HomeView';
+import { InviteFriendsView } from '../invite/InviteFriendsView';
+import { InviteLandingView, type Landing } from '../invite/InviteLandingView';
+import { RecapView } from '../recap/RecapView';
+import { BlockedView, DeleteAccountView, LegalView, TimeZoneView } from '../settings/pages';
+import { PauseView, SettingsView } from '../settings/SettingsView';
+import { HoursView } from '../setup/HoursView';
+import { PermissionsView } from '../setup/PermissionsView';
+import { ProfileView } from '../setup/ProfileView';
+import { LocalSignInView } from '../setup/SignInView';
+import { WelcomeView } from '../setup/WelcomeView';
+
+/** Every screen in every state, from made-up data. Local only. Open /dev/gallery?show=<name>. */
+const none = () => undefined;
+const soon = async () => undefined;
+const NOW = Date.now();
+const DAY = 86_400_000;
+const zone = 'America/New_York';
+
+const friendship = (days: number | null, calls: number, weekStreak = 0): FriendshipDoc => ({
+  members: ['me', 'x'], status: 'accepted', requestedBy: 'me', createdAt: NOW - 90 * DAY,
+  lastTalkedAt: days === null ? null : NOW - days * DAY, totalCalls: calls, totalSeconds: calls * 331, weekStreak,
+  lastStreakWeek: weekStreak ? '2099-W01' : null,
+});
+const friend = (uid: string, name: string, f: FriendshipDoc): Friend => ({ uid, name, photoURL: null, friendship: f, frequency: 'normal' });
+const marcus = friend('demo-marcus', 'Marcus Reyes', friendship(24, 14, 3));
+const friends = [
+  friend('demo-lena', 'Lena Park', friendship(null, 0)),
+  marcus,
+  friend('demo-wanjiru', 'Wanjiru Kamau', friendship(9, 6)),
+  friend('demo-tom', 'Tom Lindqvist', friendship(1, 21, 5)),
+];
+const priya = friend('demo-priya', 'Priya Nair', { ...friendship(null, 0), status: 'pending' });
+const person = (uid: string) => ({ name: [...friends, priya].find((f) => f.uid === uid)?.name ?? 'Your friend', photoURL: null });
+const me: UserDoc = {
+  displayName: 'Maya Okafor', photoURL: null, timeZone: zone, createdAt: NOW, availability: AVAILABILITY_PRESETS.evenings,
+  ringsPaused: false, pausedUntil: null, skipDate: null, onboardingComplete: true, isAdultConfirmed: true, hasDevice: true, notificationsEnabled: true, plan: 'free',
+};
+
+const home = (state: HomeState, extra: Partial<Parameters<typeof HomeView>[0]> = {}) => (
+  <HomeView state={state} person={person} friends={friends} requestCount={0} recapMonth={null} now={NOW} zone={zone} on={{ invite: none, editHours: none, resume: none, skip: none, callBack: none, openFriend: none, openRequests: none, openRecap: none }} {...extra} />
+);
+
+const base: CallDoc = {
+  members: ['me', 'demo-marcus'], kind: 'daily', status: 'active', startedBy: null, ringingAt: NOW, ringExpiresAt: NOW, connectDeadline: null,
+  connectedAt: NOW - 68_000, promptAt: NOW + 202_000, endsAt: NOW + 232_000, warnAt: null, endedAt: null, extended: false, roomName: '', durationSeconds: 0,
+  counted: false, outcome: null, gapDays: null, streakAfter: null,
+};
+const face = { uid: marcus.uid, name: marcus.name, photoURL: null };
+const inCall = (s: Partial<InCallState>, call: Partial<CallDoc> = {}) => (
+  <InCallView friend={face} now={Date.now()} level={0.7} state={{ phase: 'active', quality: 'good', muted: false, speaker: false, voted: false, error: null, call: { ...base, ...call }, ...s }} onKeepTalking={none} onMute={none} onSpeaker={none} onHangUp={none} />
+);
+const asking = { connectedAt: NOW - 278_000, promptAt: NOW - 8000, endsAt: NOW + 22_000 };
+const extended = { connectedAt: NOW - 754_000, extended: true, promptAt: null, endsAt: NOW + 2_800_000, warnAt: NOW + 2_700_000 };
+const after = (call: Partial<CallDoc>, canTryElse = false, error?: string) => <AfterCallView friend={face} call={{ ...base, ...call }} canTryElse={canTryElse} error={error} onDone={none} onTryElse={none} />;
+
+const recap: RecapDoc = {
+  uid: 'me', month: '2026-12', createdAt: NOW, totalCalls: 17, totalSeconds: 8520,
+  people: [
+    { uid: 'demo-tom', displayName: 'Tom Lindqvist', calls: 7, seconds: 3900 },
+    { uid: 'demo-marcus', displayName: 'Marcus Reyes', calls: 5, seconds: 2400 },
+    { uid: 'demo-wanjiru', displayName: 'Wanjiru Kamau', calls: 3, seconds: 1320 },
+    { uid: 'demo-lena', displayName: 'Lena Park', calls: 2, seconds: 900 },
+  ],
+  peopleUids: [], mostCalled: 'demo-tom', longestGap: { uid: 'demo-lena', displayName: 'Lena Park', days: 43 },
+};
+const landing = (l: Landing, signedIn = false) => <InviteLandingView landing={l} signedIn={signedIn} stores onAccept={none} onHome={none} onRetry={none} />;
+const invite = (p: Partial<Parameters<typeof InviteFriendsView>[0]>) => <InviteFriendsView link="https://example.com/i/k7Qm2xVw9pRt4LsZ" setup canShare canCopy shared={false} onShare={none} onCopy={none} onRetry={none} onDone={none} {...p} />;
+const friendsView = (p: Partial<Parameters<typeof FriendsView>[0]>) => <FriendsView friends={friends} requests={[]} waitingOn={[]} now={NOW} zone={zone} onOpen={none} onInvite={none} onRespond={none} {...p} />;
+
+export const GALLERY: Record<string, () => ReactNode> = {
+  welcome: () => <WelcomeView onStart={none} />,
+  'sign-in': () => <LocalSignInView people={[...friends, priya].map((f) => ({ uid: f.uid, name: f.name, timeZone: zone }))} onPick={soon} onNew={soon} onBack={none} />,
+  you: () => <ProfileView setup uid="new" initial={{ name: '', photoURL: null }} pickPhoto={async () => null} onSave={none} onBack={none} />,
+  'you-filled': () => <ProfileView setup uid="demo-maya" initial={{ name: 'Maya', photoURL: null }} pickPhoto={async () => null} onSave={none} onBack={none} />,
+  hours: () => <HoursView setup zone="New York" initial={AVAILABILITY_PRESETS.evenings} onSave={soon} onBack={none} />,
+  'hours-custom': () => <HoursView setup={false} zone="New York" initial={{ ...everyDay('18:30', '21:00'), wed: [], fri: [{ start: '12:00', end: '14:00' }, { start: '22:00', end: '01:00' }] }} onSave={soon} onBack={none} />,
+  permissions: () => <PermissionsView ask={async () => ({ notifications: false, microphone: true })} onNext={none} onOpenSettings={none} />,
+  'permissions-refused': () => <PermissionsView initial={{ notifications: false, microphone: true }} ask={async () => ({ notifications: false, microphone: true })} onNext={none} onOpenSettings={none} />,
+  'invite-setup': () => invite({}),
+  'invite-error': () => invite({ link: null, error: "That didn't work. Check your connection and try again.", setup: false }),
+  'home-waiting': () => home({ kind: 'waiting' }),
+  'home-no-friends': () => home({ kind: 'noFriends', waitingOn: 0 }, { friends: [] }),
+  'home-almost': () => home({ kind: 'noFriends', waitingOn: 1 }, { friends: [] }),
+  'home-no-hours': () => home({ kind: 'noHours' }),
+  'home-hours-over': () => home({ kind: 'hoursOver' }),
+  'home-talked': () => home({ kind: 'talked', friendUid: 'demo-tom', seconds: 300 }),
+  'home-missed': () => home({ kind: 'missed', friendUid: 'demo-marcus', canCallBack: true }),
+  'home-missed-error': () => home({ kind: 'missed', friendUid: 'demo-marcus', canCallBack: true }, { error: "They can't be reached right now. Try another time." }),
+  'home-paused': () => home({ kind: 'paused', until: NOW + 7 * DAY }),
+  'home-paused-forever': () => home({ kind: 'paused', until: null }),
+  'home-skipping': () => home({ kind: 'skipping' }),
+  'home-news': () => home({ kind: 'waiting' }, { requestCount: 1, recapMonth: 'December' }),
+  friends: () => friendsView({ requests: [priya], waitingOn: [friend('demo-ada', 'Ada Bello', { ...friendship(null, 0), status: 'pending' })] }),
+  'friends-empty': () => friendsView({ friends: [] }),
+  friend: () => <FriendView friend={marcus} now={NOW} zone={zone} onBack={none} onCall={none} onFrequency={none} onRemove={soon} onBlock={soon} onReport={none} />,
+  'friend-new': () => <FriendView friend={friends[0] as Friend} callError="They can't be reached right now. Try another time." now={NOW} zone={zone} onBack={none} onCall={none} onFrequency={none} onRemove={soon} onBlock={soon} onReport={none} />,
+  report: () => <ReportView name="Marcus Reyes" onSend={soon} onBlock={soon} onBack={none} />,
+  'report-sent': () => <ReportView name="Marcus Reyes" sent onSend={soon} onBlock={soon} onBack={none} />,
+  incoming: () => <IncomingView friend={face} onAnswer={none} onDecline={none} />,
+  'incoming-long-name': () => <IncomingView friend={{ ...face, name: 'Oluwaseunfunmi Adebayo' }} error="That didn't work. Check your connection and try again." onAnswer={none} onDecline={none} />,
+  'call-outgoing': () => inCall({ phase: 'outgoing', call: null }),
+  'call-getting': () => inCall({ phase: 'getting' }),
+  'call-connecting': () => inCall({ phase: 'connecting' }),
+  'call-active': () => inCall({}),
+  'call-muted': () => inCall({ muted: true, speaker: true }),
+  'call-weak': () => inCall({ quality: 'weak' }),
+  'call-reconnecting': () => inCall({ quality: 'reconnecting' }),
+  'call-prompt': () => inCall({}, asking),
+  'call-got-it': () => inCall({ voted: true }, asking),
+  'call-extended': () => inCall({ voted: true }, extended),
+  'call-last-minute': () => inCall({ voted: true }, { ...extended, connectedAt: NOW - 3_550_000, warnAt: NOW - 1000, endsAt: NOW + 50_000 }),
+  'call-ending': () => inCall({ phase: 'ending' }),
+  'after-talked': () => after({ status: 'ended', outcome: 'talked', durationSeconds: 300, counted: true, streakAfter: 4 }),
+  'after-talked-first': () => after({ status: 'ended', outcome: 'talked', durationSeconds: 300, counted: true, streakAfter: 1 }),
+  'after-talked-short': () => after({ status: 'ended', outcome: 'talked', durationSeconds: 20 }),
+  'after-missed': () => after({ status: 'missed', outcome: 'didntLineUp' }, true),
+  'after-missed-simple': () => after({ status: 'missed', outcome: 'didntLineUp' }),
+  'after-nobody-free': () => after({ status: 'missed', outcome: 'didntLineUp' }, false, 'Nobody else is free right now. Maybe tomorrow.'),
+  recap: () => <RecapView recap={recap} others={[{ ...recap, month: '2026-11', totalCalls: 9 }]} photoOf={() => null} onOpen={none} onBack={none} />,
+  'recap-one': () => <RecapView recap={{ ...recap, totalCalls: 1, totalSeconds: 300, people: recap.people.slice(0, 1), longestGap: null }} others={[]} photoOf={() => null} onOpen={none} onBack={none} />,
+  settings: () => <SettingsView uid="demo-maya" me={me} now={NOW} hasRecaps notifications onOpen={none} onNotifications={none} onSignOut={soon} />,
+  pause: () => <PauseView me={me} now={NOW} busy={null} onChoose={none} onBack={none} />,
+  'pause-on': () => <PauseView me={{ ...me, ringsPaused: true, pausedUntil: NOW + 3 * DAY }} now={NOW} busy={null} onChoose={none} onBack={none} />,
+  'time-zone': () => <TimeZoneView current={zone} device="Africa/Nairobi" now={NOW} onChoose={none} onBack={none} />,
+  blocked: () => <BlockedView people={[{ uid: 'x', displayName: 'Dana Cole' }]} onRetry={none} onUnblock={soon} onBack={none} />,
+  'blocked-empty': () => <BlockedView people={[]} onRetry={none} onUnblock={soon} onBack={none} />,
+  delete: () => <DeleteAccountView onDelete={soon} onBack={none} />,
+  confirm: () => <Screen testID={ids.screen.gallery}><Txt>Behind the dialog</Txt><Confirm open title="Block Marcus?" body="Marcus can't call you or send you another invite. Marcus isn't told. You can undo this in Settings." confirm="Block" danger onConfirm={none} onClose={none} /></Screen>,
+  privacy: () => <LegalView page="privacy" onBack={none} />,
+  terms: () => <LegalView page="terms" onBack={none} />,
+  'landing-valid': () => landing({ kind: 'valid', name: 'Maya Okafor', photoURL: null }),
+  'landing-signed-in': () => landing({ kind: 'valid', name: 'Maya Okafor', photoURL: null }, true),
+  'landing-invalid': () => landing({ kind: 'invalid' }),
+  'landing-error': () => landing({ kind: 'error', message: "That didn't work. Check your connection and try again." }),
+  error: () => <ErrorScreen onRetry={none} onSignOut={none} />,
+  loading: () => <Loading />,
+};
