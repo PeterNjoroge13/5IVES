@@ -1,4 +1,4 @@
-import { brand, sinceTalked, visibleStreak, type Frequency, type Millis } from '@app/shared';
+import { sinceTalked, visibleStreak, type Frequency, type Millis } from '@app/shared';
 import { useState } from 'react';
 import { View } from 'react-native';
 import type { Friend } from '../../lib/data';
@@ -71,7 +71,7 @@ export const FriendView = ({
       <Txt v="heading" style={{ marginTop: space.xxl }}>How often?</Txt>
       <Txt v="small" c="soft" style={{ marginTop: space.xs }}>Only you can see this.</Txt>
       <Choices<Frequency>
-        label={`How often to ${brand.callNoun} with ${name}`}
+        label={`How often you and ${name} are paired`}
         value={friend.frequency}
         disabled={savingFrequency}
         onChange={onFrequency}
@@ -80,7 +80,7 @@ export const FriendView = ({
           { id: 'more', title: 'More' },
           { id: 'normal', title: 'The usual' },
           { id: 'less', title: 'Less' },
-          { id: 'never', title: 'Never', detail: `Stay friends, but don't ${brand.callNoun} us together` },
+          { id: 'never', title: 'Never', detail: "Stay friends, but don't pair us" },
         ]}
       />
       <View style={{ marginTop: space.xxl }}>

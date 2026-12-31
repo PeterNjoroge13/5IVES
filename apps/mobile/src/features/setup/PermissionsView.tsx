@@ -1,4 +1,3 @@
-import { brand } from '@app/shared';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { ids } from '../../lib/testIds';
@@ -39,7 +38,7 @@ export const PermissionsView = ({ initial = null, ask, onNext, onOpenSettings }:
       <Txt c="soft" style={{ marginBottom: space.l }}>{refused ? "That's fine. Here's what won't work until you do." : 'Your phone will ask you about each one.'}</Txt>
       <Row
         title="Notifications"
-        detail={refused && !granted.notifications ? "You won't see when you missed a call, or when a friend says yes." : `So your phone can ${brand.callNoun}, and tell you when you missed a friend.`}
+        detail={refused && !granted.notifications ? "You won't see when you missed a call, or when a friend says yes." : 'So your phone can ring, and tell you when you missed a friend.'}
         left={<BellIcon color={c.text} />}
         right={granted?.notifications ? done : null}
       />

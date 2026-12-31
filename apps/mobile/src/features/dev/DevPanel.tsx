@@ -43,8 +43,8 @@ const Panel = () => {
         <Txt v="heading">Developer tools</Txt>
         <Txt v="small" c="soft">Only on this computer.</Txt>
         {error ? <Txt c="dangerText" role="alert" style={{ marginTop: space.m }}>{error}</Txt> : null}
-        <Txt v="strong" style={{ marginTop: space.l }}>Ring me with</Txt>
-        <Choices label="Ring me with" value={friend} onChange={setFriend} testID={ids.dev.friend} options={[{ id: 'any', title: 'Anyone' }, ...friends.map((f) => ({ id: f.uid, title: f.name }))]} />
+        <Txt v="strong" style={{ marginTop: space.l }}>Call me with</Txt>
+        <Choices label="Call me with" value={friend} onChange={setFriend} testID={ids.dev.friend} options={[{ id: 'any', title: 'Anyone' }, ...friends.map((f) => ({ id: f.uid, title: f.name }))]} />
         <Txt v="strong" style={{ marginTop: space.l }}>If it&apos;s a demo friend, they</Txt>
         <Choices<Reply>
           label="What a demo friend does"
@@ -60,7 +60,7 @@ const Panel = () => {
         />
         <ToggleRow title="Fast calls" detail="A 5-minute call takes 15 seconds" value={fast} onChange={setFast} testID={ids.dev.fast} />
         <View style={{ gap: space.m, marginTop: space.l, padding: 2 }}>
-          <Button label="Ring me now" busy={busy === 'ring'} disabled={!!busy} onPress={() => void run('ring', () => devCall('devRingMe', { ...(friend !== 'any' && { friendUid: friend }), fast, friend: reply }))} testID={ids.dev.ring} />
+          <Button label="Call me now" busy={busy === 'ring'} disabled={!!busy} onPress={() => void run('ring', () => devCall('devRingMe', { ...(friend !== 'any' && { friendUid: friend }), fast, friend: reply }))} testID={ids.dev.ring} />
           <Button label="Fill in history" kind="quiet" busy={busy === 'history'} disabled={!!busy} onPress={() => void run('history', () => devCall('devFillHistory', {}), 'History added.')} testID={ids.dev.history} />
           <Button label="Show recap" kind="quiet" busy={busy === 'recap'} disabled={!!busy} onPress={() => void run('recap', async () => {
             const made = (await devCall('devShowRecap', {})) as { month: string };

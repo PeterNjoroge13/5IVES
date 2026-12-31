@@ -1,4 +1,4 @@
-import { brand, isPaused, type Millis, type UserDoc } from '@app/shared';
+import { isPaused, type Millis, type UserDoc } from '@app/shared';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { hoursSummary, resumeTime, zoneCity } from '../../lib/format';
@@ -29,7 +29,7 @@ export const SettingsView = ({ uid, me, now, hasRecaps, notifications, savingNot
       <Row title="Your hours" detail={hoursSummary(me.availability)} onPress={() => onOpen('hours')} testID={ids.settings.hours} />
       <Row title="Time zone" detail={zoneCity(me.timeZone)} onPress={() => onOpen('timeZone')} testID={ids.settings.timeZone} />
       <Row title="Take a break" detail={!paused ? 'Off' : me.pausedUntil === null ? 'Until you turn it off' : `Until ${resumeTime(me.pausedUntil, me.timeZone, now)}`} onPress={() => onOpen('pause')} testID={ids.settings.pause} />
-      <ToggleRow title="Notifications" detail={`When you missed a friend, or someone says yes. ${brand.callNoun.charAt(0).toUpperCase()}${brand.callNoun.slice(1)}s always come through.`} value={notifications} disabled={savingNotifications} onChange={onNotifications} testID={ids.settings.notifications} />
+      <ToggleRow title="Notifications" detail={`When you missed a friend, or someone says yes. Calls always come through.`} value={notifications} disabled={savingNotifications} onChange={onNotifications} testID={ids.settings.notifications} />
       {hasRecaps ? <Row title="Your months" detail="Past recaps" onPress={() => onOpen('recaps')} testID={ids.settings.recaps} /> : null}
       <View style={{ marginTop: space.xxl }}>
         <Row title="Blocked people" onPress={() => onOpen('blocked')} testID={ids.settings.blocked} />
@@ -43,7 +43,7 @@ export const SettingsView = ({ uid, me, now, hasRecaps, notifications, savingNot
       <Confirm
         open={asking}
         title="Sign out?"
-        body={`This phone won't ${brand.callNoun} until you sign back in.`}
+        body={"This phone won't ring until you sign back in."}
         confirm="Sign out"
         busy={busy}
         onConfirm={() => {

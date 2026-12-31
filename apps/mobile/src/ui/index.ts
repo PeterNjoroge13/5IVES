@@ -3,6 +3,7 @@ export * from './controls';
 export * from './Dialog';
 export * from './icons';
 export * from './Notice';
+export * from './Logo';
 export * from './Rings';
 export * from './Screen';
 export * from './states';

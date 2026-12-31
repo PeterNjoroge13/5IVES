@@ -156,7 +156,7 @@ See two phones side by side:
   1. Open that address in two separate browser windows. Each window is its own phone.
   2. In the first, choose "Get started" and sign in as Maya. In the second, sign in as Marcus.
   3. In Maya's window, press the small grey tab on the right edge to open the developer tools.
-     Choose Marcus, choose "Do nothing", and press "Ring me now". Both windows ring.
+     Choose Marcus, choose "Do nothing", and press "Call me now". Both windows ring.
 
 Alone? Leave it on "Answer" and the demo friend picks up by itself.
 "Fast calls" makes a whole call last 15 seconds instead of 5 minutes.

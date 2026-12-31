@@ -26,16 +26,15 @@ interface Words {
 }
 const words = (s: HomeState, person: Person, zone: string, now: Millis): Words => {
   const noun = brand.callNoun;
-  const plural = sentence(`${noun}s`);
   switch (s.kind) {
     case 'paused':
       return {
         title: 'Paused',
-        body: s.until === null ? `No ${noun}s until you turn them back on.` : `${plural} start again ${resumeTime(s.until, zone, now)}.`,
+        body: s.until === null ? 'No calls until you turn them back on.' : `Calls start again ${resumeTime(s.until, zone, now)}.`,
         mode: 'parted',
       };
     case 'skipping':
-      return { title: 'Not today', body: `Your phone stays quiet. ${plural} come back tomorrow.`, mode: 'parted' };
+      return { title: 'Not today', body: 'Your phone stays quiet. Calls come back tomorrow.', mode: 'parted' };
     case 'noFriends':
       return s.waitingOn
         ? { title: 'Almost there', body: "Your friend hasn't said yes yet. You can invite someone else too.", mode: 'apart' }
@@ -52,9 +51,9 @@ const words = (s: HomeState, person: Person, zone: string, now: Millis): Words =
     case 'noHours':
       return { title: 'Your hours never meet', body: "You and your friends haven't picked any of the same hours. Adding a few more usually fixes it.", mode: 'parted' };
     case 'hoursOver':
-      return { title: "That's it for today", body: `Your hours are over. ${plural} only come in the hours you chose.`, mode: 'apart' };
+      return { title: "That's it for today", body: 'Your hours are over. Calls only come in the hours you chose.', mode: 'apart' };
     case 'waiting':
-      return { title: `You'll get a ${noun} sometime today`, body: "Pick up when it does. It's only five minutes.", mode: 'apart' };
+      return { title: `You'll get your ${noun} sometime today`, body: "Pick up when it rings. It's only five minutes.", mode: 'apart' };
   }
 };
 const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

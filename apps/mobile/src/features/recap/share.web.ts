@@ -1,6 +1,7 @@
 import type { RecapDoc } from '@app/shared';
 import type { ComponentRef, RefObject } from 'react';
 import type { View } from 'react-native';
+import { MARK } from '../../ui/mark';
 import { CARD, CARD_COLOR, recapScene } from './scene';
 
 const draw = async (recap: RecapDoc, showNames: boolean): Promise<Blob> => {
@@ -19,6 +20,17 @@ const draw = async (recap: RecapDoc, showNames: boolean): Promise<Blob> => {
       g.lineWidth = s.width;
       g.strokeStyle = s.color;
       g.stroke();
+    } else if (s.kind === 'mark') {
+      g.save();
+      g.translate(s.x, s.y);
+      g.scale(s.size / 100, s.size / 100);
+      g.lineWidth = MARK.width;
+      g.lineJoin = 'round';
+      g.strokeStyle = s.bowl;
+      g.stroke(new Path2D(MARK.bowl));
+      g.strokeStyle = s.flag;
+      g.stroke(new Path2D(MARK.flag));
+      g.restore();
     } else {
       g.font = `${s.size}px ${s.font}`;
       g.textAlign = s.middle ? 'center' : 'left';

@@ -169,7 +169,7 @@ const runEffects = (ctx: Ctx, callId: string, call: CallDoc, effects: CallEffect
         // They may have parted ways while it rang.
         if ((await at(ctx.db).friendship(e.uid, friend).get()).data()?.status !== 'accepted') return;
         return sendNote(ctx, e.uid, {
-          title: `You had a ${brand.callNoun} today`,
+          title: `Today's ${brand.callNoun} didn't line up`,
           body: 'Want to call back?',
           link: `/friend/${friend}`,
         });

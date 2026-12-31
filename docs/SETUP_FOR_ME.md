@@ -38,7 +38,7 @@ Git ignores the first two files, and also `.p8` files and `google-services.json`
 
 Do this first. The bundle ID is the app's permanent ID with Apple and Google. After the app is in a store, it can't change.
 
-1. Pick a name. "Ring" is a placeholder, and Amazon sells products under that name.
+1. Settle the name. It's "Fives" for now. Before you register anything, search the App Store, Google Play and a trademark database for it.
 2. Open `packages/shared/src/brand.ts` and change:
    - `name` and `tagline`: what people see
    - `bundleId`: something only you would use, like `com.yourname.appname`. Use small letters and numbers, with no spaces or dashes

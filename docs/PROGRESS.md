@@ -36,6 +36,6 @@ Last updated 2026-12-31. All nine phases are done, except what needs real phones
 
 ## Good next steps
 
-1. Pick the final name, before registering anything with Apple or Google.
+1. Check that the name "Fives" is free, before registering anything with Apple or Google.
 2. Follow `SETUP_FOR_ME.md` and get one test ring onto one phone.
 3. Go through `DEVICE_TESTING.md` with two phones.

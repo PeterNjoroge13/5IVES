@@ -1,11 +1,11 @@
 import { brand } from '@app/shared';
 import { View } from 'react-native';
 import { ids } from '../../lib/testIds';
-import { Button, Rings, Screen, space, Txt } from '../../ui';
+import { Button, Logo, Rings, Screen, space, Txt } from '../../ui';
 
 export const WelcomeView = ({ onStart }: { onStart: () => void }) => (
   <Screen testID={ids.screen.welcome} footer={<Button label="Get started" onPress={onStart} testID={ids.welcome.start} />}>
-    <Txt v="heading" role="presentation">{brand.name}</Txt>
+    <Logo />
     <View style={{ flexGrow: 1, justifyContent: 'center', minHeight: 280 }}>
       <Rings mode="apart" size={156} />
     </View>

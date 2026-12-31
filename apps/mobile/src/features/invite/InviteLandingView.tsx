@@ -2,7 +2,7 @@ import { brand } from '@app/shared';
 import { View } from 'react-native';
 import { firstName } from '../../lib/format';
 import { ids } from '../../lib/testIds';
-import { Avatar, Button, InlineError, InlineLoading, Rings, Row, Screen, space, Txt } from '../../ui';
+import { Avatar, Button, InlineError, InlineLoading, Logo, Rings, Row, Screen, space, Txt } from '../../ui';
 
 export type Landing =
   | { kind: 'loading' }
@@ -39,12 +39,12 @@ export const InviteLandingView = ({ landing, signedIn, busy, error, stores, onAc
       testID={ids.screen.inviteLanding}
       footer={<Button label={signedIn ? `Be friends with ${name}` : 'Get started'} busy={busy} onPress={onAccept} testID={ids.invite.accept} />}
     >
-      <Txt v="heading" role="presentation">{brand.name}</Txt>
+      <Logo />
       <View style={{ flexGrow: 1, justifyContent: 'center', minHeight: 270 }}>
         <Rings mode="touching" size={156} photo={(size) => <Avatar uid={landing.name} name={landing.name} photoURL={landing.photoURL} size={size} />} />
       </View>
       <Txt v="title">{name} wants to talk to you more</Txt>
-      <Txt c="soft" style={{ marginTop: space.m }}>Once a day, at a time neither of you knows, both your phones {brand.callNoun}. You talk for five minutes. That&apos;s all.</Txt>
+      <Txt c="soft" style={{ marginTop: space.m }}>Once a day, at a time neither of you knows, both your phones ring. You talk for five minutes. That&apos;s all.</Txt>
       {error ? <Txt c="dangerText" role="alert" style={{ marginTop: space.m }}>{error}</Txt> : null}
       {stores && !signedIn ? (
         <View style={{ marginTop: space.l }}>

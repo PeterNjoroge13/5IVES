@@ -4,6 +4,12 @@
 
 A late-evening phone call with a friend, in a kitchen with one lamp on. The colors come from old kitchen wall phones: bottle green, pale celery, lamp yellow. Calm and slightly playful. Never needy.
 
+## The name and the mark
+
+**Fives.** Five minutes. The daily call is "your five". Everything else is plain: we "call" you, and phones "ring".
+
+The mark is a 5 made by two people. The flag is one friend, the bowl is the other, and the bowl is the ring that counts down a call. The shape is in `src/ui/mark.ts`, and `scripts/make-icons.mjs` draws every icon from it. On screen it always sits beside the name, never alone.
+
 ## The one idea: two rings
 
 Two circle outlines stand for two friends. How they sit says what is happening, on every screen that matters.
@@ -13,8 +19,8 @@ Two circle outlines stand for two friends. How they sit says what is happening, 
 | Waiting (welcome, home) | Apart, drifting slowly |
 | Ringing | Pulsing toward each other |
 | Connecting | Touching |
-| Talking | Joined into one ring around the friend's photo. It burns down with the time left |
-| Extended | One full ring, breathing |
+| Talking | Joined into one ring around the friend's photo. It's cut into five, one piece per minute, and burns down |
+| Extended | One full, uncut ring |
 | Over | They part again |
 
 The lamp-yellow ring is always you. The green ring is always your friend, and it holds their photo. Drawn in `src/ui/Rings.tsx`. With reduced motion the rings go straight to each position and stay still. The rings are decoration for screen readers: the words beside them carry the meaning.

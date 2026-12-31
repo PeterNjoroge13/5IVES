@@ -13,7 +13,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Circle } from 'react-native-svg';
+import Svg, { Circle, Line } from 'react-native-svg';
 import type { Millis } from '@app/shared';
 import { serverClock } from '../lib/clock';
 import { columnWidth, space } from './theme';
@@ -31,6 +31,8 @@ const JOINED_SCALE = 1.5;
 /** The friend sits a little higher, like in the app icon. */
 const TILT = 0.28;
 const STROKE = 5;
+/** The countdown ring is cut into five, one piece per minute. */
+const CUTS = [0, 72, 144, 216, 288];
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -54,7 +56,7 @@ export const Rings = ({
   size: number;
   /** Draws the friend's picture at the given width. */
   photo?: (width: number) => ReactNode;
-  /** While joined: the ring burns down until `endsAt`. Null keeps it whole. */
+  /** While joined: the ring is in five pieces and burns down until `endsAt`. Null keeps it whole. */
   countdown?: { endsAt: Millis; totalMs: number } | null;
   /** How loud the friend is, 0 to 1. */
   level?: number;
@@ -139,6 +141,9 @@ export const Rings = ({
         <Animated.View style={[StyleSheet.absoluteFill, meStyle]}>
           <Svg {...box}>
             <AnimatedCircle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={c.me} strokeWidth={STROKE} strokeDasharray={[around, around]} animatedProps={arcProps} />
+            {joined && countdown ? CUTS.map((a) => (
+              <Line key={a} x1={size - STROKE * 1.5} x2={size + 1} y1={size / 2} y2={size / 2} stroke={c.bg} strokeWidth={STROKE * 0.7} transform={`rotate(${a} ${size / 2} ${size / 2})`} />
+            )) : null}
           </Svg>
         </Animated.View>
       </Animated.View>

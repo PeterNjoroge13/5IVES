@@ -1,8 +1,8 @@
 /** Everything that changes if the app is renamed. Nothing else may hard-code these. */
 export const brand = {
-  name: 'Ring',
-  /** What the app calls one call, used in sentences like "You'll get a ring sometime today". */
-  callNoun: 'ring',
+  name: 'Fives',
+  /** What the app calls the daily call, used in sentences like "You'll get your five sometime today". */
+  callNoun: 'five',
   tagline: 'Five minutes with a friend, once a day.',
   bundleId: 'com.example.friendcall',
   scheme: 'friendcall',

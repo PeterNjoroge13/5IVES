@@ -1,8 +1,8 @@
-# Ring
+# Fives
 
 Once a day, at a surprise time, your phone and a friend's phone ring at the same moment, and you talk for five minutes.
 
-"Ring" is a working title. To rename the app, edit `packages/shared/src/brand.ts`.
+The name may still change. It lives in `packages/shared/src/brand.ts`. After changing it, redraw the icons with `node apps/mobile/scripts/make-icons.mjs`.
 
 **Status:** the whole app works on a computer, with pretend calls. The real calling code for iPhone and Android is written but has never run on a phone. See [PROGRESS](docs/PROGRESS.md).
 
@@ -17,7 +17,7 @@ npm install
 npm run demo
 ```
 
-Then open http://localhost:4173 in two browser windows. Each window is its own phone. Sign in as Maya in one and Marcus in the other. In Maya's window, press the small grey tab on the right edge for the developer tools, and choose "Ring me now".
+Then open http://localhost:4173 in two browser windows. Each window is its own phone. Sign in as Maya in one and Marcus in the other. In Maya's window, press the small grey tab on the right edge for the developer tools, and choose "Call me now".
 
 ## Test it
 

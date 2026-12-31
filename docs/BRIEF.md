@@ -1,3 +1,5 @@
+> The original request, kept as written. The app was renamed from "Ring" to "Fives" afterward.
+
 # Build "Ring": a daily 5-minute call with a friend
 
 You are the lead engineer on a new mobile app. I'm away from my computer, so plan it and build as much as you can without me. Don't stop to ask questions. When something is unclear, choose the simplest option that fits this document, write it in `docs/DECISIONS.md`, and keep going.

@@ -8,6 +8,8 @@ import { fonts } from '../../ui/theme';
  */
 export type Shape =
   | { kind: 'ring'; x: number; y: number; r: number; width: number; color: string }
+  /** The logo, in its own 100 x 100 box scaled to `size`. */
+  | { kind: 'mark'; x: number; y: number; size: number; flag: string; bowl: string }
   | { kind: 'text'; x: number; y: number; size: number; font: string; color: string; text: string; middle?: boolean };
 
 export const CARD = { width: 1080, height: 1350 } as const;
@@ -53,9 +55,8 @@ export const recapScene = (recap: RecapDoc, showNames: boolean): Shape[] => {
   if (gap && gap.days >= 14)
     shapes.push({ kind: 'text', x: MARGIN, y: 1164, size: 40, font: fonts.body, color: SOFT, text: showNames ? `First talk with ${firstName(gap.displayName)} in ${gap.days} days` : `First talk with one friend in ${gap.days} days` });
   shapes.push(
-    { kind: 'ring', x: MARGIN + 24, y: 1266, r: 19, width: 7, color: lamp },
-    { kind: 'ring', x: MARGIN + 47, y: 1254, r: 19, width: 7, color: paper },
-    { kind: 'text', x: MARGIN + 86, y: 1274, size: 38, font: fonts.displaySoft, color: paper, text: brand.name },
+    { kind: 'mark', x: MARGIN - 24, y: 1214, size: 88, flag: paper, bowl: lamp },
+    { kind: 'text', x: MARGIN + 60, y: 1274, size: 38, font: fonts.displaySoft, color: paper, text: brand.name },
   );
   return shapes;
 };

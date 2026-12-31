@@ -1,4 +1,4 @@
-import { AVAILABILITY_PRESETS, brand, WEEKDAYS, type Availability, type TimeWindow, type Weekday } from '@app/shared';
+import { AVAILABILITY_PRESETS, WEEKDAYS, type Availability, type TimeWindow, type Weekday } from '@app/shared';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { DAY_NAMES, sameHours, timeLabel } from '../../lib/format';
@@ -49,11 +49,11 @@ export const HoursView = ({ initial, setup, zone, onSave, onBack }: {
   return (
     <Screen
       testID={setup ? ids.screen.hoursSetup : ids.screen.hours}
-      title={`When can we ${brand.callNoun} you?`}
+      title={"When can we call you?"}
       onBack={onBack}
       footer={<Button label={setup ? 'Next' : 'Save'} busy={busy} disabled={empty} onPress={() => void save()} testID={ids.hours.save} />}
     >
-      <Txt c="soft" style={{ marginBottom: space.m }}>We only ever {brand.callNoun} inside these hours. Times are for {zone}.</Txt>
+      <Txt c="soft" style={{ marginBottom: space.m }}>We only ever call inside these hours. Times are for {zone}.</Txt>
       <Choices<Preset>
         label="Hours"
         value={preset}
