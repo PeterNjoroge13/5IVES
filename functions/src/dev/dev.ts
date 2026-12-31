@@ -99,7 +99,7 @@ export const devRingMe = async (ctx: Ctx, uid: string, i: z.output<typeof devApi
     });
     if (!result) continue;
     for (const ringId of new Set(result.replaced)) await cancelRing(ctx, ringId);
-    if (result.demo && i.friend !== 'none') await letDemoFriendAct(ctx, callId, friend, i.friend);
+    if (result.demo) await letDemoFriendAct(ctx, callId, friend, i.friend);
     await announceCall(ctx, callId, result.state);
     return { ok: true, callId, friendUid: friend };
   }

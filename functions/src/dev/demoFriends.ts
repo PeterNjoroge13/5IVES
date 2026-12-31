@@ -4,7 +4,7 @@ import type { Ctx } from '../core/ctx';
 import { at, eachSafely } from '../core/db';
 
 /** devFriends/{callId_uid}: emulator only. A demo person who acts on their own during one call. */
-export type DemoBehavior = 'answers' | 'answersAndExtends' | 'declines';
+export type DemoBehavior = 'answers' | 'answersAndExtends' | 'declines' | 'none';
 interface DevFriend {
   callId: string;
   friendUid: string;
@@ -26,6 +26,7 @@ const step = async (ctx: Ctx, f: DevFriend): Promise<'waiting' | 'over'> => {
     await ctx.db.doc(`devFriends/${f.callId}_${f.friendUid}`).delete();
     return 'over';
   }
+  if (f.behavior === 'none') return 'waiting';
   const { call } = state;
   const me = state.parts[f.friendUid];
   const now = ctx.now();
