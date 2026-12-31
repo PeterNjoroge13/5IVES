@@ -32,7 +32,7 @@ export const createInvite = async (ctx: Ctx, uid: string): Promise<ApiOutput['cr
   await at(ctx.db)
     .invite(code)
     .create({ createdBy: uid, createdAt: now, expiresAt, useCount: 0, maxUses: LIMITS.inviteMaxUses });
-  return { code, url: `${ctx.webOrigin}/invite/${code}`, expiresAt };
+  return { code, url: `${ctx.webOrigin}/i/${code}`, expiresAt };
 };
 
 const usable = (invite: InviteDoc, now: number): boolean =>

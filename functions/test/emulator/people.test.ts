@@ -149,7 +149,7 @@ describe('invites', () => {
   it('become a request the inviter accepts', async () => {
     const { code, url, expiresAt } = await createInvite(w.ctx, 'ann');
     expect(code).toMatch(/^[A-Za-z0-9]{20}$/);
-    expect(url).toContain(code);
+    expect(url).toBe(`https://example.com/i/${code}`); // The app's invite page.
     expect(expiresAt).toBe(START + LIMITS.inviteTtlMs);
     expect(await previewInvite(w.ctx, null, { code })).toEqual({
       valid: true,
