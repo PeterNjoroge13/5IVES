@@ -49,6 +49,10 @@ export interface UserDoc {
   /** Who can find me. Missing means yes. */
   findByUsername?: boolean;
   findByPhone?: boolean;
+  /** In the friends feed. Missing means yes. Out means out both ways: not shown, and not shown to. */
+  inFeed?: boolean;
+  /** Conversation starters that came up in my calls, by position in STARTERS. */
+  startersSeen?: number[];
 }
 
 /** publicProfiles/{uid}: readable by the owner, friends and people with a pending request. */
@@ -178,6 +182,8 @@ export interface CallDoc {
   outcome: CallOutcome | null;
   /** Whole days since these two last talked, measured when the call ends. Null for a first call. */
   gapDays: number | null;
+  /** The conversation starter on both screens, by position in STARTERS. It never says who asked for it. */
+  starter?: number;
   /** The pair's streak after this call, for the after-call screen. */
   streakAfter: number | null;
 }

@@ -10,7 +10,7 @@ export interface LegalPage {
 }
 const mail = brand.supportEmail;
 
-export const legalUpdated = 'December 31, 2026';
+export const legalUpdated = 'January 1, 2027';
 /** Turn off once the text has been checked. The pages say so while this is on. */
 export const legalIsDraft = true;
 
@@ -19,10 +19,11 @@ export const legal: { privacy: LegalPage; terms: LegalPage; deletion: LegalPage 
     title: 'Privacy',
     parts: [
       ['Your calls', 'Calls are never recorded or written down. We keep who talked, when, and for how long, so we can show your history. We also keep whether each person answered, which only the server can see.'],
-      ['What we keep about you', "Your name, your username, your photo if you add one, your time zone, the hours you chose, your settings, your friends, any notes you write about them, your invites, and who you've blocked or reported. We also keep an address for each phone, so that it can ring. Apple or Google gives us your email when you sign in. Your friends never see it."],
+      ['What we keep about you', "Your name, your username, your photo if you add one, your time zone, the hours you chose, your settings, your friends, any notes you write about them, your invites, and who you've blocked or reported. We remember which conversation starters came up in your calls, so you don't get the same one twice. We also keep an address for each phone, so that it can ring. Apple or Google gives us your email when you sign in. Your friends never see it."],
       ['Your phone number', "Only if you add it. We text you a code to check that it's yours, and then keep its last two digits and a scrambled version that we can't turn back into a number. It lets people who already have your number find you. You can turn that off or remove it in Settings."],
       ['Your contacts', "Only if you ask us to look, and your phone asks you first. The phone numbers in your contacts are sent to our server, compared with people who are here, and not kept. The names stay on your phone. We never message your contacts."],
       ['Who sees you', "Your friends, people with a friend request between you, anyone you send an invite link to, and anyone who types your exact username or has your number in their contacts can see your name, username and photo. You can turn off the last two in Settings. There is no list of people to look through. Nobody can call you unless you say yes to them first."],
+      ['The friends feed', "Your friends can see who you talked to, for how long, and how many weeks in a row, starting the next day. They also see how your talking time and streaks compare. Someone they aren't friends with is shown as \"a friend\", without a name. A call only appears if you're both in the feed. You can leave it in Settings. Then your past calls disappear from it too, and you don't see your friends' calls either."],
       ['What your friends never see', "If you decline, miss a call, take a break, choose fewer calls or change how often you're paired, your friends aren't told. Your notes are only for you."],
       ['Companies that help run this', 'Google Firebase stores the data and runs the server. LiveKit carries the sound during a call. Twilio texts the code to your phone number and keeps its own record of that. Apple and Google deliver the ring to your phone. We don\'t sell your data, and there are no ads or tracking.'],
       ['If the app breaks', 'It sends us a short technical report: what failed, the app version and the kind of phone. Your name and account are not in it. These reports are deleted after about a month.'],

@@ -61,4 +61,19 @@ On 2026-12-31 the owner asked for a look at what holds attention and what people
 37. **One true line after some calls.** A first call, the first in 14 days or more, call 5, 10, 25, 50, 75 and every 100, and each full hour together. Most calls have none, so it stays a small surprise. Nothing is random or made up.
 38. **Weeks in a row, five at a time.** Seeing a streak and a near finish both keep people going ([Silverman and Barasch](https://knowledge.insead.edu/marketing/consumer-streaks-are-motivating-key-keeping-them-alive), [Kivetz, Urminsky and Zheng](https://business.columbia.edu/insights/chazen-global-insights/goal-gradient-hypothesis-resurrected-purchase-acceleration)). The same streak research finds that pointing at a broken one puts people off, so a lost streak is never shown or mentioned.
 39. **Something to ask next time.** The note can now be written right after the call, when people think of it. It makes the next call easier to pick up. Calls feel less awkward than people expect ([Kumar and Epley](https://news.utexas.edu/phone-calls-create-stronger-bonds-than-text-based-communications)).
-40. **Left out on purpose:** "your streak is about to end" notifications, a feed, showing who is around right now, more than one automatic call a day, and random prizes. The first four break the brief's rules. The last has nothing to do with the friend.
+40. **Left out on purpose:** "your streak is about to end" notifications, showing who is around right now, more than one automatic call a day, and random prizes. The first three break the brief's rules. The last has nothing to do with the friend.
+
+## The friends feed
+
+The owner asked for it on 2026-12-31. That replaces "There is no feed" in the brief. The other rules still hold, and they shaped it. Every rule about who sees what is in `packages/shared/src/feed.ts`.
+
+41. **It starts at yesterday.** A live feed would show that a friend who didn't pick up was talking to someone else, and who is already taken for today. A day later it gives neither away. It also gives people one new thing each morning, not a reason to keep checking.
+42. **Strangers have no names.** If your friend talked to someone you don't know, it says "a friend". The server sends nothing else about them.
+43. **Everyone is in it at first, and can leave.** It works both ways: if you're out, you don't see it. A call needs both people in the feed. Leaving hides past calls too. The last setup screen says so before the first call.
+44. **Two boards:** most time talking in 30 days, and longest streaks. People with nothing aren't listed, and there is no "you dropped a place". Thirty days back, not a calendar month, so nobody starts at zero on the 1st.
+45. **Worked out on each visit, not stored.** Unfriending, blocking and leaving work at once. With 10 friends it reads roughly 200 to 300 documents. If it ever gets expensive, save one copy per person per day.
+
+## "Don't know what to talk about?"
+
+46. **One starter, on both phones.** The first tap brings it up for both, so they're answering the same question. It doesn't say who tapped.
+47. **120, written by hand,** in `packages/shared/src/starters.ts`. Each pick is new to both people while there are any left. Phones remember them by position, so only ever add to the end.

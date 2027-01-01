@@ -1,9 +1,9 @@
-import type { CallDoc, Millis } from '@app/shared';
+import { STARTERS, type CallDoc, type Millis } from '@app/shared';
 import { useWindowDimensions, View } from 'react-native';
 import type { SessionView } from '../../calling/session';
 import { clockLeft, clockSoFar, firstName, spokenLeft } from '../../lib/format';
 import { ids } from '../../lib/testIds';
-import { Avatar, Button, CallButton, fitName, HangUpIcon, MicIcon, MicOffIcon, Rings, Screen, space, SpeakerIcon, Txt, type RingsMode } from '../../ui';
+import { Avatar, Button, CallButton, fitName, HangUpIcon, LinkButton, MicIcon, MicOffIcon, Rings, Screen, space, SpeakerIcon, Txt, type RingsMode } from '../../ui';
 import type { CallFace } from './IncomingView';
 
 export type InCallState = Pick<SessionView, 'phase' | 'quality' | 'muted' | 'speaker' | 'voted' | 'error'> & { call: CallDoc | null };
@@ -21,13 +21,16 @@ const ringsOf = (phase: SessionView['phase']): RingsMode =>
   phase === 'active' ? 'joined' : phase === 'connecting' ? 'touching' : phase === 'ending' ? 'parted' : 'ringing';
 
 /** Name, rings, time, three buttons. Every changing part has its space reserved, so nothing jumps. */
-export const InCallView = ({ friend, note, state, now, level = 0, onKeepTalking, onMute, onSpeaker, onHangUp }: {
+export const InCallView = ({ friend, note, state, now, level = 0, askingStarter, onStarter, onKeepTalking, onMute, onSpeaker, onHangUp }: {
   friend: CallFace;
   /** My own reminder, in the space the questions use. They always win. */
   note?: string;
   state: InCallState;
   now: Millis;
   level?: number;
+  /** Waiting for the next conversation starter. */
+  askingStarter?: boolean;
+  onStarter: () => void;
   onKeepTalking: () => void;
   onMute: (on: boolean) => void;
   onSpeaker: (on: boolean) => void;
@@ -40,6 +43,7 @@ export const InCallView = ({ friend, note, state, now, level = 0, onKeepTalking,
   const left = active && call.endsAt !== null ? call.endsAt - now : 0;
   const asking = active && !call.extended && call.promptAt !== null && now >= call.promptAt;
   const lastMinute = active && call.extended && call.warnAt !== null && now >= call.warnAt;
+  const starter = call?.starter === undefined ? undefined : STARTERS[call.starter];
   const size = height < 620 ? 76 : height < 720 ? 122 : 158;
   return (
     <Screen
@@ -72,7 +76,7 @@ export const InCallView = ({ friend, note, state, now, level = 0, onKeepTalking,
           </Txt>
         ) : null}
       </View>
-      <View aria-live="polite" accessibilityLiveRegion="polite" style={{ minHeight: height < 620 ? 96 : 132, justifyContent: 'center' }}>
+      <View aria-live="polite" accessibilityLiveRegion="polite" style={{ minHeight: height < 620 ? 96 : 148, justifyContent: 'center' }}>
         {asking && !voted ? (
           <View style={{ gap: space.s }}>
             <Button label="Keep talking?" hint="Only if you both say yes." onPress={onKeepTalking} testID={ids.call.keepTalking} />
@@ -88,8 +92,19 @@ export const InCallView = ({ friend, note, state, now, level = 0, onKeepTalking,
             <Txt v="heading" center>One more minute</Txt>
             <Txt v="small" c="soft" center>That was a good long one. Time to say goodbye.</Txt>
           </View>
-        ) : active && note ? (
-          <Txt c="soft" center numberOfLines={4} testID={ids.call.note}>{note}</Txt>
+        ) : active && starter ? (
+          <View>
+            <Txt v="heading" center testID={ids.call.starter}>{starter}</Txt>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', columnGap: space.m }}>
+              <Txt v="small" c="soft">You can both see this.</Txt>
+              <LinkButton label="Another one" disabled={askingStarter} onPress={onStarter} testID={ids.call.nextStarter} />
+            </View>
+          </View>
+        ) : active ? (
+          <View>
+            {note ? <Txt c="soft" center numberOfLines={3} testID={ids.call.note}>{note}</Txt> : null}
+            <LinkButton label="Don't know what to talk about?" align="center" disabled={askingStarter} onPress={onStarter} testID={ids.call.nextStarter} />
+          </View>
         ) : null}
       </View>
     </Screen>

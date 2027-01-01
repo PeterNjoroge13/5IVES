@@ -17,6 +17,8 @@ Last updated 2026-12-31. All nine phases are done, except what needs real phones
 - Usernames: picking, taken names, changing, hiding, asking and saying yes
 - Contacts: checking a number, finding people, and that no contact is ever stored. With a pretend address book and pretend texts
 - Picking your own days and times
+- The friends feed: who sees what, nothing from today, no names for strangers, leaving it both ways
+- Conversation starters: the same one on both phones, and never one they've had while there are new ones left
 - An account from sign-up to deletion: the website invite, data download, a report, closing the account, an app that is too old
 - A real five-minute call with real sound: two browsers through a real LiveKit server. It ended by itself, 0.2 seconds late (`npm run test:sound -- --real`)
 - The iPhone and Android apps compile, on GitHub, for every push. The iPhone one is a simulator build without signing

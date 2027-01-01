@@ -13,7 +13,7 @@ import { notify } from '../../ui';
 
 const PAGES: Record<Exclude<SettingsPage, 'recaps'>, Href> = {
   profile: '/settings/profile', hours: '/settings/hours', timeZone: '/settings/time-zone', pause: '/settings/pause',
-  blocked: '/settings/blocked', privacy: '/privacy', terms: '/terms', delete: '/settings/delete', rhythm: '/settings/rhythm', look: '/settings/look', findable: '/settings/find',
+  blocked: '/settings/blocked', privacy: '/privacy', terms: '/terms', delete: '/settings/delete', rhythm: '/settings/rhythm', look: '/settings/look', findable: '/settings/find', feed: '/settings/feed',
 };
 
 export default function Settings() {

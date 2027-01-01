@@ -14,7 +14,7 @@ import { toAppError } from '../../lib/errors';
 import { db } from '../../lib/firebase';
 import { haptics } from '../../lib/haptics';
 import { useNow } from '../../lib/now';
-import { DialogsAllowed } from '../../ui';
+import { DialogsAllowed, notify } from '../../ui';
 import { AfterCallView } from './AfterCallView';
 import { IncomingView, type CallFace } from './IncomingView';
 import { InCallView } from './InCallView';
@@ -133,6 +133,7 @@ const Showing = ({ session, view, person, friendship }: { session: CallSession; 
   const { phase, call } = view;
   const now = useNow(phase === 'active' ? 250 : null);
   const [level, setLevel] = useState(0);
+  const [askingStarter, setAskingStarter] = useState(false);
   useEffect(() => onTalkingLevel(setLevel), []);
   useEffect(() => {
     if (phase === 'active') haptics.connected();
@@ -160,6 +161,16 @@ const Showing = ({ session, view, person, friendship }: { session: CallSession; 
       state={view}
       now={now}
       level={level}
+      askingStarter={askingStarter}
+      onStarter={() => {
+        if (!view.callId) return;
+        haptics.choice();
+        setAskingStarter(true);
+        // It arrives on both phones through the call itself.
+        api('nextStarter', { callId: view.callId, after: call?.starter ?? null })
+          .catch((e: unknown) => notify(toAppError(e).message))
+          .finally(() => setAskingStarter(false));
+      }}
       onKeepTalking={() => {
         haptics.choice();
         void session.keepTalking();

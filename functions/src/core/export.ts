@@ -53,6 +53,8 @@ export const exportMyData = async (ctx: Ctx, uid: string): Promise<{ file: strin
       hours: me.availability,
       phoneNumberEndsIn: me.phone?.end ?? null,
       friendsCanFindMeBy: { username: me.findByUsername !== false, phoneNumber: !!me.phone && me.findByPhone !== false },
+      conversationStartersSeen: (me.startersSeen ?? []).length,
+      inFriendsFeed: me.inFeed !== false,
       howOften: me.rhythm ?? 'daily',
       notifications: me.notificationsEnabled,
       onABreak: me.ringsPaused,

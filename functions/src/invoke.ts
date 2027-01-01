@@ -6,6 +6,7 @@ import { answerCall, declineCall, hangUp, markConnected, voteExtend } from './co
 import type { Ctx } from './core/ctx';
 import { exportMyData } from './core/export';
 import { AppError } from './core/errors';
+import { getFeed } from './core/feed';
 import {
   blockUser,
   createInvite,
@@ -34,6 +35,7 @@ import {
   completeOnboarding,
   getSharedHours,
   registerDevice,
+  setInFeed,
   setPaused,
   setRhythm,
   skipToday,
@@ -41,6 +43,7 @@ import {
   updateAvailability,
   updateProfile,
 } from './core/people';
+import { nextStarter } from './core/starters';
 import { startCallback, tryFallback } from './core/rings';
 import { isSuspended } from './core/safety';
 import { devFillHistory, devRingMe, devShowRecap, devTick } from './dev/dev';
@@ -83,6 +86,8 @@ export const handlers: Handlers = {
   removeFriend,
   setFriendFrequency,
   setFriendNote,
+  setInFeed,
+  getFeed,
   getSharedHours,
   registerDevice,
   unregisterDevice,
@@ -90,6 +95,7 @@ export const handlers: Handlers = {
   declineCall,
   markConnected,
   voteExtend,
+  nextStarter,
   hangUp,
   tryFallback,
   startCallback,

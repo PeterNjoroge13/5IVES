@@ -97,6 +97,9 @@ export const updateAvailability = (ctx: Ctx, uid: string, i: ApiInput<'updateAva
 export const setRhythm = (ctx: Ctx, uid: string, i: ApiInput<'setRhythm'>) =>
   updateMe(ctx, uid, () => ({ rhythm: i.rhythm }));
 
+export const setInFeed = (ctx: Ctx, uid: string, i: ApiInput<'setInFeed'>) =>
+  updateMe(ctx, uid, () => ({ inFeed: i.on }));
+
 export const setPaused = (ctx: Ctx, uid: string, i: ApiInput<'setPaused'>) =>
   updateMe(ctx, uid, (u) => {
     if (i.pause === 'off') return { ringsPaused: false, pausedUntil: null };

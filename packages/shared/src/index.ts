@@ -14,3 +14,5 @@ export * from './legal';
 export * from './username';
 export * from './phone';
 export * from './moment';
+export * from './feed';
+export * from './starters';

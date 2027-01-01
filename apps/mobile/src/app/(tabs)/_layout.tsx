@@ -4,10 +4,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DevPanel } from '../../features/dev/DevPanel';
 import { useData } from '../../lib/data';
 import { ids } from '../../lib/testIds';
-import { columnWidth, HomeIcon, PeopleIcon, space, TuneIcon, Txt, useColors } from '../../ui';
+import { columnWidth, FeedIcon, HomeIcon, PeopleIcon, space, TuneIcon, Txt, useColors } from '../../ui';
 
 const TABS = {
   home: { label: 'Home', icon: HomeIcon, id: ids.tab.home },
+  feed: { label: 'Feed', icon: FeedIcon, id: ids.tab.feed },
   friends: { label: 'Friends', icon: PeopleIcon, id: ids.tab.friends },
   settings: { label: 'Settings', icon: TuneIcon, id: ids.tab.settings },
 } as const;
@@ -29,6 +30,7 @@ export default function TabLayout() {
         )}
       >
         <Tabs.Screen name="home" />
+        <Tabs.Screen name="feed" />
         <Tabs.Screen name="friends" />
         <Tabs.Screen name="settings" />
       </Tabs>

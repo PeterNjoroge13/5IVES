@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Feed } from './feed';
 import { LIMITS } from './timing';
 import { isValidTimeZone, minutesOf } from './time';
 import { WEEKDAYS } from './types';
@@ -73,6 +74,9 @@ export const api = {
   removeFriend: byFriend,
   setFriendFrequency: z.strictObject({ friendUid: uid, frequency: z.enum(['more', 'normal', 'less', 'never']) }),
   setFriendNote: z.strictObject({ friendUid: uid, note: z.string().trim().max(LIMITS.noteMaxChars, 'That note is a little long') }),
+  setInFeed: z.strictObject({ on: z.boolean() }),
+  /** Who my friends talked to, from yesterday back. See feed.ts for who sees what. */
+  getFeed: none,
   /** Which friends share no hours with me. Says nothing about pauses. */
   getSharedHours: none,
   registerDevice: z.strictObject({
@@ -87,6 +91,8 @@ export const api = {
   declineCall: byCall,
   markConnected: byCall,
   voteExtend: byCall,
+  /** A conversation starter for both. `after` is the one I was looking at, so two taps at once count as one. */
+  nextStarter: z.strictObject({ callId, after: z.number().int().min(0).max(9999).nullable() }),
   hangUp: byCall,
   tryFallback: z.strictObject({ callId, deviceId }),
   startCallback: z.strictObject({ friendUid: uid, deviceId }),
@@ -143,6 +149,8 @@ export interface ApiOutput {
   findPerson: { person: (FoundPerson & { relation: 'none' | 'me' | 'friends' | 'iAsked' | 'theyAsked' }) | null };
   matchContacts: { people: (FoundPerson & { phone: string })[] };
   requestFriend: { displayName: string; status: 'pending' | 'accepted' };
+  setInFeed: Ok;
+  getFeed: Feed;
   setRhythm: Ok;
   updateAvailability: Ok;
   setPaused: Ok;
@@ -161,6 +169,7 @@ export interface ApiOutput {
   declineCall: Ok;
   markConnected: Ok;
   voteExtend: Ok;
+  nextStarter: Ok;
   hangUp: Ok;
   tryFallback: AudioTicket;
   startCallback: AudioTicket;

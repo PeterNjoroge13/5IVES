@@ -53,6 +53,14 @@ export const spokenLeft = (ms: number): string => {
   return [m ? `${m} ${m === 1 ? 'minute' : 'minutes'}` : '', s || !m ? `${s} ${s === 1 ? 'second' : 'seconds'}` : ''].filter(Boolean).join(' ') + ' left';
 };
 
+/** "Yesterday", "Tuesday", and further back "Tuesday, December 22". */
+export const dayName = (date: string, now: Millis, zone: string): string => {
+  const today = DateTime.fromISO(DateTime.fromMillis(now, { zone }).toISODate() ?? '', { zone: 'utc' });
+  const day = DateTime.fromISO(date, { zone: 'utc' });
+  const ago = Math.round(today.diff(day, 'days').days);
+  return ago === 1 ? 'Yesterday' : day.toFormat(ago < 7 ? 'cccc' : 'cccc, LLLL d');
+};
+
 export const monthName = (month: string): string => DateTime.fromISO(`${month}-01`).toFormat('LLLL');
 export const resumeTime = (at: Millis, zone: string, now: Millis): string => {
   const dt = DateTime.fromMillis(at, { zone });

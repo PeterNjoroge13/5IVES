@@ -32,6 +32,7 @@ export const InviteFriendsView = ({ link, error, setup, canShare, canCopy, share
       }
     >
       <Txt c="soft">{setup ? "With three, there's nearly always someone free when you are." : 'Send this to someone you would like to hear from more.'} The same link works for all of them, and you say yes to each one.</Txt>
+      {setup ? <Txt v="small" c="soft" style={{ marginTop: space.m }}>Friends can see who you talked to, from the next day. You can turn that off in Settings.</Txt> : null}
       <View style={{ flexGrow: 1, justifyContent: 'center', minHeight: 250 }}>
         <Rings mode="apart" size={140} />
       </View>

@@ -35,7 +35,7 @@ describe('the door every request comes through', () => {
   it('needs a signed-in person for everything except looking at an invite and reporting a crash', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     for (const name of Object.keys(api) as (keyof typeof api)[]) {
-      const e = await fail(invoke(ctx(), name, null, {}));
+      const e = await fail(invoke(ctx(), name, null, {}, `address of ${name}`));
       if (name === 'previewInvite' || name === 'reportProblem') expect(e?.code).toBe('invalid-argument');
       else
         expect(e).toMatchObject({

@@ -11,8 +11,8 @@ The name may still change. It lives in `packages/shared/src/brand.ts`. After cha
 You need [Node 24](https://nodejs.org) (24.12 or later) and [Java 21 or later](https://adoptium.net). No accounts.
 
 ```
-git clone https://github.com/PeterNjoroge13/ringfriend
-cd ringfriend
+git clone https://github.com/PeterNjoroge13/5IVES
+cd 5IVES
 npm install
 npm run demo
 ```

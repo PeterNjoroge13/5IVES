@@ -6,7 +6,7 @@ import type { Look } from '../../lib/look';
 import { ids } from '../../lib/testIds';
 import { Avatar, Button, Confirm, Row, Screen, space, ToggleRow, Txt } from '../../ui';
 
-export type SettingsPage = 'profile' | 'hours' | 'timeZone' | 'pause' | 'blocked' | 'privacy' | 'terms' | 'delete' | 'recaps' | 'rhythm' | 'look' | 'findable';
+export type SettingsPage = 'profile' | 'hours' | 'timeZone' | 'pause' | 'blocked' | 'privacy' | 'terms' | 'delete' | 'recaps' | 'rhythm' | 'look' | 'findable' | 'feed';
 
 export const RHYTHMS: Record<Rhythm, string> = { daily: 'Every day', some: 'Every few days', weekly: 'About once a week' };
 export const LOOKS: Record<Look, string> = { auto: 'Same as my phone', light: 'Light', dark: 'Dark' };
@@ -49,6 +49,7 @@ export const SettingsView = ({ uid, me, now, hasRecaps, notifications, savingNot
       {hasRecaps ? <Row title="Your months" detail="Past recaps" onPress={() => onOpen('recaps')} testID={ids.settings.recaps} /> : null}
       <View style={{ marginTop: space.xxl }}>
         <Row title="Who can find you" detail={foundBy(me)} onPress={() => onOpen('findable')} testID={ids.settings.findable} />
+        <Row title="Friends feed" detail={me.inFeed === false ? "You're not in it" : 'Friends see who you talked to'} onPress={() => onOpen('feed')} testID={ids.settings.feed} />
         <Row title="Blocked people" onPress={() => onOpen('blocked')} testID={ids.settings.blocked} />
         <Row title="Privacy" onPress={() => onOpen('privacy')} testID={ids.settings.privacy} />
         <Row title="Terms" onPress={() => onOpen('terms')} testID={ids.settings.terms} />

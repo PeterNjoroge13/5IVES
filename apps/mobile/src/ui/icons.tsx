@@ -32,6 +32,7 @@ export const ShareIcon = (p: IconProps) => <Icon {...p}><Path d="M12 15V3.8M7.8 
 export const CopyIcon = (p: IconProps) => <Icon {...p}><Path d="M9 9h9.5a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1ZM5.5 15h-1a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1H14a1 1 0 0 1 1 1v1" /></Icon>;
 export const BellIcon = (p: IconProps) => <Icon {...p}><Path d="M6.5 16.5V10.8a5.5 5.5 0 0 1 11 0v5.7l1.3 1.3H5.2ZM10 20.3h4" /></Icon>;
 export const HomeIcon = (p: IconProps) => <Icon {...p}><Path d="M4 11 12 4.2 20 11v8.3a.7.7 0 0 1-.7.7H4.7a.7.7 0 0 1-.7-.7Z" /></Icon>;
+export const FeedIcon = (p: IconProps) => <Icon {...p}><Circle cx={9} cy={12} r={5.3} /><Circle cx={15} cy={12} r={5.3} /></Icon>;
 export const PeopleIcon = (p: IconProps) => <Icon {...p}><Circle cx={8.8} cy={8.3} r={3.5} /><Path d="M2.8 19.8a6 6 0 0 1 12 0M15.8 5a3.5 3.5 0 0 1 0 6.6M17.6 14.3a6 6 0 0 1 3.6 5.5" /></Icon>;
 export const TuneIcon = (p: IconProps) => <Icon {...p}><Path d="M4 7.5h8.5M17.5 7.5H20M4 16.5h2.5M11.5 16.5H20" /><Circle cx={15} cy={7.5} r={2.5} /><Circle cx={9} cy={16.5} r={2.5} /></Icon>;
 export const CameraIcon = (p: IconProps) => <Icon {...p}><Path d="M4.5 7.5h3l1.5-2.3h6l1.5 2.3h3a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1Z" /><Circle cx={12} cy={13} r={3.3} /></Icon>;

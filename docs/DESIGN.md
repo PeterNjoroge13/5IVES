@@ -88,6 +88,7 @@ Nothing is smaller than 15. Text grows with the phone's text size. `hero`, `titl
 
 - Short and plain. Talk like a friend, not a brand.
 - Every miss reads "Didn't line up this time." No reasons, no blame.
+- Conversation starters: a question one friend would really ask another. Specific, with a story or an opinion behind it. Nothing you'd find on a team-building card.
 - Streaks are mentioned only when they exist. Never warn about losing one.
 - Never say or hint when the next call is, or who it's with. Home names nobody.
 - Errors say what to do next. No codes.

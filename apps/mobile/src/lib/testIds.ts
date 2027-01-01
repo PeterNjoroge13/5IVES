@@ -10,14 +10,18 @@ export const ids = {
     deleteAccount: 'screen-delete-account', recap: 'screen-recap',
     incoming: 'screen-incoming', inCall: 'screen-in-call', afterCall: 'screen-after-call', gallery: 'screen-gallery',
     rhythm: 'screen-rhythm', look: 'screen-look', update: 'screen-update',
-    add: 'screen-add', contacts: 'screen-contacts', findable: 'screen-findable',
+    add: 'screen-add', contacts: 'screen-contacts', findable: 'screen-findable', feed: 'screen-feed', feedSettings: 'screen-feed-settings',
   },
   back: 'btn-back',
   retry: 'btn-retry',
   notice: 'notice',
   offline: 'offline-banner',
   dialog: { root: 'dialog', confirm: 'btn-dialog-confirm', cancel: 'btn-dialog-cancel' },
-  tab: { home: 'tab-home', friends: 'tab-friends', settings: 'tab-settings' },
+  feed: {
+    half: (h: string) => `tab-feed-${h}`, item: (day: string, n: number) => `row-feed-${day}-${n}`,
+    turnOn: 'btn-feed-on', who: 'btn-feed-who', toggle: 'switch-in-feed',
+  },
+  tab: { home: 'tab-home', feed: 'tab-feed', friends: 'tab-friends', settings: 'tab-settings' },
   welcome: { start: 'btn-get-started' },
   signIn: { apple: 'btn-sign-in-apple', google: 'btn-sign-in-google', person: (uid: string) => `btn-sign-in-${uid}`, newPerson: 'btn-sign-in-new' },
   username: { input: 'input-username', idea: (n: number) => `btn-username-idea-${n}` },
@@ -61,7 +65,7 @@ export const ids = {
   settings: {
     profile: 'row-profile', hours: 'row-hours', timeZone: 'row-time-zone', pause: 'row-pause', notifications: 'switch-notifications',
     recaps: 'row-recaps', blocked: 'row-blocked', privacy: 'row-privacy', terms: 'row-terms', signOut: 'btn-sign-out', deleteAccount: 'row-delete-account',
-    rhythm: 'row-rhythm', look: 'row-look', findable: 'row-findable', download: 'row-download-data',
+    rhythm: 'row-rhythm', look: 'row-look', findable: 'row-findable', feed: 'row-feed-settings', download: 'row-download-data',
   },
   rhythm: { option: (r: string) => `choice-rhythm-${r}` },
   look: { option: (l: string) => `choice-look-${l}` },
@@ -74,7 +78,7 @@ export const ids = {
   recap: { share: 'btn-recap-share', names: 'switch-recap-names', card: 'recap-card' },
   call: {
     answer: 'btn-answer', decline: 'btn-decline', mute: 'btn-mute', speaker: 'btn-speaker', hangUp: 'btn-hang-up',
-    status: 'call-status', note: 'call-note', clock: 'call-clock', keepTalking: 'btn-keep-talking', gotIt: 'keep-talking-got-it',
+    status: 'call-status', starter: 'call-starter', nextStarter: 'btn-next-starter', note: 'call-note', clock: 'call-clock', keepTalking: 'btn-keep-talking', gotIt: 'keep-talking-got-it',
     outcome: 'after-call-outcome', streak: 'after-call-streak', moment: 'after-call-moment', nextTime: 'btn-next-time', done: 'btn-call-done', tryElse: 'btn-try-someone-else', maybeTomorrow: 'btn-maybe-tomorrow',
   },
   dev: {

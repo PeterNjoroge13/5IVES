@@ -1,4 +1,4 @@
-import { AVAILABILITY_PRESETS, everyDay, type CallDoc, type FriendshipDoc, type RecapDoc, type UserDoc } from '@app/shared';
+import { addDays, AVAILABILITY_PRESETS, everyDay, localDate, NO_FEED, type CallDoc, type Feed, type FriendshipDoc, type RecapDoc, type UserDoc } from '@app/shared';
 import type { ReactNode } from 'react';
 import type { Friend } from '../../lib/data';
 import { ids } from '../../lib/testIds';
@@ -10,6 +10,8 @@ import { InCallView, type InCallState } from '../call/InCallView';
 import { AddFriendView } from '../find/AddFriendView';
 import { ContactsView, type Step } from '../find/ContactsView';
 import { FindableView } from '../find/FindableView';
+import { FeedSettingsView } from '../feed/FeedSettingsView';
+import { FeedView } from '../feed/FeedView';
 import { FriendsView } from '../friends/FriendsView';
 import { FriendView } from '../friends/FriendView';
 import { ReportView } from '../friends/ReportView';
@@ -66,7 +68,7 @@ const base: CallDoc = {
 };
 const face = { uid: marcus.uid, name: marcus.name, photoURL: null };
 const inCall = (s: Partial<InCallState>, call: Partial<CallDoc> = {}) => (
-  <InCallView friend={face} now={Date.now()} level={0.7} state={{ phase: 'active', quality: 'good', muted: false, speaker: false, voted: false, error: null, call: { ...base, ...call }, ...s }} onKeepTalking={none} onMute={none} onSpeaker={none} onHangUp={none} />
+  <InCallView friend={face} now={Date.now()} level={0.7} state={{ phase: 'active', quality: 'good', muted: false, speaker: false, voted: false, error: null, call: { ...base, ...call }, ...s }} onStarter={none} onKeepTalking={none} onMute={none} onSpeaker={none} onHangUp={none} />
 );
 const asking = { connectedAt: NOW - 278_000, promptAt: NOW - 8000, endsAt: NOW + 22_000 };
 const extended = { connectedAt: NOW - 754_000, extended: true, promptAt: null, endsAt: NOW + 2_800_000, warnAt: NOW + 2_700_000 };
@@ -88,6 +90,19 @@ const friendsView = (p: Partial<Parameters<typeof FriendsView>[0]>) => <FriendsV
 
 const sam = { displayName: 'Sam Rivera', photoURL: null, tint: null, username: 'sam.rivera' };
 const contacts = (step: Step) => <ContactsView step={step} region="US" on={{ next: none, send: soon, confirm: soon, change: none, look: soon, ask: soon, invite: none, settings: none, more: none, back: none }} />;
+
+const ago = (days: number) => addDays(localDate(NOW, zone), -days);
+const feed: Feed = {
+  on: true,
+  days: [
+    { date: ago(1), items: [{ a: 'demo-tom', b: 'demo-wanjiru', minutes: 22, weeks: 6 }, { a: 'me', b: 'demo-marcus', minutes: 5, weeks: 3 }] },
+    { date: ago(2), items: [{ a: 'demo-lena', b: null, minutes: 5, weeks: 0 }] },
+    { date: ago(4), items: [{ a: 'demo-marcus', b: 'demo-tom', minutes: 13, weeks: 2 }, { a: 'demo-wanjiru', b: null, minutes: 1, weeks: 4 }] },
+  ],
+  time: [{ uid: 'demo-tom', minutes: 96 }, { uid: 'me', minutes: 71 }, { uid: 'demo-marcus', minutes: 44 }, { uid: 'demo-wanjiru', minutes: 44 }, { uid: 'demo-lena', minutes: 10 }],
+  streaks: [{ a: 'demo-tom', b: 'demo-wanjiru', weeks: 6 }, { a: 'me', b: 'demo-marcus', weeks: 3 }, { a: 'demo-marcus', b: 'demo-tom', weeks: 2 }],
+};
+const feedView = (f: Feed | null, more: Partial<Parameters<typeof FeedView>[0]> = {}) => <FeedView feed={f} uid="me" me={{ name: 'Maya Okafor', photoURL: null, tint: 2 }} person={person} now={NOW} zone={zone} onRetry={none} onTurnOn={none} onSettings={none} onOpen={none} {...more} />;
 
 export const GALLERY: Record<string, () => ReactNode> = {
   welcome: () => <WelcomeView onStart={none} />,
@@ -114,6 +129,12 @@ export const GALLERY: Record<string, () => ReactNode> = {
   'home-paused-forever': () => home({ kind: 'paused', until: null }),
   'home-skipping': () => home({ kind: 'skipping' }),
   'home-news': () => home({ kind: 'waiting' }, { requestCount: 1, recapMonth: 'December' }),
+  feed: () => feedView(feed),
+  'feed-board': () => feedView(feed, { start: 'board' }),
+  'feed-empty': () => feedView({ ...feed, days: [], time: [], streaks: [] }),
+  'feed-off': () => feedView(NO_FEED),
+  'feed-error': () => feedView(null, { error: "That didn't work. Check your connection and try again." }),
+  'feed-settings': () => <FeedSettingsView on onToggle={soon} onBack={none} />,
   friends: () => friendsView({ requests: [priya], waitingOn: [friend('demo-ada', 'Ada Bello', { ...friendship(null, 0), status: 'pending' })] }),
   'friends-empty': () => friendsView({ friends: [] }),
   friend: () => <FriendView friend={{ ...marcus, note: 'How did the move to Denver go?' }} now={NOW} zone={zone} onBack={none} onCall={none} onFrequency={none} onNote={soon} onRemove={soon} onBlock={soon} onReport={none} />,
@@ -126,7 +147,8 @@ export const GALLERY: Record<string, () => ReactNode> = {
   'call-getting': () => inCall({ phase: 'getting' }),
   'call-connecting': () => inCall({ phase: 'connecting' }),
   'call-active': () => inCall({}),
-  'call-note': () => <InCallView friend={face} note="How did the move to Denver go?" now={NOW} state={{ phase: 'active', quality: 'good', muted: false, speaker: false, voted: false, error: null, call: base }} onKeepTalking={none} onMute={none} onSpeaker={none} onHangUp={none} />,
+  'call-note': () => <InCallView friend={face} note="How did the move to Denver go?" now={NOW} state={{ phase: 'active', quality: 'good', muted: false, speaker: false, voted: false, error: null, call: base }} onStarter={none} onKeepTalking={none} onMute={none} onSpeaker={none} onHangUp={none} />,
+  'call-starter': () => inCall({}, { starter: 10 }),
   'call-muted': () => inCall({ muted: true, speaker: true }),
   'call-weak': () => inCall({ quality: 'weak' }),
   'call-reconnecting': () => inCall({ quality: 'reconnecting' }),
