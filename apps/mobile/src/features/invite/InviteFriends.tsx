@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { call } from '../../lib/api';
+import { env } from '../../lib/env';
 import { toAppError } from '../../lib/errors';
 import { contactsOn } from '../find/contacts';
 import { notify } from '../../ui';
@@ -35,7 +36,7 @@ export const InviteFriends = ({ setup, onDone }: { setup: boolean; onDone: () =>
       canShare={canShare()}
       canCopy={Platform.OS === 'web'}
       onShare={() => link && void act(() => shareLink(link))}
-      onCopy={() => link && void act(async () => { await copyLink(link); return 'copied'; })}
+      onCopy={() => env.play ? notify('Links only work in the real app. Your sample friends are ready.') : link && void act(async () => { await copyLink(link); return 'copied'; })}
       onRetry={load}
       onDone={onDone}
       onContacts={contactsOn ? () => router.push('/contacts') : undefined}

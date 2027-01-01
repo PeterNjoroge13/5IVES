@@ -17,6 +17,8 @@ npm install
 npm run demo
 ```
 
+To try it on a phone with no server at all, run `npm run build:play` and open `play/index.html`. It's the whole app in one page, with sample friends who pick up.
+
 Then open http://localhost:4173 in two browser windows. Each window is its own phone. Sign in as Maya in one and Marcus in the other. In Maya's window, press the small grey tab on the right edge for the developer tools, and choose "Call me now".
 
 ## Test it

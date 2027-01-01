@@ -4,12 +4,13 @@ import { env } from '../../lib/env';
 
 /** The server knows its own address. On this computer the link has to open this computer's app. */
 export const inviteUrl = ({ code, url }: { code: string; url: string }): string =>
-  Platform.OS === 'web' && env.backend === 'emulator' ? `${window.location.origin}/i/${code}` : url;
+  Platform.OS === 'web' && env.backend === 'emulator' && !env.play ? `${window.location.origin}/i/${code}` : url;
 
 const message = (url: string) => `Let's talk more. ${brand.name} calls us both at the same moment, once a day, for five minutes. ${url}`;
 
 export type Shared = 'shared' | 'copied' | 'closed';
-export const canShare = (): boolean => Platform.OS !== 'web' || typeof navigator.share === 'function';
+/** A link from the play version leads nowhere, so it never goes to a real friend. */
+export const canShare = (): boolean => !env.play && (Platform.OS !== 'web' || typeof navigator.share === 'function');
 
 export const copyLink = async (url: string): Promise<void> => navigator.clipboard.writeText(url);
 

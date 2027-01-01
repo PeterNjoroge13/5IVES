@@ -21,3 +21,6 @@ export const call = <N extends ApiName>(name: N, input: ApiInput<N>): Promise<Ap
 type DevApi = typeof devApi;
 /** Emulator only. The server refuses these anywhere else. */
 export const devCall = <N extends keyof DevApi>(name: N, input: z.input<DevApi[N]>): Promise<unknown> => send(name, input);
+
+/** Play version only: forgets everything and brings back the sample people. */
+export const startOver = (): Promise<unknown> => send('playStartOver', {});

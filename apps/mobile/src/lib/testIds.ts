@@ -81,6 +81,7 @@ export const ids = {
     status: 'call-status', starter: 'call-starter', nextStarter: 'btn-next-starter', note: 'call-note', clock: 'call-clock', keepTalking: 'btn-keep-talking', gotIt: 'keep-talking-got-it',
     outcome: 'after-call-outcome', streak: 'after-call-streak', moment: 'after-call-moment', nextTime: 'btn-next-time', done: 'btn-call-done', tryElse: 'btn-try-someone-else', maybeTomorrow: 'btn-maybe-tomorrow',
   },
+  play: { open: 'btn-play-open', now: 'btn-play-now', soon: 'btn-play-soon', full: 'switch-play-full', again: 'btn-play-again' },
   dev: {
     open: 'btn-dev-open', close: 'btn-dev-close', ring: 'btn-dev-ring', fast: 'switch-dev-fast',
     friend: (uid: string) => `choice-dev-friend-${uid}`, reply: (r: string) => `choice-dev-reply-${r}`,

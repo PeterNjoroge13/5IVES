@@ -39,6 +39,24 @@ export const LocalSignInView = ({ people, onPick, onNew, onBack }: { people: rea
   );
 };
 
+/** The play version: be yourself among sample friends, or step into someone else's app. */
+export const PlaySignInView = ({ onNew, onSample, onBack }: { onNew: () => Promise<void>; onSample: () => Promise<void>; onBack: () => void }) => (
+  <Screen
+    testID={ids.screen.signIn}
+    title="Just for playing"
+    onBack={onBack}
+    footer={
+      <View style={{ gap: space.m }}>
+        <Button label="Set up my profile" onPress={() => void onNew()} testID={ids.signIn.newPerson} />
+        <Button label="Skip, use a sample one" kind="quiet" onPress={() => void onSample()} testID={ids.signIn.person('demo-maya')} />
+      </View>
+    }
+  >
+    <Txt c="soft">This is the real app with made-up friends. They pick up when it rings, but you won&apos;t hear anyone.</Txt>
+    <Txt c="soft" style={{ marginTop: space.m }}>Nothing you type leaves this phone.</Txt>
+  </Screen>
+);
+
 export const LiveSignInView = ({ buttons, error, onBack, onTerms, onPrivacy }: { buttons: ReactNode; error?: string | null; onBack: () => void; onTerms: () => void; onPrivacy: () => void }) => (
   <Screen testID={ids.screen.signIn} title="Sign in" onBack={onBack} footer={<View style={{ gap: space.m }}>{buttons}</View>}>
     <Txt c="soft">We use this to keep your account safe. We never post anything or look at your contacts.</Txt>

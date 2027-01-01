@@ -5,6 +5,8 @@ const pick = <T extends string>(value: string | undefined, allowed: readonly T[]
 export const env = {
   /** "emulator" talks to this computer. "live" talks to a real Firebase project. */
   backend: pick(process.env.EXPO_PUBLIC_BACKEND, ['emulator', 'live'] as const, 'emulator'),
+  /** The play version: the whole app in one page, with sample people and no server. See scripts/build-play.mjs. */
+  play: process.env.EXPO_PUBLIC_PLAY === 'on',
   emulatorHost: process.env.EXPO_PUBLIC_EMULATOR_HOST ?? '127.0.0.1',
   callUI: pick(process.env.EXPO_PUBLIC_CALL_UI, ['local', 'system'] as const, 'local'),
   callMedia: pick(process.env.EXPO_PUBLIC_CALL_MEDIA, ['local', 'livekit'] as const, 'local'),
@@ -20,5 +22,6 @@ export const env = {
   },
 } as const;
 
+if (env.play && env.backend === 'live') throw new Error('The play version never talks to a real server.');
 if (env.backend === 'live' && (env.callUI === 'local' || env.callMedia === 'local'))
   throw new Error('The local call stand-ins only work with the emulators. Set EXPO_PUBLIC_CALL_UI=system and EXPO_PUBLIC_CALL_MEDIA=livekit.');

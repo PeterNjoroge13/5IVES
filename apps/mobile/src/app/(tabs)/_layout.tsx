@@ -2,6 +2,8 @@ import { Tabs } from 'expo-router/js-tabs';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DevPanel } from '../../features/dev/DevPanel';
+import { PlayPanel } from '../../features/dev/PlayPanel';
+import { env } from '../../lib/env';
 import { useData } from '../../lib/data';
 import { ids } from '../../lib/testIds';
 import { columnWidth, FeedIcon, HomeIcon, PeopleIcon, space, TuneIcon, Txt, useColors } from '../../ui';
@@ -34,7 +36,7 @@ export default function TabLayout() {
         <Tabs.Screen name="friends" />
         <Tabs.Screen name="settings" />
       </Tabs>
-      <DevPanel />
+      {env.play ? <PlayPanel /> : <DevPanel />}
     </View>
   );
 }

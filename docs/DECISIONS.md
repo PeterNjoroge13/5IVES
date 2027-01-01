@@ -77,3 +77,10 @@ The owner asked for it on 2026-12-31. That replaces "There is no feed" in the br
 
 46. **One starter, on both phones.** The first tap brings it up for both, so they're answering the same question. It doesn't say who tapped.
 47. **120, written by hand,** in `packages/shared/src/starters.ts`. Each pick is new to both people while there are any left. Phones remember them by position, so only ever add to the end.
+
+## The play version
+
+The owner asked on 2026-12-31 for a temporary app to play with on a phone, before any accounts exist. `npm run build:play` makes it: one web page, `play/index.html`.
+
+48. **The real app and the real server code, not a mockup.** Both run inside the page. Only Firebase is swapped, for the small stand-ins in `apps/mobile/src/play/`. Normal and phone builds never include them.
+49. **It can't reach anyone.** No server, no real audio, and its invite links say they only work in the real app. Sample friends always pick up.

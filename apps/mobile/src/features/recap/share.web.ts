@@ -1,6 +1,7 @@
 import type { RecapDoc } from '@app/shared';
 import type { ComponentRef, RefObject } from 'react';
 import type { View } from 'react-native';
+import { env } from '../../lib/env';
 import { MARK } from '../../ui/mark';
 import { CARD, CARD_COLOR, recapScene } from './scene';
 
@@ -43,6 +44,7 @@ const draw = async (recap: RecapDoc, showNames: boolean): Promise<Blob> => {
 
 /** Uses the browser's share sheet when it takes pictures, and downloads the picture otherwise. */
 export const shareRecap = async (_card: RefObject<ComponentRef<typeof View> | null>, recap: RecapDoc, showNames: boolean): Promise<string | null> => {
+  if (env.play) return 'Sharing the picture works in the real app.';
   const blob = await draw(recap, showNames);
   const file = new File([blob], `recap-${recap.month}.png`, { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) {

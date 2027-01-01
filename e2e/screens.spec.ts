@@ -3,6 +3,8 @@ import { expect, test } from '@playwright/test';
 /** Pictures of every screen state, to be looked at by a person. Saved in e2e/.artifacts/screens. */
 for (const colorScheme of ['light', 'dark'] as const)
   test(`every screen in ${colorScheme} mode`, async ({ browser }) => {
+    // Over a hundred pages, and GitHub's computers are slower than most.
+    test.setTimeout(300_000);
     const page = await (await browser.newContext({ colorScheme })).newPage();
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));

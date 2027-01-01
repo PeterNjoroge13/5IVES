@@ -21,4 +21,4 @@ const tab: Store = {
   remove: async (key) => sessionStorage.removeItem(key),
 };
 /** Per tab in a local browser, so two tabs behave like two phones. */
-export const phoneStorage: Store = Platform.OS === 'web' && env.backend === 'emulator' ? tab : storage;
+export const phoneStorage: Store = Platform.OS === 'web' && env.backend === 'emulator' && !env.play ? tab : storage;

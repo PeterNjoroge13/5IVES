@@ -105,6 +105,7 @@ const Pages = () => {
         <Stack.Screen name="settings/rhythm" />
         <Stack.Screen name="settings/look" />
         <Stack.Screen name="settings/find" />
+        <Stack.Screen name="settings/feed" />
         <Stack.Screen name="settings/delete" />
       </Stack.Protected>
       <Stack.Protected guard={env.backend === 'emulator'} redirectTo="index">

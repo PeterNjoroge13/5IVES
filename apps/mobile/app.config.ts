@@ -33,7 +33,8 @@ const withoutCameraText: ConfigPlugin = (config) =>
   });
 
 const plugins: NonNullable<ExpoConfig['plugins']> = [
-  'expo-router',
+  // The play version is one file, so its pages can't be loaded one by one.
+  process.env.EXPO_PUBLIC_PLAY === 'on' ? ['expo-router', { asyncRoutes: { web: false } }] : 'expo-router',
   [
     'expo-splash-screen',
     { image: image('splash-icon'), imageWidth: 180, backgroundColor: brand.colors.paper, dark: { image: image('splash-icon'), backgroundColor: brand.colors.night } },

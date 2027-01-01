@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { LiveSignInView, LocalSignInView } from '../features/setup/SignInView';
+import { LiveSignInView, LocalSignInView, PlaySignInView } from '../features/setup/SignInView';
 import { localPeople, signInAs, signInAsNewPerson } from '../features/setup/localSignIn';
 import { useSocialAuth } from '../features/setup/socialAuth';
 import { env } from '../lib/env';
@@ -10,6 +10,7 @@ import { AppleMark, Button, GoogleMark, Txt } from '../ui';
 
 /** The router moves on by itself once someone is signed in. */
 export default function SignIn() {
+  if (env.play) return <PlaySignInView onNew={signInAsNewPerson} onSample={() => signInAs('demo-maya')} onBack={() => goBack('/welcome')} />;
   return env.backend === 'emulator' ? (
     <LocalSignInView people={localPeople} onPick={signInAs} onNew={signInAsNewPerson} onBack={() => goBack('/welcome')} />
   ) : (

@@ -5,7 +5,7 @@ import type { Ctx } from '../core/ctx';
 import { at } from '../core/db';
 import { makeRecap } from '../core/recaps';
 import { LocalPhones } from '../services/phones';
-import { pastCalls } from './history';
+import { pastCalls, type HistoryPerson } from './history';
 
 export interface DemoPerson {
   uid: string;
@@ -29,6 +29,46 @@ const PAIRS: { a: number; b: number; everyDays: number; quietDays: number }[] = 
 ];
 const PENDING = { from: 5, to: 0 };
 const HISTORY_DAYS = 120;
+
+/** Makes two people friends who have been talking for a while. Returns how many calls that made. */
+export const addHistory = async (
+  db: Firestore,
+  x: HistoryPerson,
+  y: HistoryPerson,
+  habit: { everyDays: number; quietDays: number },
+  now: number,
+): Promise<number> => {
+  const r = at(db);
+  const past = pastCalls(x, y, { days: HISTORY_DAYS, ...habit }, now);
+  const friendship: FriendshipDoc = {
+    members: sortPair(x.uid, y.uid),
+    status: 'accepted',
+    requestedBy: x.uid,
+    ...past.friendship,
+  };
+  const batch = db.batch();
+  batch.set(r.friendship(x.uid, y.uid), friendship);
+  for (const c of past.calls) batch.set(r.call(c.id), c.doc);
+  await batch.commit();
+  return past.calls.length;
+};
+
+/** A friend request from an hour ago. */
+export const addRequest = async (db: Firestore, from: string, to: string, now: number): Promise<void> => {
+  await at(db)
+    .friendship(from, to)
+    .set({
+      members: sortPair(from, to),
+      status: 'pending',
+      requestedBy: from,
+      createdAt: now - 3_600_000,
+      lastTalkedAt: null,
+      totalCalls: 0,
+      totalSeconds: 0,
+      weekStreak: 0,
+      lastStreakWeek: null,
+    });
+};
 
 /** Fills the emulators with people, friendships and past calls. Running it again starts them afresh. */
 export const seedDemo = async (
@@ -77,34 +117,8 @@ export const seedDemo = async (
   }
 
   let calls = 0;
-  for (const { a, b, ...habit } of PAIRS) {
-    const [x, y] = [person(a), person(b)];
-    const past = pastCalls(x, y, { days: HISTORY_DAYS, ...habit }, now);
-    const friendship: FriendshipDoc = {
-      members: sortPair(x.uid, y.uid),
-      status: 'accepted',
-      requestedBy: x.uid,
-      ...past.friendship,
-    };
-    const batch = db.batch();
-    batch.set(r.friendship(x.uid, y.uid), friendship);
-    for (const c of past.calls) batch.set(r.call(c.id), c.doc);
-    await batch.commit();
-    calls += past.calls.length;
-  }
-
-  const [from, to] = [person(PENDING.from), person(PENDING.to)];
-  await r.friendship(from.uid, to.uid).set({
-    members: sortPair(from.uid, to.uid),
-    status: 'pending',
-    requestedBy: from.uid,
-    createdAt: now - 3_600_000,
-    lastTalkedAt: null,
-    totalCalls: 0,
-    totalSeconds: 0,
-    weekStreak: 0,
-    lastStreakWeek: null,
-  });
+  for (const { a, b, ...habit } of PAIRS) calls += await addHistory(db, person(a), person(b), habit, now);
+  await addRequest(db, person(PENDING.from).uid, person(PENDING.to).uid, now);
 
   for (const p of people) {
     const month = previousMonth(now, p.timeZone);
