@@ -47,9 +47,16 @@ test('two new people sign up, become friends, ring, keep talking and hang up', a
   expect(await ana.outcome()).toContain('You and Ben');
   expect(await ben.outcome()).toContain('You and Ana');
   await ana.sees(ids.call.streak);
+  await expect(ana.at(ids.call.moment)).toHaveText('Your first call together.');
+  // Something for next time is saved by leaving, and only Ana has it.
+  await ana.tap(ids.call.nextTime);
+  await ana.at(ids.friend.note).fill('Ask about the boat');
   await ana.tap(ids.call.done);
   await ben.tap(ids.call.done);
   await Promise.all([ana.sees(ids.home.state('talked')), ben.sees(ids.home.state('talked'))]);
+  await ana.tap(ids.tab.friends);
+  await ana.page.getByText(/^Ben/).filter({ visible: true }).last().click();
+  await expect(ana.at(ids.friend.note)).toHaveValue('Ask about the boat');
   await ana.close();
   await ben.close();
 });

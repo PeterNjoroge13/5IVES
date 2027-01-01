@@ -13,3 +13,4 @@ export * from './version';
 export * from './legal';
 export * from './username';
 export * from './phone';
+export * from './moment';

@@ -54,6 +54,7 @@ export default function Home() {
       state={state}
       person={person}
       friends={friends}
+      possible={friends.filter((f) => f.frequency !== 'never' && !noOverlap?.includes(f.uid))}
       hours={hoursSummary(me.availability)}
       requestCount={requests.length}
       recapMonth={recap ? monthName(recap.month) : null}

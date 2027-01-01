@@ -4,6 +4,7 @@ import type { Friend } from '../../lib/data';
 import { firstName, resumeTime } from '../../lib/format';
 import { ids } from '../../lib/testIds';
 import { Avatar, Button, LinkButton, Rings, Row, Screen, space, Txt, type RingsMode } from '../../ui';
+import { AnyOfThem } from './AnyOfThem';
 import type { HomeState } from './homeState';
 
 export interface HomeActions {
@@ -24,8 +25,9 @@ interface Words {
   mode: RingsMode;
   photoOf?: string;
 }
-const words = (s: HomeState, person: Person, zone: string, now: Millis): Words => {
+const words = (s: HomeState, person: Person, zone: string, now: Millis, several: boolean): Words => {
   const noun = brand.callNoun;
+  const pickUp = several ? 'It could be any of your people. Pick up when it rings.' : "Pick up when it rings. It's only five minutes.";
   switch (s.kind) {
     case 'paused':
       return {
@@ -40,7 +42,7 @@ const words = (s: HomeState, person: Person, zone: string, now: Millis): Words =
         ? { title: 'Almost there', body: "Your friend hasn't said yes yet. You can invite someone else too.", mode: 'apart' }
         : { title: 'Who do you miss?', body: `Invite a friend. Once you're both here, both phones go off together once a day.`, mode: 'apart' };
     case 'talked':
-      return { title: `You talked to ${firstName(person(s.friendUid).name)}`, body: `${sentence(talkedFor(s.seconds))} today. Nice one.`, mode: 'touching', photoOf: s.friendUid };
+      return { title: `You talked to ${firstName(person(s.friendUid).name)}`, body: `${sentence(talkedFor(s.seconds))} today. ${several ? `Your next ${noun} could be anyone.` : 'Nice one.'}`, mode: 'touching', photoOf: s.friendUid };
     case 'missed':
       return {
         title: "Didn't line up this time",
@@ -53,18 +55,20 @@ const words = (s: HomeState, person: Person, zone: string, now: Millis): Words =
     case 'hoursOver':
       return { title: "That's it for today", body: 'Your hours are over. Calls only come in the hours you chose.', mode: 'apart' };
     case 'waiting':
-      if (s.someDay) return { title: `Your next ${noun} could be any day`, body: "Pick up when it rings. It's only five minutes.", mode: 'apart' };
-      return { title: `You'll get your ${noun} sometime today`, body: "Pick up when it rings. It's only five minutes.", mode: 'apart' };
+      if (s.someDay) return { title: `Your next ${noun} could be any day`, body: pickUp, mode: 'apart' };
+      return { title: `You'll get your ${noun} sometime today`, body: pickUp, mode: 'apart' };
   }
 };
 const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export const HomeView = ({
-  state, person, friends, hours, requestCount, recapMonth, now, zone, busy, error, on, dev,
+  state, person, friends, possible, hours, requestCount, recapMonth, now, zone, busy, error, on, dev,
 }: {
   state: HomeState;
   person: Person;
   friends: Friend[];
+  /** Everyone I could be paired with, from my own choices. Never from a plan. */
+  possible: Friend[];
   /** "Every day, 6 pm to 9 pm". */
   hours: string;
   requestCount: number;
@@ -77,13 +81,13 @@ export const HomeView = ({
   on: HomeActions;
   dev?: React.ReactNode;
 }) => {
-  const w = words(state, person, zone, now);
+  const w = words(state, person, zone, now, possible.length > 1);
   const size = 138;
   const photo = w.photoOf ? { uid: w.photoOf, ...person(w.photoOf) } : null;
   return (
     <Screen testID={ids.screen.home} bottom={false}>
       <View testID={ids.home.state(state.kind)}>
-        <Rings mode={w.mode} size={size} photo={photo ? (width) => <Avatar {...photo} size={width} /> : undefined} />
+        <Rings mode={w.mode} size={size} photo={photo ? (width) => <Avatar {...photo} size={width} /> : state.kind === 'waiting' ? (width) => <AnyOfThem people={possible} size={width} /> : undefined} />
         <Txt v="title" style={{ marginTop: space.xl }}>{w.title}</Txt>
         <Txt c="soft" style={{ marginTop: space.s }}>{w.body}</Txt>
         {error ? <Txt c="dangerText" role="alert" style={{ marginTop: space.m }}>{error}</Txt> : null}

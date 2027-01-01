@@ -69,6 +69,8 @@ export const Rings = ({
   const drift = useSharedValue(0);
   const left = useSharedValue(1);
   const halo = useSharedValue(0);
+  /** One wave, the moment the two become one. 1 is over. */
+  const wave = useSharedValue(1);
 
   useEffect(() => {
     const go = (v: number) => (still ? v : withSpring(v, { damping: 17, stiffness: 90, mass: 1.1 }));
@@ -87,6 +89,12 @@ export const Rings = ({
       drift.value = withRepeat(withTiming(1, { duration: 5200, easing: Easing.inOut(Easing.sin) }), -1, true);
     else drift.value = still ? 0.5 : withTiming(0.5, { duration: 300 });
   }, [mode, still, reach, scale, drift]);
+
+  useEffect(() => {
+    if (mode !== 'joined' || still) return;
+    wave.value = 0;
+    wave.value = withDelay(220, withTiming(1, { duration: 1100, easing: Easing.out(Easing.cubic) }));
+  }, [mode, still, wave]);
 
   const endsAt = countdown?.endsAt ?? null;
   const totalMs = countdown?.totalMs ?? 1;
@@ -120,6 +128,8 @@ export const Rings = ({
   const groupStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   const haloStyle = useAnimatedStyle(() => ({ opacity: halo.value * 0.5, transform: [{ scale: 1 + halo.value * 0.07 }] }));
 
+  const waveStyle = useAnimatedStyle(() => ({ opacity: wave.value === 0 ? 0 : (1 - wave.value) * 0.9, transform: [{ scale: 1 + wave.value * 0.5 }] }));
+
   const r = (size - STROKE) / 2;
   const around = 2 * Math.PI * r;
   const arcProps = useAnimatedProps(() => ({ strokeDashoffset: around * (1 - left.value) }));
@@ -129,6 +139,7 @@ export const Rings = ({
   return (
     <View style={{ height: ringsHeight(size), alignItems: 'center', justifyContent: 'center' }} aria-hidden pointerEvents="none">
       <Animated.View style={[box, groupStyle]}>
+        {joined ? <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: size, borderWidth: STROKE * 0.6, borderColor: c.me }, waveStyle]} /> : null}
         <Animated.View style={[StyleSheet.absoluteFill, friendStyle]}>
           {joined ? (
             <Animated.View style={[StyleSheet.absoluteFill, { borderRadius: size, borderWidth: STROKE * 1.6, borderColor: c.friend }, haloStyle]} />

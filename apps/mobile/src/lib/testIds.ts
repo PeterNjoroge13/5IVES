@@ -75,7 +75,7 @@ export const ids = {
   call: {
     answer: 'btn-answer', decline: 'btn-decline', mute: 'btn-mute', speaker: 'btn-speaker', hangUp: 'btn-hang-up',
     status: 'call-status', note: 'call-note', clock: 'call-clock', keepTalking: 'btn-keep-talking', gotIt: 'keep-talking-got-it',
-    outcome: 'after-call-outcome', streak: 'after-call-streak', done: 'btn-call-done', tryElse: 'btn-try-someone-else', maybeTomorrow: 'btn-maybe-tomorrow',
+    outcome: 'after-call-outcome', streak: 'after-call-streak', moment: 'after-call-moment', nextTime: 'btn-next-time', done: 'btn-call-done', tryElse: 'btn-try-someone-else', maybeTomorrow: 'btn-maybe-tomorrow',
   },
   dev: {
     open: 'btn-dev-open', close: 'btn-dev-close', ring: 'btn-dev-ring', fast: 'switch-dev-fast',

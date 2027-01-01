@@ -16,12 +16,14 @@ Two circle outlines stand for two friends. How they sit says what is happening, 
 
 | Moment | The rings |
 |---|---|
-| Waiting (welcome, home) | Apart, drifting slowly |
+| Waiting (welcome, home) | Apart, drifting slowly. On Home, the green ring shows everyone it could be, one face after another |
 | Ringing | Pulsing toward each other |
 | Connecting | Touching |
-| Talking | Joined into one ring around the friend's photo. It's cut into five, one piece per minute, and burns down |
+| Talking | Joined into one ring around the friend's photo. It's cut into five, one piece per minute, and burns down. One wave goes out the moment they join |
 | Extended | One full, uncut ring |
-| Over | They part again |
+| Over, you talked | Touching |
+| Over, a miss | They part again |
+| Weeks in a row | Five small linked rings. This week's drops in after the call |
 
 The lamp-yellow ring is always you. The green ring is always your friend, and it holds their photo. Drawn in `src/ui/Rings.tsx`. With reduced motion the rings go straight to each position and stay still. The rings are decoration for screen readers: the words beside them carry the meaning.
 
@@ -78,7 +80,7 @@ Nothing is smaller than 15. Text grows with the phone's text size. `hero`, `titl
 ## Motion and touch
 
 - Rings move with a soft spring. Screens change with a plain fade or the system's push.
-- Haptics: a double tap while ringing, one firm tap when connected, one soft tap at the end.
+- Haptics: a double tap while ringing, a light and a firm tap close together when connected, one soft tap at the end, a light tap when this week's ring lands. The fifth week gets the phone's "success" pattern.
 - The "Keep talking?" space is always reserved, so nothing jumps when it appears.
 - Reduced motion turns off every loop and slide.
 
@@ -87,6 +89,6 @@ Nothing is smaller than 15. Text grows with the phone's text size. `hero`, `titl
 - Short and plain. Talk like a friend, not a brand.
 - Every miss reads "Didn't line up this time." No reasons, no blame.
 - Streaks are mentioned only when they exist. Never warn about losing one.
-- Never say or hint when the next call is.
+- Never say or hint when the next call is, or who it's with. Home names nobody.
 - Errors say what to do next. No codes.
 - The app's name and its word for a call come from `packages/shared/src/brand.ts`.

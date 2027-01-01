@@ -51,3 +51,14 @@ The owner asked for usernames and contacts on 2026-12-31. That replaces "contact
 32. **Looking works both ways.** You need a checked number of your own, and can look 5 times a day, up to 2,000 numbers each time.
 33. **Twilio sends the codes, not Firebase.** Firebase is cheaper (0.01 USD in the US, first 10 a day free), but needs its native library on the phone for its robot check. Twilio works from the server and includes fraud protection. It's one file, `functions/src/services/phones.ts`, if that ever changes. A daily limit for everyone together caps the bill.
 34. **It's off until it's set up.** Without Twilio the app hides contacts and doesn't ask Android for the permission.
+
+## Something to look forward to
+
+On 2026-12-31 the owner asked for a look at what holds attention and what people appreciate, and for the app to be "a bit addictive". Read here as: people look forward to the next call and feel good after it. Not: more time in the app. No rule in the brief changed.
+
+35. **Who could it be.** Not knowing makes a reward more motivating ([Shen, Fishbach and Hsee](https://www.chicagobooth.edu/review/uncertainty-can-improve-motivation)). Home shows the faces of everyone it could be. It uses only the person's own friend list and choices, starts at a random face and knows nothing about the plan. With reduced motion it shows no face, because one still face would look like an answer.
+36. **The best moment and the last one get the care.** People remember those two ([Nielsen Norman Group](https://www.nngroup.com/articles/peak-end-rule/)). So: one wave and a double tap when two people connect, and a fuller screen after the call.
+37. **One true line after some calls.** A first call, the first in 14 days or more, call 5, 10, 25, 50, 75 and every 100, and each full hour together. Most calls have none, so it stays a small surprise. Nothing is random or made up.
+38. **Weeks in a row, five at a time.** Seeing a streak and a near finish both keep people going ([Silverman and Barasch](https://knowledge.insead.edu/marketing/consumer-streaks-are-motivating-key-keeping-them-alive), [Kivetz, Urminsky and Zheng](https://business.columbia.edu/insights/chazen-global-insights/goal-gradient-hypothesis-resurrected-purchase-acceleration)). The same streak research finds that pointing at a broken one puts people off, so a lost streak is never shown or mentioned.
+39. **Something to ask next time.** The note can now be written right after the call, when people think of it. It makes the next call easier to pick up. Calls feel less awkward than people expect ([Kumar and Epley](https://news.utexas.edu/phone-calls-create-stronger-bonds-than-text-based-communications)).
+40. **Left out on purpose:** "your streak is about to end" notifications, a feed, showing who is around right now, more than one automatic call a day, and random prizes. The first four break the brief's rules. The last has nothing to do with the friend.

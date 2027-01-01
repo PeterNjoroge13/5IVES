@@ -17,7 +17,8 @@ for (const colorScheme of ['light', 'dark'] as const)
       if (name === 'loading') await page.waitForTimeout(1500);
       else await expect(page.getByRole('heading').or(page.getByRole('button')).first()).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(250);
+      // The newest week lands a moment after the screen does.
+      await page.waitForTimeout(name.startsWith('after-talked') ? 1600 : 250);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
       expect(wide, `${name} is wider than the phone`).toBe(false);
       await page.screenshot({ path: `.artifacts/screens/${colorScheme}/${name}.png` });

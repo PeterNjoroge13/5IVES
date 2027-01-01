@@ -56,7 +56,7 @@ const me: UserDoc = {
 };
 
 const home = (state: HomeState, extra: Partial<Parameters<typeof HomeView>[0]> = {}) => (
-  <HomeView state={state} person={person} friends={friends} hours="Every day, 6 pm to 9 pm" requestCount={0} recapMonth={null} now={NOW} zone={zone} on={{ invite: none, editHours: none, resume: none, skip: none, callBack: none, openFriend: none, openRequests: none, openRecap: none }} {...extra} />
+  <HomeView state={state} person={person} friends={friends} possible={friends} hours="Every day, 6 pm to 9 pm" requestCount={0} recapMonth={null} now={NOW} zone={zone} on={{ invite: none, editHours: none, resume: none, skip: none, callBack: none, openFriend: none, openRequests: none, openRecap: none }} {...extra} />
 );
 
 const base: CallDoc = {
@@ -70,7 +70,7 @@ const inCall = (s: Partial<InCallState>, call: Partial<CallDoc> = {}) => (
 );
 const asking = { connectedAt: NOW - 278_000, promptAt: NOW - 8000, endsAt: NOW + 22_000 };
 const extended = { connectedAt: NOW - 754_000, extended: true, promptAt: null, endsAt: NOW + 2_800_000, warnAt: NOW + 2_700_000 };
-const after = (call: Partial<CallDoc>, canTryElse = false, error?: string) => <AfterCallView friend={face} call={{ ...base, ...call }} canTryElse={canTryElse} error={error} onDone={none} onTryElse={none} />;
+const after = (call: Partial<CallDoc>, canTryElse = false, error?: string, more: Partial<Parameters<typeof AfterCallView>[0]> = {}) => <AfterCallView friend={face} call={{ ...base, gapDays: 3, ...call }} canTryElse={canTryElse} error={error} onNote={soon} onDone={none} onTryElse={none} {...more} />;
 
 const recap: RecapDoc = {
   uid: 'me', month: '2026-12', createdAt: NOW, totalCalls: 17, totalSeconds: 8520,
@@ -102,6 +102,7 @@ export const GALLERY: Record<string, () => ReactNode> = {
   'invite-error': () => invite({ link: null, error: "That didn't work. Check your connection and try again.", setup: false }),
   'home-waiting': () => home({ kind: 'waiting' }),
   'home-some-day': () => home({ kind: 'waiting', someDay: true }),
+  'home-one-friend': () => home({ kind: 'waiting' }, { friends: [marcus], possible: [marcus] }),
   'home-no-friends': () => home({ kind: 'noFriends', waitingOn: 0 }, { friends: [] }),
   'home-almost': () => home({ kind: 'noFriends', waitingOn: 1 }, { friends: [] }),
   'home-no-hours': () => home({ kind: 'noHours' }),
@@ -135,7 +136,9 @@ export const GALLERY: Record<string, () => ReactNode> = {
   'call-last-minute': () => inCall({ voted: true }, { ...extended, connectedAt: NOW - 3_550_000, warnAt: NOW - 1000, endsAt: NOW + 50_000 }),
   'call-ending': () => inCall({ phase: 'ending' }),
   'after-talked': () => after({ status: 'ended', outcome: 'talked', durationSeconds: 300, counted: true, streakAfter: 4 }),
-  'after-talked-first': () => after({ status: 'ended', outcome: 'talked', durationSeconds: 300, counted: true, streakAfter: 1 }),
+  'after-talked-first': () => after({ status: 'ended', outcome: 'talked', durationSeconds: 300, counted: true, streakAfter: 1, gapDays: null }),
+  'after-talked-five': () => after({ status: 'ended', outcome: 'talked', durationSeconds: 754, counted: true, streakAfter: 5 }, false, undefined, { note: 'How did the move to Denver go?', together: { totalCalls: 25, totalSeconds: 9000 } }),
+  'after-talked-gap': () => after({ status: 'ended', outcome: 'talked', durationSeconds: 300, counted: true, streakAfter: 1, gapDays: 43 }),
   'after-talked-short': () => after({ status: 'ended', outcome: 'talked', durationSeconds: 20 }),
   'after-missed': () => after({ status: 'missed', outcome: 'didntLineUp' }, true),
   'after-missed-simple': () => after({ status: 'missed', outcome: 'didntLineUp' }),

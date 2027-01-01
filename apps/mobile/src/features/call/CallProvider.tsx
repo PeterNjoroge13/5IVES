@@ -8,7 +8,7 @@ import { CallSession, type SessionView } from '../../calling/session';
 import { call as api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { serverClock } from '../../lib/clock';
-import { SOMEONE, useData } from '../../lib/data';
+import { SOMEONE, useData, type Friend } from '../../lib/data';
 import { getDeviceId } from '../../lib/device';
 import { toAppError } from '../../lib/errors';
 import { db } from '../../lib/firebase';
@@ -38,6 +38,10 @@ const watchCall = (callId: string, onCall: (c: CallDoc | null) => void): (() => 
     if (again) clearTimeout(again);
     stop();
   };
+};
+
+const saveNote = (friendUid: string) => async (note: string) => {
+  await api('setFriendNote', { friendUid, note });
 };
 
 const Session = createContext<CallSession | null>(null);
@@ -118,14 +122,14 @@ export const CallProvider = ({ children }: { children: ReactNode }) => {
       </View>
       {showing && session ? (
         <View style={StyleSheet.absoluteFill}>
-          <Showing session={session} view={view} person={person} note={friends.find((f) => f.uid === view.friendUid)?.note} />
+          <Showing session={session} view={view} person={person} friendship={friends.find((f) => f.uid === view.friendUid)} />
         </View>
       ) : null}
     </Session>
   );
 };
 
-const Showing = ({ session, view, person, note }: { session: CallSession; view: SessionView; person: (uid: string) => { name: string; photoURL: string | null; tint?: number | null }; note?: string }) => {
+const Showing = ({ session, view, person, friendship }: { session: CallSession; view: SessionView; person: (uid: string) => { name: string; photoURL: string | null; tint?: number | null }; friendship?: Friend }) => {
   const { phase, call } = view;
   const now = useNow(phase === 'active' ? 250 : null);
   const [level, setLevel] = useState(0);
@@ -143,12 +147,16 @@ const Showing = ({ session, view, person, note }: { session: CallSession; view: 
 
   const friend: CallFace = view.friendUid ? { uid: view.friendUid, ...person(view.friendUid) } : { uid: '', name: SOMEONE, photoURL: null };
   if (phase === 'incoming') return <IncomingView friend={friend} error={view.error} onAnswer={() => void session.answer()} onDecline={() => session.decline()} />;
-  if (phase === 'over')
-    return <AfterCallView friend={friend} call={call} canTryElse={view.canTryElse} busy={view.tryingElse} error={view.error} onDone={() => session.dismiss()} onTryElse={() => void session.tryElse()} />;
+  if (phase === 'over') {
+    const f = friendship?.friendship;
+    // The call and the friendship arrive separately. Until both are here, the totals are the old ones.
+    const together = f && call?.endedAt != null && (f.lastTalkedAt ?? 0) >= call.endedAt ? f : null;
+    return <AfterCallView friend={friend} call={call} together={together} note={friendship?.note} onNote={friendship ? saveNote(friendship.uid) : undefined} canTryElse={view.canTryElse} busy={view.tryingElse} error={view.error} onDone={() => session.dismiss()} onTryElse={() => void session.tryElse()} />;
+  }
   return (
     <InCallView
       friend={friend}
-      note={note}
+      note={friendship?.note}
       state={view}
       now={now}
       level={level}

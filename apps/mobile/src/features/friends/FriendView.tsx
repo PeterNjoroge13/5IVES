@@ -5,7 +5,7 @@ import type { Friend } from '../../lib/data';
 import { firstName } from '../../lib/format';
 import { ids } from '../../lib/testIds';
 import { NoteField } from './NoteField';
-import { Avatar, Button, Choices, Confirm, Hairline, PhoneIcon, Row, Screen, space, Txt } from '../../ui';
+import { Avatar, Button, Choices, Confirm, Hairline, PhoneIcon, Row, Screen, space, Txt, Weeks } from '../../ui';
 
 const plural = (n: number, one: string, many = `${one}s`) => (n === 1 ? one : many);
 
@@ -66,6 +66,7 @@ export const FriendView = ({
             <Stat n={minutes} label={plural(minutes, 'minute')} />
             {streak ? <Stat n={streak} label={streak === 1 ? 'week so far' : 'weeks in a row'} /> : null}
           </View>
+          {streak ? <View style={{ paddingBottom: space.l }}><Weeks weeks={streak} /></View> : null}
           <Hairline />
         </View>
       ) : null}

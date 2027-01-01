@@ -10,3 +10,4 @@ export * from './states';
 export * from './theme';
 export * from './Txt';
 export * from './useTheme';
+export * from './Weeks';
