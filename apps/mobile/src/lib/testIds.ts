@@ -10,6 +10,7 @@ export const ids = {
     deleteAccount: 'screen-delete-account', recap: 'screen-recap',
     incoming: 'screen-incoming', inCall: 'screen-in-call', afterCall: 'screen-after-call', gallery: 'screen-gallery',
     rhythm: 'screen-rhythm', look: 'screen-look', update: 'screen-update',
+    add: 'screen-add', contacts: 'screen-contacts', findable: 'screen-findable',
   },
   back: 'btn-back',
   retry: 'btn-retry',
@@ -19,6 +20,10 @@ export const ids = {
   tab: { home: 'tab-home', friends: 'tab-friends', settings: 'tab-settings' },
   welcome: { start: 'btn-get-started' },
   signIn: { apple: 'btn-sign-in-apple', google: 'btn-sign-in-google', person: (uid: string) => `btn-sign-in-${uid}`, newPerson: 'btn-sign-in-new' },
+  username: { input: 'input-username', idea: (n: number) => `btn-username-idea-${n}` },
+  add: { input: 'input-find-username', find: 'btn-find', person: 'found-person', ask: 'btn-ask', contacts: 'row-add-contacts', link: 'row-add-link', mine: 'my-username' },
+  contacts: { next: 'btn-contacts-next', number: 'input-phone', code: 'input-code', again: 'btn-code-again', change: 'btn-change-number', add: (n: number) => `btn-add-contact-${n}`, invite: 'btn-contacts-invite', more: 'btn-contacts-more' },
+  findable: { username: 'switch-find-username', phone: 'switch-find-phone', number: 'row-my-number', remove: 'btn-remove-number' },
   you: { name: 'input-name', photo: 'btn-photo', removePhoto: 'btn-remove-photo', tint: (n: number) => `choice-color-${n}`, adult: 'check-adult', next: 'btn-you-next' },
   hours: {
     preset: (id: string) => `choice-hours-${id}`,
@@ -27,15 +32,16 @@ export const ids = {
     end: (day: string, i: number) => `btn-hours-end-${day}-${i}`,
     remove: (day: string, i: number) => `btn-hours-remove-${day}-${i}`,
     time: (value: string) => `option-time-${value.replace(':', '')}`,
+    copy: (day: string) => `btn-hours-copy-${day}`,
     save: 'btn-hours-save',
   },
   permissions: { allow: 'btn-permissions-allow', skip: 'btn-permissions-skip', next: 'btn-permissions-next' },
-  invite: { share: 'btn-invite-share', copy: 'btn-invite-copy', link: 'invite-link', skip: 'btn-invite-skip', accept: 'btn-invite-accept', appStore: 'btn-app-store', playStore: 'btn-play-store' },
+  invite: { share: 'btn-invite-share', copy: 'btn-invite-copy', link: 'invite-link', skip: 'btn-invite-skip', accept: 'btn-invite-accept', contacts: 'btn-invite-contacts', appStore: 'btn-app-store', playStore: 'btn-play-store' },
   home: {
     /** The main area also has `home-state-<name>`. */
     state: (name: string) => `home-state-${name}`,
     notToday: 'btn-not-today', undoSkip: 'btn-undo-not-today', resume: 'btn-resume', invite: 'btn-home-invite',
-    editHours: 'btn-home-hours', callBack: 'btn-call-back', recap: 'btn-home-recap', requests: 'btn-home-requests',
+    editHours: 'btn-home-hours', hours: 'row-home-hours', callBack: 'btn-call-back', recap: 'btn-home-recap', requests: 'btn-home-requests',
     friend: (uid: string) => `row-friend-${uid}`,
   },
   friends: {
@@ -43,6 +49,8 @@ export const ids = {
     friend: (uid: string) => `row-friend-${uid}`,
     accept: (uid: string) => `btn-accept-${uid}`,
     decline: (uid: string) => `btn-ignore-${uid}`,
+    report: (uid: string) => `btn-report-${uid}`,
+    takeBack: (uid: string) => `btn-take-back-${uid}`,
   },
   friend: {
     callNow: 'btn-call-now', frequency: (f: string) => `choice-frequency-${f}`,
@@ -53,7 +61,7 @@ export const ids = {
   settings: {
     profile: 'row-profile', hours: 'row-hours', timeZone: 'row-time-zone', pause: 'row-pause', notifications: 'switch-notifications',
     recaps: 'row-recaps', blocked: 'row-blocked', privacy: 'row-privacy', terms: 'row-terms', signOut: 'btn-sign-out', deleteAccount: 'row-delete-account',
-    rhythm: 'row-rhythm', look: 'row-look', download: 'row-download-data',
+    rhythm: 'row-rhythm', look: 'row-look', findable: 'row-findable', download: 'row-download-data',
   },
   rhythm: { option: (r: string) => `choice-rhythm-${r}` },
   look: { option: (l: string) => `choice-look-${l}` },

@@ -2,7 +2,7 @@ import { View } from 'react-native';
 import { ids } from '../../lib/testIds';
 import { Button, CopyIcon, InlineError, InlineLoading, LinkButton, radius, Rings, Screen, ShareIcon, space, Txt, useColors } from '../../ui';
 
-export const InviteFriendsView = ({ link, error, setup, canShare, canCopy, shared, onShare, onCopy, onRetry, onDone }: {
+export const InviteFriendsView = ({ link, error, setup, canShare, canCopy, shared, onShare, onCopy, onRetry, onDone, onContacts }: {
   link: string | null;
   error?: string | null;
   setup: boolean;
@@ -13,17 +13,20 @@ export const InviteFriendsView = ({ link, error, setup, canShare, canCopy, share
   onCopy: () => void;
   onRetry: () => void;
   onDone: () => void;
+  /** Missing where there are no contacts to look in. */
+  onContacts?: () => void;
 }) => {
   const c = useColors();
   return (
     <Screen
       testID={ids.screen.inviteFriends}
-      title={setup ? 'Invite three friends' : 'Invite a friend'}
+      title={setup ? 'Invite three friends' : 'Send an invite link'}
       onBack={setup ? undefined : onDone}
       footer={
         <View style={{ gap: space.m }}>
           {canShare ? <Button label="Share link" icon={ShareIcon} disabled={!link} onPress={onShare} testID={ids.invite.share} /> : null}
           {canCopy ? <Button label="Copy link" icon={CopyIcon} kind={canShare ? 'quiet' : 'main'} disabled={!link} onPress={onCopy} testID={ids.invite.copy} /> : null}
+          {setup && onContacts ? <Button label="Find friends in your contacts" kind="quiet" onPress={onContacts} testID={ids.invite.contacts} /> : null}
           {setup ? <LinkButton label={shared ? "I'm done" : 'Skip for now'} align="center" onPress={onDone} testID={ids.invite.skip} /> : null}
         </View>
       }

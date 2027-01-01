@@ -35,6 +35,18 @@ export const createInvite = async (ctx: Ctx, uid: string): Promise<ApiOutput['cr
   return { code, url: `${ctx.webOrigin}/i/${code}`, expiresAt };
 };
 
+export const newRequest = (ctx: Ctx, from: string, to: string): FriendshipDoc => ({
+  members: sortPair(from, to),
+  status: 'pending',
+  requestedBy: from,
+  createdAt: ctx.now(),
+  lastTalkedAt: null,
+  totalCalls: 0,
+  totalSeconds: 0,
+  weekStreak: 0,
+  lastStreakWeek: null,
+});
+
 const usable = (invite: InviteDoc, now: number): boolean =>
   now < invite.expiresAt && invite.useCount < invite.maxUses;
 
@@ -96,18 +108,7 @@ export const redeemInvite = async (
       tx.update(friendshipSnap.ref, { status: 'accepted' });
       return answer('accepted', true);
     }
-    const friendship: FriendshipDoc = {
-      members: sortPair(uid, from),
-      status: 'pending',
-      requestedBy: uid,
-      createdAt: ctx.now(),
-      lastTalkedAt: null,
-      totalCalls: 0,
-      totalSeconds: 0,
-      weekStreak: 0,
-      lastStreakWeek: null,
-    };
-    tx.set(friendshipSnap.ref, friendship);
+    tx.set(friendshipSnap.ref, newRequest(ctx, uid, from));
     return answer('pending', true);
   });
   if (news)
@@ -129,6 +130,15 @@ export const redeemInvite = async (
   return result;
 };
 
+export const tellNewFriend = async (ctx: Ctx, uid: string, friendUid: string): Promise<void> => {
+  const me = (await at(ctx.db).profile(uid).get()).data()?.displayName ?? 'A friend';
+  await sendNote(ctx, friendUid, {
+    title: `You and ${me} are friends now`,
+    body: 'You might hear from each other soon.',
+    link: `/friend/${uid}`,
+  });
+};
+
 export const respondToFriendRequest = async (
   ctx: Ctx,
   uid: string,
@@ -143,17 +153,14 @@ export const respondToFriendRequest = async (
     if (f?.status !== 'pending' || f.requestedBy === uid)
       throw new AppError('notFound', 'That request is no longer here.');
     if (i.accept) tx.update(snap.ref, { status: 'accepted' });
-    else tx.delete(snap.ref);
+    else {
+      tx.delete(snap.ref);
+      // Now that anyone can ask by username, "Not now" has to last a while.
+      tx.set(r.decline(uid, i.friendUid), { uids: [uid, i.friendUid], at: ctx.now() });
+    }
     return i.accept;
   });
-  if (accepted) {
-    const me = (await r.profile(uid).get()).data()?.displayName ?? 'A friend';
-    await sendNote(ctx, i.friendUid, {
-      title: `You and ${me} are friends now`,
-      body: 'You might hear from each other soon.',
-      link: `/friend/${uid}`,
-    });
-  }
+  if (accepted) await tellNewFriend(ctx, uid, i.friendUid);
   return OK;
 };
 

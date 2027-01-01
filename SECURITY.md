@@ -8,5 +8,6 @@ Found a way to see or do something you shouldn't? Please don't open a public iss
 - Whether someone declined, took a break or chose fewer calls is never written where a friend's phone could read it.
 - Call passes last two minutes, work for one room, and allow a microphone only. The server closes the room when the call ends.
 - Photos are small pictures stored inside the profile. A web address isn't accepted, because loading one would tell its owner who is looking.
+- Phone numbers and contacts aren't stored. A checked number becomes an ID made with a secret key.
 - Crash reports have names, emails and IDs taken out, and don't say whose phone it was.
-- No secrets are in this repository. The three the server needs live in Google Secret Manager.
+- No secrets are in this repository. The ones the server needs live in Google Secret Manager.

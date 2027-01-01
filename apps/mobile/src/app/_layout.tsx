@@ -92,6 +92,8 @@ const Pages = () => {
         <Stack.Screen name="setup/invite" />
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
         <Stack.Screen name="invite" />
+        <Stack.Screen name="add" />
+        <Stack.Screen name="contacts" />
         <Stack.Screen name="friend/[uid]" />
         <Stack.Screen name="report/[uid]" />
         <Stack.Screen name="recap/[month]" />
@@ -102,6 +104,7 @@ const Pages = () => {
         <Stack.Screen name="settings/blocked" />
         <Stack.Screen name="settings/rhythm" />
         <Stack.Screen name="settings/look" />
+        <Stack.Screen name="settings/find" />
         <Stack.Screen name="settings/delete" />
       </Stack.Protected>
       <Stack.Protected guard={env.backend === 'emulator'} redirectTo="index">

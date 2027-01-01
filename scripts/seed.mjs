@@ -1,4 +1,4 @@
-// Adds six demo people, their friendships and months of past calls to the local emulators.
+// Adds eight demo people, their friendships and months of past calls to the local emulators.
 // Start the emulators first, then: node scripts/seed.mjs
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';

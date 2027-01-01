@@ -8,6 +8,8 @@ const MESSAGES: Record<AppErrorCode, string> = {
   notAllowed: "You can't do that here.",
   notFound: "We couldn't find that.",
   slowDown: "That's a lot at once. Try again in a little while.",
+  usernameTaken: 'That username is taken. Try another one.',
+  codeWrong: "That code isn't right, or it's too old. Check it, or ask for a new one.",
   inviteInvalid: "This invite doesn't work anymore. Ask your friend for a new one.",
   inviteOwn: 'This is your own invite. Send it to a friend.',
   alreadyFriends: "You're already friends.",

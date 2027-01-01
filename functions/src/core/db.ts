@@ -7,6 +7,7 @@ import {
   slotId,
   type CallDoc,
   type CallPrivateDoc,
+  type DeclineDoc,
   type DailySlotDoc,
   type DeviceDoc,
   type FriendPrefDoc,
@@ -15,10 +16,12 @@ import {
   type InviteDoc,
   type MyCallState,
   type PairStatsDoc,
+  type PhoneDoc,
   type PublicProfile,
   type RecapDoc,
   type ScheduledRingDoc,
   type UserDoc,
+  type UsernameDoc,
 } from '@app/shared';
 import type { Ctx, Device } from './ctx';
 
@@ -40,6 +43,9 @@ export const at = (db: Firestore) => ({
   friendship: (a: string, b: string) => doc<FriendshipDoc>(db, `friendships/${pairId(a, b)}`),
   pairStats: (a: string, b: string) => doc<PairStatsDoc>(db, `pairStats/${pairId(a, b)}`),
   pref: (uid: string, friend: string) => doc<FriendPrefDoc>(db, `friendPrefs/${uid}/friends/${friend}`),
+  username: (name: string) => doc<UsernameDoc>(db, `usernames/${name}`),
+  phone: (id: string) => doc<PhoneDoc>(db, `phones/${id}`),
+  decline: (by: string, from: string) => doc<DeclineDoc>(db, `declines/${by}_${from}`),
   invite: (code: string) => doc<InviteDoc>(db, `invites/${code}`),
   ring: (id: string) => doc<ScheduledRingDoc>(db, `scheduledRings/${id}`),
   slot: (uid: string, date: string) => doc<DailySlotDoc>(db, `dailySlots/${slotId(uid, date)}`),

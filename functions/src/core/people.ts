@@ -6,11 +6,13 @@ import {
   sharedMinutesNextWeek,
   type ApiInput,
   type FriendshipDoc,
+  type PublicProfile,
   type UserDoc,
 } from '@app/shared';
 import type { Ctx } from './ctx';
 import { at } from './db';
 import { AppError } from './errors';
+import { claimUsername } from './names';
 import { removeDevices } from './notify';
 
 const OK = { ok: true } as const;
@@ -21,6 +23,14 @@ export const requireUser = async (ctx: Ctx, uid: string): Promise<UserDoc> => {
   return user;
 };
 
+/** The part of a person that friends can see. */
+const profileOf = (u: UserDoc): PublicProfile => ({
+  displayName: u.displayName,
+  photoURL: u.photoURL,
+  tint: u.tint ?? null,
+  ...(u.username && { username: u.username }),
+});
+
 export const completeOnboarding = async (ctx: Ctx, uid: string, i: ApiInput<'completeOnboarding'>) => {
   // A sign-in token outlives a deleted account by up to an hour. It must not bring the account back.
   await ctx.auth.getUser(uid).catch((e: { code?: string }) => {
@@ -29,6 +39,10 @@ export const completeOnboarding = async (ctx: Ctx, uid: string, i: ApiInput<'com
   const r = at(ctx.db);
   await ctx.db.runTransaction(async (tx) => {
     const old = (await tx.get(r.user(uid))).data();
+    const { username: wanted, ...rest } = i;
+    // Changing it later has its own limit, in setUsername.
+    const username = old?.username ?? wanted;
+    const claim = username && username !== old?.username ? await claimUsername(ctx, tx, uid, username, old?.username) : null;
     const user: UserDoc = {
       createdAt: ctx.now(),
       ringsPaused: false,
@@ -38,11 +52,13 @@ export const completeOnboarding = async (ctx: Ctx, uid: string, i: ApiInput<'com
       notificationsEnabled: true,
       plan: 'free',
       ...old,
-      ...i,
+      ...rest,
+      ...(username && { username }),
       onboardingComplete: true,
     };
     tx.set(r.user(uid), user);
-    tx.set(r.profile(uid), { displayName: i.displayName, photoURL: i.photoURL, tint: user.tint ?? null });
+    tx.set(r.profile(uid), profileOf(user));
+    claim?.();
   });
   return OK;
 };
@@ -59,7 +75,7 @@ export const updateProfile = async (ctx: Ctx, uid: string, i: ApiInput<'updatePr
     tx.update(r.user(uid), changes);
     const next = { ...old, ...changes };
     if (next.displayName !== old.displayName || next.photoURL !== old.photoURL || next.tint !== old.tint)
-      tx.set(r.profile(uid), { displayName: next.displayName, photoURL: next.photoURL, tint: next.tint ?? null });
+      tx.set(r.profile(uid), profileOf(next));
   });
   return OK;
 };

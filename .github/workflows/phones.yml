@@ -12,6 +12,7 @@ env:
   EXPO_PUBLIC_BACKEND: live
   EXPO_PUBLIC_CALL_UI: system
   EXPO_PUBLIC_CALL_MEDIA: livekit
+  EXPO_PUBLIC_CONTACTS: 'on'
   EXPO_NO_TELEMETRY: '1'
 jobs:
   android:

@@ -60,11 +60,13 @@ const words = (s: HomeState, person: Person, zone: string, now: Millis): Words =
 const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export const HomeView = ({
-  state, person, friends, requestCount, recapMonth, now, zone, busy, error, on, dev,
+  state, person, friends, hours, requestCount, recapMonth, now, zone, busy, error, on, dev,
 }: {
   state: HomeState;
   person: Person;
   friends: Friend[];
+  /** "Every day, 6 pm to 9 pm". */
+  hours: string;
   requestCount: number;
   /** "December" when there's a new recap to look at. */
   recapMonth: string | null;
@@ -89,7 +91,7 @@ export const HomeView = ({
           {state.kind === 'waiting' ? <LinkButton label="Not today" onPress={() => on.skip(true)} disabled={busy} testID={ids.home.notToday} /> : null}
           {state.kind === 'skipping' ? <Button label="Undo" kind="quiet" busy={busy} onPress={() => on.skip(false)} testID={ids.home.undoSkip} /> : null}
           {state.kind === 'paused' ? <Button label="Resume now" busy={busy} onPress={on.resume} testID={ids.home.resume} /> : null}
-          {state.kind === 'noFriends' ? <Button label="Invite a friend" onPress={on.invite} testID={ids.home.invite} /> : null}
+          {state.kind === 'noFriends' ? <Button label="Add a friend" onPress={on.invite} testID={ids.home.invite} /> : null}
           {state.kind === 'noHours' ? <Button label="Change my hours" onPress={on.editHours} testID={ids.home.editHours} /> : null}
           {state.kind === 'missed' && state.canCallBack ? (
             <Button label={`Call ${firstName(person(state.friendUid).name)}`} busy={busy} onPress={() => on.callBack(state.friendUid)} testID={ids.home.callBack} />
@@ -97,12 +99,11 @@ export const HomeView = ({
         </View>
       </View>
 
-      {requestCount || recapMonth ? (
-        <View style={{ marginTop: space.xl }}>
+      <View style={{ marginTop: space.xl }}>
+          <Row title="When we can call you" detail={hours} onPress={on.editHours} testID={ids.home.hours} />
           {requestCount ? <Row title={requestCount === 1 ? 'Someone wants to be friends' : `${requestCount} people want to be friends`} detail="Take a look" onPress={on.openRequests} testID={ids.home.requests} /> : null}
           {recapMonth ? <Row title={`Your ${recapMonth}`} detail="Who you kept up with" onPress={on.openRecap} testID={ids.home.recap} /> : null}
-        </View>
-      ) : null}
+      </View>
 
       {friends.length ? (
         <View style={{ marginTop: space.huge }}>

@@ -7,6 +7,8 @@ const WORDS: Record<AppErrorCode, string> = {
   notAllowed: "That isn't available right now.",
   notFound: "We couldn't find that. It may have been removed.",
   slowDown: "That's a lot of tries. Give it a few minutes.",
+  usernameTaken: 'That username is taken. Try another one.',
+  codeWrong: "That code isn't right, or it's too old. Check it, or ask for a new one.",
   inviteInvalid: 'This invite has run out. Ask your friend for a new link.',
   inviteOwn: 'This is your own invite. Send it to a friend.',
   alreadyFriends: "You're already friends.",

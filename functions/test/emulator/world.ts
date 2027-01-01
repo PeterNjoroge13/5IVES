@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
@@ -42,6 +43,7 @@ export const makeWorld = (name: string, over: Partial<Ctx> = {}) => {
   const clock = { now: START };
   const sent: Sent[] = [];
   const closed: string[] = [];
+  const texts: string[] = [];
   const wakes: { callId: string; at: number }[] = [];
   const gone = new Set<string>();
   const record =
@@ -66,6 +68,12 @@ export const makeWorld = (name: string, over: Partial<Ctx> = {}) => {
       isStillThere: async () => false,
     },
     tasks: { wakeAt: async (callId, when) => void wakes.push({ callId, at: when }) },
+    phones: {
+      id: (n) => `id-of-${createHash('sha256').update(n).digest('hex').slice(0, 12)}`,
+      sendCode: async (n) => (texts.push(n), true),
+      checkCode: async (_, code) => code === '123456',
+      textsPerDay: 12,
+    },
     timing: async () => REAL_TIMING,
     isLocal: false,
     webOrigin: 'https://example.com',
@@ -127,6 +135,7 @@ export const makeWorld = (name: string, over: Partial<Ctx> = {}) => {
     clock,
     sent,
     closed,
+    texts,
     wakes,
     gone,
     r,
@@ -146,7 +155,7 @@ export const makeWorld = (name: string, over: Partial<Ctx> = {}) => {
       );
       if (!res.ok) throw new Error(`Could not clear the emulator: ${res.status}`);
       clock.now = START;
-      for (const list of [sent, closed, wakes]) list.length = 0;
+      for (const list of [sent, closed, wakes, texts]) list.length = 0;
       gone.clear();
     },
     close: () => deleteApp(app),

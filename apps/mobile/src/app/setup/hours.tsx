@@ -21,7 +21,7 @@ export default function SetupHours() {
       onSave={async (availability) => {
         // Set first: the router moves on as soon as the account is ready.
         await setFinishingSetup(true);
-        await call('completeOnboarding', { displayName: draft.name, photoURL: draft.photoURL, timeZone, availability, isAdultConfirmed: true });
+        await call('completeOnboarding', { displayName: draft.name, photoURL: draft.photoURL, timeZone, availability, isAdultConfirmed: true, ...(draft.username && { username: draft.username }) });
       }}
     />
   );

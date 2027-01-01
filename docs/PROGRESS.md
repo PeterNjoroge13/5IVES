@@ -14,6 +14,9 @@ Last updated 2026-12-31. All nine phases are done, except what needs real phones
 - Security rules, including every "must fail" case
 - Two new people going from sign-up to a finished call, in two browsers
 - One "keep talking" vote, no answer, a decline, and "Try someone else" reaching a third browser
+- Usernames: picking, taken names, changing, hiding, asking and saying yes
+- Contacts: checking a number, finding people, and that no contact is ever stored. With a pretend address book and pretend texts
+- Picking your own days and times
 - An account from sign-up to deletion: the website invite, data download, a report, closing the account, an app that is too old
 - A real five-minute call with real sound: two browsers through a real LiveKit server. It ended by itself, 0.2 seconds late (`npm run test:sound -- --real`)
 - The iPhone and Android apps compile, on GitHub, for every push. The iPhone one is a simulator build without signing
@@ -26,6 +29,7 @@ Last updated 2026-12-31. All nine phases are done, except what needs real phones
 
 **Written, but needs a real phone or account**
 - The phone's own call screen, ringing while locked or closed, push delivery
+- Reading real contacts, and real text messages
 - Real sound between two phones
 - Cutting the link with Apple when an account is deleted
 - Alerts and backups. `RUNNING.md` has the steps

@@ -13,6 +13,9 @@ const microphoneText = `${brand.name} uses your microphone so your friend can he
 const googleServicesFile = process.env.GOOGLE_SERVICES_JSON ?? './google-services.json';
 const hasGoogleServices = existsSync(resolve(__dirname, googleServicesFile));
 
+/** Google asks every app with this permission to explain itself, so it's only there when it's used. */
+const contactsOn = process.env.EXPO_PUBLIC_CONTACTS === 'on';
+
 /** A domain you own, without https://. Leave it unset until the domain serves the two association files. */
 const linkDomain = process.env.APP_LINK_DOMAIN?.trim() || null;
 
@@ -57,6 +60,7 @@ const plugins: NonNullable<ExpoConfig['plugins']> = [
   ['@config-plugins/react-native-webrtc', { microphonePermission: microphoneText }],
   ['expo-notifications', { icon: image('notification-icon'), color: brand.colors.tomato }],
   'expo-apple-authentication',
+  ['expo-contacts', { contactsPermission: `${brand.name} checks which of your contacts are here, so you can add them. The numbers are compared once and not kept.` }],
   [
     'expo-image-picker',
     {
@@ -93,7 +97,7 @@ export default ({ config }: ConfigContext): ExpoConfig =>
       // iPhone gets this one by itself. Sign-in pages use it to come back to the app.
       scheme: brand.bundleId,
       adaptiveIcon: { foregroundImage: image('adaptive-icon'), backgroundColor: brand.colors.night },
-      blockedPermissions: ['android.permission.CAMERA', 'android.permission.SYSTEM_ALERT_WINDOW'],
+      blockedPermissions: ['android.permission.CAMERA', 'android.permission.SYSTEM_ALERT_WINDOW', 'android.permission.WRITE_CONTACTS', ...(contactsOn ? [] : ['android.permission.READ_CONTACTS'])],
       ...(hasGoogleServices && { googleServicesFile }),
       ...(linkDomain && {
         intentFilters: [

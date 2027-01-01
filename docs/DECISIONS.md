@@ -38,3 +38,16 @@ The planner loads every eligible person every 15 minutes. That's fine up to roug
 24. **Crash reports go to the server's log**, without saying who it was, and disappear after 30 days. No analytics or crash company is involved.
 25. **No admin dashboard.** The brief rules it out. `npm run admin` covers reports, closing accounts and old versions.
 26. **Each cleanup shares a schedule with an existing job**, because Google charges for each schedule after the third.
+
+## Finding friends
+
+The owner asked for usernames and contacts on 2026-12-31. That replaces "contact upload" in the brief's "Not in this version".
+
+27. **Being found only lets someone ask.** Calls still need a yes from both. Someone with a username can now get requests from people they don't know, so requests can be reported, senders are limited to 20 a day, and "Not now" stops the same person from asking for 30 days.
+28. **No search, no list.** A username has to be typed exactly. Hidden, blocked, closed, "Not now" and nonexistent all give the same answer.
+29. **Usernames** are lowercase, 3 to 20 letters, numbers, dots or underscores. An old one is held for 30 days. Names like "support" are kept back.
+30. **Phone numbers aren't stored.** The server keeps two digits to show, and an ID made with a secret key. Contacts are compared and forgotten, so nobody can be told "your friend just joined". That would need their contacts to be kept.
+31. **Contacts go to the server as plain numbers over an encrypted connection.** Scrambling them on the phone first would look safer but isn't: all phone numbers can be tried in minutes.
+32. **Looking works both ways.** You need a checked number of your own, and can look 5 times a day, up to 2,000 numbers each time.
+33. **Twilio sends the codes, not Firebase.** Firebase is cheaper (0.01 USD in the US, first 10 a day free), but needs its native library on the phone for its robot check. Twilio works from the server and includes fraud protection. It's one file, `functions/src/services/phones.ts`, if that ever changes. A daily limit for everyone together caps the bill.
+34. **It's off until it's set up.** Without Twilio the app hides contacts and doesn't ask Android for the permission.

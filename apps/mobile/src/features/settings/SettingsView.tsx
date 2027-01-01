@@ -6,10 +6,15 @@ import type { Look } from '../../lib/look';
 import { ids } from '../../lib/testIds';
 import { Avatar, Button, Confirm, Row, Screen, space, ToggleRow, Txt } from '../../ui';
 
-export type SettingsPage = 'profile' | 'hours' | 'timeZone' | 'pause' | 'blocked' | 'privacy' | 'terms' | 'delete' | 'recaps' | 'rhythm' | 'look';
+export type SettingsPage = 'profile' | 'hours' | 'timeZone' | 'pause' | 'blocked' | 'privacy' | 'terms' | 'delete' | 'recaps' | 'rhythm' | 'look' | 'findable';
 
 export const RHYTHMS: Record<Rhythm, string> = { daily: 'Every day', some: 'Every few days', weekly: 'About once a week' };
 export const LOOKS: Record<Look, string> = { auto: 'Same as my phone', light: 'Light', dark: 'Dark' };
+
+const foundBy = (me: UserDoc): string => {
+  const by = [me.username && me.findByUsername !== false && 'username', me.phone && me.findByPhone !== false && 'phone number'].filter(Boolean);
+  return by.length ? `People with your ${by.join(' or ')}` : 'Only people you send a link to';
+};
 
 export const SettingsView = ({ uid, me, now, hasRecaps, notifications, savingNotifications, error, look, account, downloading, onDownload, onOpen, onNotifications, onSignOut }: {
   uid: string;
@@ -34,8 +39,8 @@ export const SettingsView = ({ uid, me, now, hasRecaps, notifications, savingNot
   return (
     <Screen testID={ids.screen.settings} title="Settings" bottom={false}>
       {error ? <Txt c="dangerText" role="alert" style={{ marginBottom: space.m }}>{error}</Txt> : null}
-      <Row title={me.displayName} detail="Name and photo" left={<Avatar uid={uid} name={me.displayName} photoURL={me.photoURL} tint={me.tint} size={52} />} onPress={() => onOpen('profile')} testID={ids.settings.profile} />
-      <Row title="Your hours" detail={hoursSummary(me.availability)} onPress={() => onOpen('hours')} testID={ids.settings.hours} />
+      <Row title={me.displayName} detail={me.username ? `@${me.username}` : 'Pick a username'} left={<Avatar uid={uid} name={me.displayName} photoURL={me.photoURL} tint={me.tint} size={52} />} onPress={() => onOpen('profile')} testID={ids.settings.profile} />
+      <Row title="When we can call you" detail={hoursSummary(me.availability)} onPress={() => onOpen('hours')} testID={ids.settings.hours} />
       <Row title="How often" detail={RHYTHMS[me.rhythm ?? 'daily']} onPress={() => onOpen('rhythm')} testID={ids.settings.rhythm} />
       <Row title="Time zone" detail={zoneCity(me.timeZone)} onPress={() => onOpen('timeZone')} testID={ids.settings.timeZone} />
       <Row title="Take a break" detail={!paused ? 'Off' : me.pausedUntil === null ? 'Until you turn it off' : `Until ${resumeTime(me.pausedUntil, me.timeZone, now)}`} onPress={() => onOpen('pause')} testID={ids.settings.pause} />
@@ -43,6 +48,7 @@ export const SettingsView = ({ uid, me, now, hasRecaps, notifications, savingNot
       <Row title="Light or dark" detail={LOOKS[look]} onPress={() => onOpen('look')} testID={ids.settings.look} />
       {hasRecaps ? <Row title="Your months" detail="Past recaps" onPress={() => onOpen('recaps')} testID={ids.settings.recaps} /> : null}
       <View style={{ marginTop: space.xxl }}>
+        <Row title="Who can find you" detail={foundBy(me)} onPress={() => onOpen('findable')} testID={ids.settings.findable} />
         <Row title="Blocked people" onPress={() => onOpen('blocked')} testID={ids.settings.blocked} />
         <Row title="Privacy" onPress={() => onOpen('privacy')} testID={ids.settings.privacy} />
         <Row title="Terms" onPress={() => onOpen('terms')} testID={ids.settings.terms} />

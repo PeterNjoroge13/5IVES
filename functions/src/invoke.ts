@@ -20,6 +20,17 @@ import {
   unblockUser,
 } from './core/friends';
 import {
+  checkUsername,
+  confirmPhone,
+  findPerson,
+  matchContacts,
+  removePhone,
+  requestFriend,
+  setFindable,
+  setUsername,
+  startPhone,
+} from './core/finding';
+import {
   completeOnboarding,
   getSharedHours,
   registerDevice,
@@ -52,6 +63,15 @@ const reportProblem = async (_: Ctx, __: string | null, i: Input<'reportProblem'
 export const handlers: Handlers = {
   completeOnboarding,
   updateProfile,
+  checkUsername,
+  setUsername,
+  setFindable,
+  startPhone,
+  confirmPhone,
+  removePhone,
+  findPerson,
+  matchContacts,
+  requestFriend,
   updateAvailability,
   setRhythm,
   setPaused,

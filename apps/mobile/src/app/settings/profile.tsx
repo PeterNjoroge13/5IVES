@@ -15,9 +15,11 @@ export default function Profile() {
     <ProfileView
       setup={false}
       uid={uid}
-      initial={{ name: me.displayName, photoURL: me.photoURL, tint: me.tint ?? null }}
+      initial={{ name: me.displayName, photoURL: me.photoURL, username: me.username ?? '', tint: me.tint ?? null }}
       pickPhoto={pickPhoto}
+      checkUsername={(username) => call('checkUsername', { username })}
       onSave={async (d) => {
+        if (d.username !== me.username) await call('setUsername', { username: d.username });
         await call('updateProfile', { displayName: d.name, tint: d.tint ?? null, ...(d.photoURL !== me.photoURL && { photoURL: d.photoURL }) });
         notify('Saved.');
         back();

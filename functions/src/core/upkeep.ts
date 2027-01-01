@@ -1,4 +1,5 @@
 import type { Query } from 'firebase-admin/firestore';
+import { LIMITS } from '@app/shared';
 import type { Ctx } from './ctx';
 import { chunks } from './db';
 import { DAY } from './limits';
@@ -25,6 +26,8 @@ export const tidy = async (ctx: Ctx): Promise<number> => {
     c('invites').where('expiresAt', '<', now),
     c('scheduledRings').where('scheduledFor', '<', now - KEEP_MS),
     c('dailySlots').where('scheduledFor', '<', now - KEEP_MS),
+    c('usernames').where('releasedAt', '<', now - LIMITS.usernameHoldMs),
+    c('declines').where('at', '<', now - LIMITS.declineMs),
     // The longest limit lasts a day.
     c('rateLimits').where('windowStart', '<', now - 2 * DAY),
   ];

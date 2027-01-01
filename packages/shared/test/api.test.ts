@@ -9,6 +9,15 @@ const onboarding = { displayName: 'Ann', photoURL: null, timeZone: 'Africa/Nairo
 const valid: Record<ApiName, unknown> = {
   completeOnboarding: onboarding,
   updateProfile: { displayName: 'Ann' },
+  checkUsername: { username: 'ann' },
+  setUsername: { username: 'ann' },
+  setFindable: { phone: false },
+  startPhone: { phone: '+12025550123' },
+  confirmPhone: { phone: '+12025550123', code: '123456' },
+  removePhone: {},
+  findPerson: { username: 'ann' },
+  matchContacts: { phones: ['+12025550123'] },
+  requestFriend: { username: 'ann' },
   setRhythm: { rhythm: 'weekly' },
   updateAvailability: { availability: evenings },
   setPaused: { pause: 'week' },
@@ -47,13 +56,20 @@ describe('every function', () => {
     for (const key of Object.keys(value)) {
       expect(ok(name, { ...value, [key]: { $ne: 1 } })).toBe(false);
       const { [key]: _, ...rest } = value as Record<string, unknown>;
-      expect(ok(name, rest)).toBe(name === 'updateProfile');
+      expect(ok(name, rest)).toBe(name === 'updateProfile' || name === 'setFindable');
     }
   });
   it('is covered above', () => expect(Object.keys(valid).sort()).toEqual(Object.keys(api).sort()));
 });
 
 describe('details', () => {
+  it('asks one person at a time, by one thing, and sends a sane number of contacts', () => {
+    expect(ok('requestFriend', { phone: '+12025550123' })).toBe(true);
+    expect(ok('requestFriend', { phone: '+12025550123', username: 'ann' })).toBe(false);
+    expect(ok('requestFriend', { friendUid: 'ann' })).toBe(false);
+    for (const phone of ['2025550123', '+1 202 555 0123', '+0123456789', '+1']) expect(ok('startPhone', { phone })).toBe(false);
+    expect(ok('matchContacts', { phones: Array(LIMITS.contactsMax + 1).fill('+12025550123') })).toBe(false);
+  });
   it('IDs cannot reach another document', () => {
     for (const id of ['', 'a/b', 'a_b', 'x'.repeat(129)]) expect(ok('removeFriend', { friendUid: id })).toBe(false);
     for (const id of ['', 'a/b', 'x'.repeat(129)]) expect(ok('hangUp', { callId: id })).toBe(false);

@@ -10,14 +10,15 @@ import { notify } from '../../ui';
 
 export default function Report() {
   const { uid } = useLocalSearchParams<{ uid: string }>();
-  const { friends } = useData();
+  const { friends, requests } = useData();
   // Kept, because blocking from here removes them from the list.
-  const [name] = useState(() => friends.find((f) => f.uid === uid)?.name);
+  const [friend] = useState(() => [...friends, ...requests].find((f) => f.uid === uid));
+  const name = friend?.name;
   if (!name) return <MissingFriend />;
   return (
     <ReportView
       name={name}
-      onBack={() => goBack(`/friend/${uid}`)}
+      onBack={() => goBack(friend?.friendship.status === 'accepted' ? `/friend/${uid}` : '/friends')}
       onSend={async (reason, details) => {
         await call('reportUser', { friendUid: uid, reason, details });
       }}

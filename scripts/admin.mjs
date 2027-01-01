@@ -18,7 +18,7 @@ const HELP = `npm run admin -- --project YOUR-PROJECT-ID <command>
   suspend USER-ID "why"           closes the account at once
   restore USER-ID                 opens it again
   delete USER-ID                  deletes the account for good, when someone asks by email
-  find EMAIL                      the user ID for an email address
+  find EMAIL or @USERNAME         the user ID
   min-version ios|android 1.2.0   older apps ask people to update`;
 const stop = (text) => {
   console.error(text);
@@ -44,7 +44,7 @@ const ctx = {
   db: getFirestore(app), auth: getAuth(app), now: () => Date.now(), rng: Math.random, isLocal: local, webOrigin: '',
   push: { incomingCall: quiet, stopRinging: quiet, note: quiet },
   rooms: { kind: 'livekit', ticket: quiet, close: quiet, isStillThere: async () => false },
-  tasks: { wakeAt: quiet }, timing: quiet,
+  tasks: { wakeAt: quiet }, phones: null, timing: quiet,
 };
 
 const need = (value, what) => value || stop(`${what} is missing.\n\n${HELP}`);
@@ -95,6 +95,12 @@ switch (command) {
     break;
   }
   case 'find': {
+    if (rest[0]?.startsWith('@')) {
+      const name = await ctx.db.doc(`usernames/${rest[0].slice(1).toLowerCase()}`).get();
+      if (!name.exists || name.get('releasedAt')) stop('Nobody has that username.');
+      console.log(name.get('uid'));
+      break;
+    }
     const user = await ctx.auth.getUserByEmail(need(rest[0], 'The email')).catch(() => stop('No account has that email.'));
     console.log(user.uid);
     break;

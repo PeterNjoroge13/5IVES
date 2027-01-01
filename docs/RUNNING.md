@@ -40,8 +40,10 @@ First sign in with Google's tool: `gcloud auth application-default login`. Then:
 | Close an account now | `... suspend USER-ID "harassment"` |
 | Open it again | `... restore USER-ID` |
 | Mark a report as dealt with | `... handled REPORT-ID "account closed"` |
-| Delete an account when someone asks by email | `... find EMAIL`, then `... delete USER-ID` |
+| Delete an account when someone asks by email | `... find EMAIL` or `... find @USERNAME`, then `... delete USER-ID` |
 | Ask people with an old version to update | `... min-version ios 1.2.0` |
+
+Never change the `PHONE_KEY` secret. Every phone number would have to be added again.
 
 Before deleting by email, make sure the request comes from the address on the account.
 
@@ -49,4 +51,4 @@ Someone who was suspended could sign up again with a different Apple or Google a
 
 ## What cleans itself up
 
-Every hour the server deletes used-up invites, planning data older than two weeks and old usage counts. Calls that lost their timer are ended every minute.
+Every hour the server deletes used-up invites, planning data older than two weeks and old usage counts, and usernames that were given up a month ago. Calls that lost their timer are ended every minute.

@@ -1,4 +1,4 @@
-import { createContext, use, type ReactNode } from 'react';
+import { createContext, use, useRef, type ComponentRef, type ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ids } from '../lib/testIds';
@@ -10,11 +10,19 @@ import { useColors } from './useTheme';
 /** Off while a call is on screen, so nothing covers it. */
 export const DialogsAllowed = createContext(true);
 
+const ScrollTo = createContext<(y: number) => void>(() => undefined);
+/** Opens a long list in a sheet at this row. Put it directly inside the sheet. */
+export const StartHere = ({ children }: { children: ReactNode }) => {
+  const scrollTo = use(ScrollTo);
+  return <View onLayout={(e) => scrollTo(e.nativeEvent.layout.y)}>{children}</View>;
+};
+
 /** Slides nothing, just appears at the bottom, within thumb reach. */
 export const Sheet = ({ open, onClose, label, children, testID = ids.dialog.root }: { open: boolean; onClose: () => void; label: string; children: ReactNode; testID?: string }) => {
   const c = useColors();
   const edge = useSafeAreaInsets();
   const allowed = use(DialogsAllowed);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   // Gone at once, with no fade, when a call comes in.
   if (!allowed) return null;
   return (
@@ -29,7 +37,9 @@ export const Sheet = ({ open, onClose, label, children, testID = ids.dialog.root
           accessibilityLabel={label}
           style={{ width: '100%', maxWidth: columnWidth, maxHeight: '86%', backgroundColor: c.bg, borderTopLeftRadius: radius, borderTopRightRadius: radius, borderWidth: 1, borderBottomWidth: 0, borderColor: c.line }}
         >
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: space.xl, paddingBottom: edge.bottom + space.xl }}>{children}</ScrollView>
+          <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: space.xl, paddingBottom: edge.bottom + space.xl }}>
+            <ScrollTo value={(y) => scroll.current?.scrollTo({ y: Math.max(0, y - 120), animated: false })}>{children}</ScrollTo>
+          </ScrollView>
         </View>
       </View>
     </Modal>

@@ -1,9 +1,10 @@
 import type { Auth } from 'firebase-admin/auth';
 import type { Firestore } from 'firebase-admin/firestore';
-import { everyDay, previousMonth, sortPair, type FriendshipDoc, type UserDoc } from '@app/shared';
+import { everyDay, previousMonth, readPhone, sortPair, type FriendshipDoc, type UserDoc } from '@app/shared';
 import type { Ctx } from '../core/ctx';
 import { at } from '../core/db';
 import { makeRecap } from '../core/recaps';
+import { LocalPhones } from '../services/phones';
 import { pastCalls } from './history';
 
 export interface DemoPerson {
@@ -12,6 +13,8 @@ export interface DemoPerson {
   email: string;
   password: string;
   timeZone: string;
+  username: string;
+  phone?: string;
 }
 
 /** Who knows whom, by position in the list. The first person is the one to sign in as. */
@@ -64,9 +67,13 @@ export const seedDemo = async (
       demo: true,
       notificationsEnabled: true,
       plan: 'free',
+      username: p.username,
+      ...(p.phone && { phone: { end: p.phone.slice(-2), country: readPhone(p.phone)?.country ?? 'US' } }),
     };
     await r.user(p.uid).set(user);
-    await r.profile(p.uid).set({ displayName: p.name, photoURL: null });
+    await r.profile(p.uid).set({ displayName: p.name, photoURL: null, username: p.username });
+    await r.username(p.username).set({ uid: p.uid, releasedAt: null });
+    if (p.phone) await r.phone(new LocalPhones().id(p.phone)).set({ uid: p.uid, checkedAt: started });
   }
 
   let calls = 0;

@@ -19,6 +19,7 @@ export interface Friend {
   name: string;
   photoURL: string | null;
   tint?: number | null;
+  username?: string | null;
   /** My own reminder about them. */
   note?: string;
   friendship: FriendshipDoc;
@@ -144,7 +145,7 @@ const Listeners = ({ uid, children }: { uid: string; children: ReactNode }) => {
     });
     const all: Friend[] = (friendships ?? []).map((friendship) => {
       const id = otherMember(friendship.members, uid);
-      return { uid: id, ...person(id), friendship, frequency: prefs[id]?.frequency ?? 'normal', note: prefs[id]?.note ?? '' };
+      return { uid: id, ...person(id), username: profiles[id]?.username ?? null, friendship, frequency: prefs[id]?.frequency ?? 'normal', note: prefs[id]?.note ?? '' };
     });
     const pending = all.filter((f) => f.friendship.status === 'pending');
     const loaded = me !== undefined && friendships !== undefined && calls !== undefined;

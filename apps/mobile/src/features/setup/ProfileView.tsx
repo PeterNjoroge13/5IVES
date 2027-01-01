@@ -1,29 +1,36 @@
-import { displayNameSchema } from '@app/shared';
+import { displayNameSchema, usernameFrom, usernameSchema } from '@app/shared';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { ids } from '../../lib/testIds';
+import { UsernameField, type CheckUsername, type Refused } from './UsernameField';
 import { Avatar, Button, CameraIcon, Checkbox, Field, LinkButton, Screen, space, TINTS, touch, Txt, useColors, useIsDark } from '../../ui';
 
 export interface ProfileDraft {
   name: string;
   photoURL: string | null;
+  username: string;
   /** Null until they pick one. */
   tint?: number | null;
 }
 
 /** Used while signing up, and later from Settings. */
-export const ProfileView = ({ initial, setup, uid, pickPhoto, onSave, onBack }: {
+export const ProfileView = ({ initial, setup, uid, pickPhoto, checkUsername, onSave, onBack }: {
   initial: ProfileDraft;
   /** Signing up also asks for age. */
   setup: boolean;
   uid: string;
   pickPhoto: () => Promise<string | null>;
+  checkUsername: CheckUsername;
   onSave: (draft: ProfileDraft) => Promise<void> | void;
   onBack: () => void;
 }) => {
   const [name, setName] = useState(initial.name);
   const [photoURL, setPhoto] = useState(initial.photoURL);
   const [tint, setTint] = useState(initial.tint ?? null);
+  const [username, setUsername] = useState(initial.username || (setup ? usernameFrom(initial.name) : ''));
+  // While signing up it follows the name, until they type one of their own.
+  const [own, setOwn] = useState(!!initial.username || !setup);
+  const [refused, setRefused] = useState<Refused | null>(null);
   const [adult, setAdult] = useState(false);
   const [busy, setBusy] = useState(false);
   const [nameError, setNameError] = useState<string | null>(null);
@@ -32,10 +39,14 @@ export const ProfileView = ({ initial, setup, uid, pickPhoto, onSave, onBack }: 
   const save = async () => {
     const checked = displayNameSchema.safeParse(name);
     if (!checked.success) return setNameError(checked.error.issues[0]?.message ?? 'Add your name');
+    const handle = usernameSchema.safeParse(username);
+    if (!handle.success) return setRefused({ message: handle.error.issues[0]?.message ?? 'Pick a username', ideas: [] });
     setBusy(true);
     setError(null);
     try {
-      await onSave({ name: checked.data, photoURL, tint });
+      const { free, ideas } = handle.data === initial.username ? { free: true, ideas: [] } : await checkUsername(handle.data);
+      if (free) await onSave({ name: checked.data, username: handle.data, photoURL, tint });
+      else setRefused({ message: 'That one is taken.', ideas });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -55,7 +66,7 @@ export const ProfileView = ({ initial, setup, uid, pickPhoto, onSave, onBack }: 
       testID={setup ? ids.screen.you : ids.screen.profile}
       title={setup ? 'Who will your friends see?' : 'Profile'}
       onBack={onBack}
-      footer={<Button label={setup ? 'Next' : 'Save'} busy={busy} disabled={!name.trim() || (setup && !adult)} onPress={() => void save()} testID={setup ? ids.you.next : ids.profile.save} />}
+      footer={<Button label={setup ? 'Next' : 'Save'} busy={busy} disabled={!name.trim() || !username || (setup && !adult)} onPress={() => void save()} testID={setup ? ids.you.next : ids.profile.save} />}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xl, marginBottom: space.xl }}>
         <Avatar uid={uid} name={name || '?'} photoURL={photoURL} tint={tint} size={96} />
@@ -64,7 +75,8 @@ export const ProfileView = ({ initial, setup, uid, pickPhoto, onSave, onBack }: 
           {photoURL ? <LinkButton label="Remove photo" onPress={() => setPhoto(null)} testID={ids.you.removePhoto} /> : null}
         </View>
       </View>
-      <Field label="Your name" value={name} onChangeText={(t) => { setName(t); setNameError(null); }} error={nameError} placeholder="What friends call you" autoComplete="name" autoCapitalize="words" returnKeyType="done" maxLength={60} testID={ids.you.name} />
+      <Field label="Your name" value={name} onChangeText={(t) => { setName(t); setNameError(null); if (!own) { setUsername(usernameFrom(t)); setRefused(null); } }} error={nameError} placeholder="What friends call you" autoComplete="name" autoCapitalize="words" returnKeyType="done" maxLength={60} testID={ids.you.name} />
+      <UsernameField value={username} current={initial.username} check={checkUsername} refused={refused} onRefused={setRefused} onChange={(t) => { setUsername(t); setOwn(true); setRefused(null); }} />
       {!setup && !photoURL ? <TintPicker value={tint} onChange={setTint} /> : null}
       {setup ? (
         <View style={{ marginTop: space.xl }}>

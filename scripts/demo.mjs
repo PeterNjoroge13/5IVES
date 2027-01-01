@@ -1,4 +1,4 @@
-// The whole app on this computer: emulators, six demo people and the web app.
+// The whole app on this computer: emulators, eight demo people and the web app.
 // npm run demo          Ctrl+C stops everything
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, statSync } from 'node:fs';

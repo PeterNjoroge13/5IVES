@@ -42,6 +42,13 @@ export interface UserDoc {
   rhythm?: Rhythm;
   /** Which avatar color they picked, from 0. Missing means one is chosen from their ID. */
   tint?: number | null;
+  /** Without the @. */
+  username?: string;
+  /** A checked phone number, as its last two digits. The whole number is never stored. */
+  phone?: { end: string; country: string };
+  /** Who can find me. Missing means yes. */
+  findByUsername?: boolean;
+  findByPhone?: boolean;
 }
 
 /** publicProfiles/{uid}: readable by the owner, friends and people with a pending request. */
@@ -49,6 +56,7 @@ export interface PublicProfile {
   displayName: string;
   photoURL: string | null;
   tint?: number | null;
+  username?: string;
 }
 
 export type PushKind = 'apnsVoip' | 'fcm' | 'local';
@@ -90,6 +98,25 @@ export interface FriendPrefDoc {
   frequency?: Frequency;
   /** Something to bring up next time. Only the person who wrote it can see it. */
   note?: string;
+}
+
+/** usernames/{name}: server only. One document per name keeps names unique. */
+export interface UsernameDoc {
+  uid: string;
+  /** Set once the person has moved to another name. */
+  releasedAt: Millis | null;
+}
+
+/** phones/{scrambled number}: server only. The number can't be read back from the ID. */
+export interface PhoneDoc {
+  uid: string;
+  checkedAt: Millis;
+}
+
+/** declines/{by_from}: server only. */
+export interface DeclineDoc {
+  uids: [by: string, from: string];
+  at: Millis;
 }
 
 /** invites/{code}: server only. */

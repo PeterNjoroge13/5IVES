@@ -125,6 +125,8 @@ Some Android makers close apps to save battery, and Android doesn't deliver anyt
 - [ ] Notifications refused on Android: write down what happens
 - [ ] The microphone is never on before answering or after the call. Watch for the orange dot on iPhone and the green dot on Android
 - [ ] Neither phone ever asks for the camera
+- [ ] Contacts (only with step 11 of the setup guide): the code arrives and fills in by itself, and a friend in the contacts shows up
+- [ ] Contacts refused, and on iPhone "only some contacts": the app explains it, and "Share more contacts" works
 
 ## 8. One person, two phones
 

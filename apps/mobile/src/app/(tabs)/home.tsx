@@ -8,7 +8,7 @@ import { call } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useData } from '../../lib/data';
 import { toAppError } from '../../lib/errors';
-import { monthName } from '../../lib/format';
+import { hoursSummary, monthName } from '../../lib/format';
 import { useNow } from '../../lib/now';
 
 const WEEK = 7 * 24 * 3_600_000;
@@ -54,6 +54,7 @@ export default function Home() {
       state={state}
       person={person}
       friends={friends}
+      hours={hoursSummary(me.availability)}
       requestCount={requests.length}
       recapMonth={recap ? monthName(recap.month) : null}
       now={now}
@@ -61,7 +62,7 @@ export default function Home() {
       busy={busy}
       error={error}
       on={{
-        invite: () => router.push('/invite'),
+        invite: () => router.push('/add'),
         editHours: () => router.push('/settings/hours'),
         resume: () => void pause('off'),
         skip: (skip) => void run(() => call('skipToday', { skip })),

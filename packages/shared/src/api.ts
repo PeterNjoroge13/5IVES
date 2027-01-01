@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { LIMITS } from './timing';
 import { isValidTimeZone, minutesOf } from './time';
 import { WEEKDAYS } from './types';
+import { usernameSchema } from './username';
 
 /** One schema per function the app can call, and the shape each one returns. */
 const uid = z.string().min(1).max(128).regex(/^[^/_]+$/);
@@ -25,6 +26,7 @@ export const photoSchema = z
   .max(LIMITS.photoMaxChars)
   .regex(/^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$/)
   .nullable();
+const phone = z.string().regex(/^\+[1-9]\d{6,14}$/, "That doesn't look like a phone number");
 const timeZone = z.string().max(64).refine(isValidTimeZone, 'Unknown time zone');
 const none = z.strictObject({});
 const byCall = z.strictObject({ callId });
@@ -36,6 +38,7 @@ export const api = {
     photoURL: photoSchema,
     timeZone,
     availability: availabilitySchema,
+    username: usernameSchema.optional(),
     isAdultConfirmed: z.literal(true, 'You need to be 18 or older'),
   }),
   updateProfile: z.strictObject({
@@ -45,6 +48,19 @@ export const api = {
     notificationsEnabled: z.boolean().optional(),
     tint: z.number().int().min(0).max(LIMITS.tints - 1).nullable().optional(),
   }),
+  /** Is this name free? If not, a few that are. */
+  checkUsername: z.strictObject({ username: usernameSchema }),
+  setUsername: z.strictObject({ username: usernameSchema }),
+  setFindable: z.strictObject({ username: z.boolean().optional(), phone: z.boolean().optional() }),
+  /** Texts a code to a number, to prove it's mine. */
+  startPhone: z.strictObject({ phone }),
+  confirmPhone: z.strictObject({ phone, code: z.string().trim().regex(/^\d{4,10}$/, 'The code is only numbers') }),
+  removePhone: none,
+  /** One exact username. There is no way to browse or to search for part of one. */
+  findPerson: z.strictObject({ username: usernameSchema }),
+  /** Which of these numbers belong to someone here? They are compared and forgotten. */
+  matchContacts: z.strictObject({ phones: z.array(phone).max(LIMITS.contactsMax) }),
+  requestFriend: z.union([z.strictObject({ username: usernameSchema }), z.strictObject({ phone })]),
   setRhythm: z.strictObject({ rhythm: z.enum(['daily', 'some', 'weekly']) }),
   updateAvailability: z.strictObject({ availability: availabilitySchema }),
   setPaused: z.strictObject({ pause: z.enum(['off', 'day', 'week', 'indefinite']) }),
@@ -105,12 +121,28 @@ export interface AudioTicket {
   url: string | null;
   roomName: string;
 }
+/** What someone sees before asking to be friends. */
+export interface FoundPerson {
+  displayName: string;
+  photoURL: string | null;
+  tint: number | null;
+  username: string | null;
+}
 interface Ok {
   ok: true;
 }
 export interface ApiOutput {
   completeOnboarding: Ok;
   updateProfile: Ok;
+  checkUsername: { free: boolean; ideas: string[] };
+  setUsername: Ok;
+  setFindable: Ok;
+  startPhone: Ok;
+  confirmPhone: Ok;
+  removePhone: Ok;
+  findPerson: { person: (FoundPerson & { relation: 'none' | 'me' | 'friends' | 'iAsked' | 'theyAsked' }) | null };
+  matchContacts: { people: (FoundPerson & { phone: string })[] };
+  requestFriend: { displayName: string; status: 'pending' | 'accepted' };
   setRhythm: Ok;
   updateAvailability: Ok;
   setPaused: Ok;
@@ -144,6 +176,7 @@ export interface ApiOutput {
 /** Sent as `details.code` on an error, so the app can react without reading the sentence. */
 export type AppErrorCode =
   | 'closed' | 'signedOut' | 'invalid' | 'notAllowed' | 'notFound' | 'slowDown'
+  | 'usernameTaken' | 'codeWrong'
   | 'inviteInvalid' | 'inviteOwn' | 'alreadyFriends'
   | 'tooLate' | 'otherDevice' | 'unreachable' | 'nobodyFree' | 'fallbackUsed' | 'busy' | 'unexpected';
 

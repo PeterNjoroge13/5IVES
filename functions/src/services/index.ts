@@ -1,10 +1,11 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import type { Functions } from 'firebase-admin/functions';
 import { brand } from '@app/shared';
-import type { PushSender, RoomService, TaskQueue } from '../core/ctx';
+import type { PhoneService, PushSender, RoomService, TaskQueue } from '../core/ctx';
 import { APNS_ORIGINS, ApnsClient } from './apns';
 import { isEmulator, mustHave, type Env } from './env';
 import { LocalPush, RealPush, type Fcm } from './push';
+import { LocalPhones, TwilioPhones } from './phones';
 import { LiveKitRooms, LocalRooms } from './rooms';
 import { CloudTasks, LocalTimers } from './tasks';
 
@@ -28,6 +29,19 @@ export const makeRooms = (env: Env): RoomService =>
         apiSecret: mustHave(env, 'LIVEKIT_API_SECRET'),
       })
     : new LocalRooms(env);
+
+export const makePhones = (env: Env): PhoneService | null =>
+  env.TEXTS_MODE === 'twilio'
+    ? new TwilioPhones({
+        accountSid: mustHave(env, 'TWILIO_ACCOUNT_SID'),
+        serviceSid: mustHave(env, 'TWILIO_VERIFY_SERVICE_SID'),
+        authToken: mustHave(env, 'TWILIO_AUTH_TOKEN'),
+        key: mustHave(env, 'PHONE_KEY'),
+        textsPerDay: Number(env.TEXTS_PER_DAY) || 200,
+      })
+    : isEmulator(env)
+      ? new LocalPhones(env)
+      : null;
 
 export const makeTasks = (
   env: Env,

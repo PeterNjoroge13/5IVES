@@ -51,6 +51,16 @@ export interface RoomService {
   isStillThere(roomName: string, uid: string, endedConnection: string): Promise<boolean>;
 }
 
+/** Proves that a phone number is someone's own, and turns numbers into IDs that can't be read back. */
+export interface PhoneService {
+  id(phone: string): string;
+  /** False when this number can't get texts. */
+  sendCode(phone: string): Promise<boolean>;
+  checkCode(phone: string, code: string): Promise<boolean>;
+  /** For everyone together, because each text costs money. */
+  textsPerDay: number;
+}
+
 export interface TaskQueue {
   wakeAt(callId: string, at: Millis): Promise<void>;
 }
@@ -63,6 +73,8 @@ export interface Ctx {
   push: PushSender;
   rooms: RoomService;
   tasks: TaskQueue;
+  /** Null until texts are set up. Everything else works without. */
+  phones: PhoneService | null;
   /** Timing for new calls. Each local call remembers the one it started with. */
   timing(): Promise<CallTiming>;
   /** True only in the emulator. */

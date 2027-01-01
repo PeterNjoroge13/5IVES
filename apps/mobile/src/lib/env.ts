@@ -8,6 +8,8 @@ export const env = {
   emulatorHost: process.env.EXPO_PUBLIC_EMULATOR_HOST ?? '127.0.0.1',
   callUI: pick(process.env.EXPO_PUBLIC_CALL_UI, ['local', 'system'] as const, 'local'),
   callMedia: pick(process.env.EXPO_PUBLIC_CALL_MEDIA, ['local', 'livekit'] as const, 'local'),
+  /** Finding friends in the phone's contacts. Turn on only once the server can send texts. */
+  contacts: pick(process.env.EXPO_PUBLIC_CONTACTS, ['on', 'off'] as const, 'off'),
   googleWebClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '',
   googleIosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID ?? '',
   firebase: {

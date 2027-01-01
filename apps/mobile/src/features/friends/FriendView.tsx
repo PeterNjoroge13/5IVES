@@ -54,7 +54,7 @@ export const FriendView = ({
     <Screen testID={ids.screen.friend} onBack={onBack}>
       <Avatar uid={friend.uid} name={friend.name} photoURL={friend.photoURL} tint={friend.tint} size={96} />
       <Txt v="title" style={{ marginTop: space.l }}>{friend.name}</Txt>
-      <Txt c="soft" style={{ marginTop: space.xs, marginBottom: space.xl }}>{sinceTalked(f.lastTalkedAt, now, zone)}</Txt>
+      <Txt c="soft" style={{ marginTop: space.xs, marginBottom: space.xl }}>{friend.username ? `@${friend.username}. ` : ''}{sinceTalked(f.lastTalkedAt, now, zone)}</Txt>
       <Button label={`Call ${name} now`} icon={PhoneIcon} busy={calling} onPress={onCall} testID={ids.friend.callNow} />
       {callError ? <Txt role="alert" style={{ marginTop: space.m }}>{callError}</Txt> : null}
 

@@ -7,6 +7,9 @@ import { UpdateView } from '../UpdateGate';
 import { AfterCallView } from '../call/AfterCallView';
 import { IncomingView } from '../call/IncomingView';
 import { InCallView, type InCallState } from '../call/InCallView';
+import { AddFriendView } from '../find/AddFriendView';
+import { ContactsView, type Step } from '../find/ContactsView';
+import { FindableView } from '../find/FindableView';
 import { FriendsView } from '../friends/FriendsView';
 import { FriendView } from '../friends/FriendView';
 import { ReportView } from '../friends/ReportView';
@@ -26,6 +29,7 @@ import { WelcomeView } from '../setup/WelcomeView';
 /** Every screen in every state, from made-up data. Local only. Open /dev/gallery?show=<name>. */
 const none = () => undefined;
 const soon = async () => undefined;
+const free = async () => ({ free: true, ideas: [] });
 const NOW = Date.now();
 const DAY = 86_400_000;
 const zone = 'America/New_York';
@@ -43,15 +47,16 @@ const friends = [
   friend('demo-wanjiru', 'Wanjiru Kamau', friendship(9, 6)),
   friend('demo-tom', 'Tom Lindqvist', friendship(1, 21, 5)),
 ];
-const priya = friend('demo-priya', 'Priya Nair', { ...friendship(null, 0), status: 'pending' });
+const priya = { ...friend('demo-priya', 'Priya Nair', { ...friendship(null, 0), status: 'pending' }), username: 'priya' };
 const person = (uid: string) => ({ name: [...friends, priya].find((f) => f.uid === uid)?.name ?? 'Your friend', photoURL: null });
 const me: UserDoc = {
+  username: 'maya', phone: { end: '42', country: 'US' },
   displayName: 'Maya Okafor', photoURL: null, timeZone: zone, createdAt: NOW, availability: AVAILABILITY_PRESETS.evenings,
   ringsPaused: false, pausedUntil: null, skipDate: null, onboardingComplete: true, isAdultConfirmed: true, hasDevice: true, notificationsEnabled: true, plan: 'free',
 };
 
 const home = (state: HomeState, extra: Partial<Parameters<typeof HomeView>[0]> = {}) => (
-  <HomeView state={state} person={person} friends={friends} requestCount={0} recapMonth={null} now={NOW} zone={zone} on={{ invite: none, editHours: none, resume: none, skip: none, callBack: none, openFriend: none, openRequests: none, openRecap: none }} {...extra} />
+  <HomeView state={state} person={person} friends={friends} hours="Every day, 6 pm to 9 pm" requestCount={0} recapMonth={null} now={NOW} zone={zone} on={{ invite: none, editHours: none, resume: none, skip: none, callBack: none, openFriend: none, openRequests: none, openRecap: none }} {...extra} />
 );
 
 const base: CallDoc = {
@@ -78,14 +83,17 @@ const recap: RecapDoc = {
   peopleUids: [], mostCalled: 'demo-tom', longestGap: { uid: 'demo-lena', displayName: 'Lena Park', days: 43 },
 };
 const landing = (l: Landing, signedIn = false) => <InviteLandingView landing={l} signedIn={signedIn} stores onAccept={none} onHome={none} onRetry={none} />;
-const invite = (p: Partial<Parameters<typeof InviteFriendsView>[0]>) => <InviteFriendsView link="https://example.com/i/k7Qm2xVw9pRt4LsZ" setup canShare canCopy shared={false} onShare={none} onCopy={none} onRetry={none} onDone={none} {...p} />;
-const friendsView = (p: Partial<Parameters<typeof FriendsView>[0]>) => <FriendsView friends={friends} requests={[]} waitingOn={[]} now={NOW} zone={zone} onOpen={none} onInvite={none} onRespond={none} {...p} />;
+const invite = (p: Partial<Parameters<typeof InviteFriendsView>[0]>) => <InviteFriendsView link="https://example.com/i/k7Qm2xVw9pRt4LsZ" setup canShare canCopy shared={false} onShare={none} onCopy={none} onRetry={none} onDone={none} onContacts={none} {...p} />;
+const friendsView = (p: Partial<Parameters<typeof FriendsView>[0]>) => <FriendsView friends={friends} requests={[]} waitingOn={[]} now={NOW} zone={zone} onOpen={none} onInvite={none} onRespond={none} onReport={none} onTakeBack={none} {...p} />;
+
+const sam = { displayName: 'Sam Rivera', photoURL: null, tint: null, username: 'sam.rivera' };
+const contacts = (step: Step) => <ContactsView step={step} region="US" on={{ next: none, send: soon, confirm: soon, change: none, look: soon, ask: soon, invite: none, settings: none, more: none, back: none }} />;
 
 export const GALLERY: Record<string, () => ReactNode> = {
   welcome: () => <WelcomeView onStart={none} />,
   'sign-in': () => <LocalSignInView people={[...friends, priya].map((f) => ({ uid: f.uid, name: f.name, timeZone: zone }))} onPick={soon} onNew={soon} onBack={none} />,
-  you: () => <ProfileView setup uid="new" initial={{ name: '', photoURL: null }} pickPhoto={async () => null} onSave={none} onBack={none} />,
-  'you-filled': () => <ProfileView setup uid="demo-maya" initial={{ name: 'Maya', photoURL: null }} pickPhoto={async () => null} onSave={none} onBack={none} />,
+  you: () => <ProfileView setup uid="new" initial={{ name: '', photoURL: null, username: '' }} pickPhoto={async () => null} checkUsername={free} onSave={none} onBack={none} />,
+  'you-filled': () => <ProfileView setup uid="demo-maya" initial={{ name: 'Maya', photoURL: null, username: 'maya' }} pickPhoto={async () => null} checkUsername={free} onSave={none} onBack={none} />,
   hours: () => <HoursView setup zone="New York" initial={AVAILABILITY_PRESETS.evenings} onSave={soon} onBack={none} />,
   'hours-custom': () => <HoursView setup={false} zone="New York" initial={{ ...everyDay('18:30', '21:00'), wed: [], fri: [{ start: '12:00', end: '14:00' }, { start: '22:00', end: '01:00' }] }} onSave={soon} onBack={none} />,
   permissions: () => <PermissionsView ask={async () => ({ notifications: false, microphone: true })} onNext={none} onOpenSettings={none} />,
@@ -135,7 +143,19 @@ export const GALLERY: Record<string, () => ReactNode> = {
   recap: () => <RecapView recap={recap} others={[{ ...recap, month: '2026-11', totalCalls: 9 }]} photoOf={() => null} onOpen={none} onBack={none} />,
   'recap-one': () => <RecapView recap={{ ...recap, totalCalls: 1, totalSeconds: 300, people: recap.people.slice(0, 1), longestGap: null }} others={[]} photoOf={() => null} onOpen={none} onBack={none} />,
   settings: () => <SettingsView uid="demo-maya" me={me} now={NOW} hasRecaps notifications look="auto" account="Google, maya@example.com" onDownload={none} onOpen={none} onNotifications={none} onSignOut={soon} />,
-  profile: () => <ProfileView setup={false} uid="demo-maya" initial={{ name: 'Maya Okafor', photoURL: null, tint: 2 }} pickPhoto={async () => null} onSave={none} onBack={none} />,
+  profile: () => <ProfileView setup={false} uid="demo-maya" initial={{ name: 'Maya Okafor', photoURL: null, username: 'maya', tint: 2 }} pickPhoto={async () => null} checkUsername={free} onSave={none} onBack={none} />,
+  'you-taken': () => <ProfileView setup uid="demo-maya" initial={{ name: 'Maya', photoURL: null, username: '' }} pickPhoto={async () => null} checkUsername={async () => ({ free: false, ideas: ['maya27', 'maya381', 'maya604'] })} onSave={none} onBack={none} />,
+  add: () => <AddFriendView me="maya" onFind={async () => null} onAsk={soon} onContacts={none} onLink={none} onBack={none} />,
+  'add-found': () => <AddFriendView me="maya" found={{ ...sam, relation: 'none' }} onFind={async () => null} onAsk={soon} onContacts={none} onLink={none} onBack={none} />,
+  'add-nobody': () => <AddFriendView me="maya" found={null} onFind={async () => null} onAsk={soon} onContacts={none} onLink={none} onBack={none} />,
+  'contacts-why': () => contacts({ kind: 'why' }),
+  'contacts-number': () => contacts({ kind: 'number' }),
+  'contacts-code': () => contacts({ kind: 'code', number: '+12025550142' }),
+  'contacts-ready': () => contacts({ kind: 'ready' }),
+  'contacts-found': () => contacts({ kind: 'done', limited: true, people: [{ ...sam, phone: '1', savedAs: 'Sam from work' }, { ...sam, displayName: 'Nia Boateng', username: 'nia', phone: '2', savedAs: 'Nia' }] }),
+  'contacts-nobody': () => contacts({ kind: 'done', limited: false, people: [] }),
+  'contacts-refused': () => contacts({ kind: 'refused' }),
+  findable: () => <FindableView me={me} contacts onToggle={soon} onPhone={none} onRemove={soon} onBack={none} />,
   rhythm: () => <RhythmView value="some" onChoose={none} onBack={none} />,
   look: () => <LookView value="auto" onChoose={none} onBack={none} />,
   update: () => <UpdateView onUpdate={none} />,

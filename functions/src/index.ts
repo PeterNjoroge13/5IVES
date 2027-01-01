@@ -18,7 +18,7 @@ import { tidy } from './core/upkeep';
 import { localTiming } from './dev/dev';
 import { runDemoFriends } from './dev/demoFriends';
 import { invoke, type DevName } from './invoke';
-import { makePush, makeRooms, makeTasks } from './services';
+import { makePhones, makePush, makeRooms, makeTasks } from './services';
 import { mustHave } from './services/env';
 import { handleWebhook, readWebhook } from './services/webhook';
 
@@ -27,7 +27,13 @@ const inEmulator = process.env.FUNCTIONS_EMULATOR === 'true';
 // Attaching these in the emulator would send it looking for a real Google Cloud project.
 const secrets = inEmulator
   ? []
-  : ['APNS_PRIVATE_KEY', 'LIVEKIT_API_KEY', 'LIVEKIT_API_SECRET'].map((name) => defineSecret(name));
+  : [
+      'APNS_PRIVATE_KEY',
+      'LIVEKIT_API_KEY',
+      'LIVEKIT_API_SECRET',
+      // Only asked for once texts are turned on.
+      ...(process.env.TEXTS_MODE === 'twilio' ? ['TWILIO_AUTH_TOKEN', 'PHONE_KEY'] : []),
+    ].map((name) => defineSecret(name));
 setGlobalOptions({ region: 'us-central1', maxInstances: 20, secrets });
 
 initializeApp();
@@ -51,6 +57,7 @@ const getCtx = (): Ctx => {
       (callId) => tickCall(made, callId),
       now,
     ),
+    phones: makePhones(process.env),
     timing: () => (inEmulator ? localTiming(made) : Promise.resolve(REAL_TIMING)),
     isLocal: inEmulator,
     webOrigin: process.env.WEB_ORIGIN || brand.webOrigin,
@@ -69,6 +76,15 @@ const callable = (name: ApiName | DevName) =>
 export const completeOnboarding = callable('completeOnboarding');
 export const updateProfile = callable('updateProfile');
 export const updateAvailability = callable('updateAvailability');
+export const checkUsername = callable('checkUsername');
+export const setUsername = callable('setUsername');
+export const setFindable = callable('setFindable');
+export const startPhone = callable('startPhone');
+export const confirmPhone = callable('confirmPhone');
+export const removePhone = callable('removePhone');
+export const findPerson = callable('findPerson');
+export const matchContacts = callable('matchContacts');
+export const requestFriend = callable('requestFriend');
 export const setRhythm = callable('setRhythm');
 export const setPaused = callable('setPaused');
 export const skipToday = callable('skipToday');

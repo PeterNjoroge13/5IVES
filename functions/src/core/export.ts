@@ -47,10 +47,12 @@ export const exportMyData = async (ctx: Ctx, uid: string): Promise<{ file: strin
       signInWith: account?.providerData.map((p) => p.providerId) ?? [],
       joined: when(me.createdAt),
     },
-    profile: { name: me.displayName, photo: me.photoURL, color: me.tint ?? null, confirmedAdult: me.isAdultConfirmed },
+    profile: { name: me.displayName, username: me.username ?? null, photo: me.photoURL, color: me.tint ?? null, confirmedAdult: me.isAdultConfirmed },
     settings: {
       timeZone: me.timeZone,
       hours: me.availability,
+      phoneNumberEndsIn: me.phone?.end ?? null,
+      friendsCanFindMeBy: { username: me.findByUsername !== false, phoneNumber: !!me.phone && me.findByPhone !== false },
       howOften: me.rhythm ?? 'daily',
       notifications: me.notificationsEnabled,
       onABreak: me.ringsPaused,

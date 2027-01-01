@@ -133,6 +133,12 @@ export const everyDay = (start: string, end: string): Availability =>
 export const AVAILABILITY_PRESETS = {
   evenings: everyDay('18:00', '21:00'),
   lunch: everyDay('12:00', '14:00'),
+  allDay: everyDay('09:00', '22:00'),
+  offWork: {
+    ...everyDay('18:00', '22:00'),
+    sat: [{ start: '10:00', end: '22:00' }],
+    sun: [{ start: '10:00', end: '22:00' }],
+  } as Availability,
   weekends: {
     mon: [], tue: [], wed: [], thu: [], fri: [],
     sat: [{ start: '10:00', end: '21:00' }],

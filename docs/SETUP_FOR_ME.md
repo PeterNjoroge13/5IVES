@@ -16,8 +16,9 @@ Checked on 2026-12-31. Some pages were read from saved copies up to about two mo
 | [Google Play Console](https://support.google.com/googleplay/android-developer/answer/6112435?hl=en) | 25 USD, once | Only the Play Store. Your own Android phone doesn't need it |
 | [Firebase Blaze plan](https://firebase.google.com/pricing) | Pay for what you use, after a free amount every month | The backend. Cloud Functions don't run on the free Spark plan |
 | [Cloud Scheduler](https://cloud.google.com/scheduler/pricing) | 3 jobs free per billing account, then 0.10 USD a month each | This app has exactly 3 |
-| [Secret Manager](https://cloud.google.com/secret-manager/pricing) | 6 active secret versions free | This app has 3 |
+| [Secret Manager](https://cloud.google.com/secret-manager/pricing) | 6 active secret versions free | This app has 3, or 5 with contacts |
 | [LiveKit Cloud](https://livekit.com/pricing) | 0 USD on the Build plan, with 5,000 participant minutes a month | Call sound |
+| [Twilio Verify](https://www.twilio.com/en-us/user-authentication-identity/pricing/verify) | About 0.06 USD for each person in the US who adds their number: 0.05 for a correct code and 0.0083 for the text. Other countries differ | Optional. Only for finding friends in contacts |
 | [EAS builds](https://expo.dev/pricing) | 0 USD for up to 15 iPhone and 15 Android builds a month | Optional. You can build on your Mac instead |
 
 A 5-minute call between two people uses 10 participant minutes, so LiveKit's free plan covers about 500 calls a month.
@@ -250,7 +251,32 @@ Optional. Without it, a link opens the website, which has an "Open in the app" b
 3. In Apple's **Identifiers**, open your app and tick **Associated Domains**.
 4. Deploy again, then run `npx expo prebuild --clean` and build the app again.
 
-## 11. Test
+## 11. Find friends in contacts
+
+Optional. Usernames and invite links work without it, and the app hides it until you do this. Someone who adds their phone number gets a code by text, and each text costs money. Leave this until the first calls work.
+
+1. Create an account at [twilio.com](https://www.twilio.com) and open **Verify > Services > Create new**. Turn on **SMS** only. Its name appears in the text.
+2. In Twilio, allow texts only to the countries your friends live in. Look for **Geo permissions** under Verify. This is the best protection against someone running up a bill.
+3. Add these to `functions/.env`:
+
+| Setting | Value |
+|---|---|
+| `TEXTS_MODE` | `twilio` |
+| `TWILIO_ACCOUNT_SID` | On Twilio's first page. Starts with `AC` |
+| `TWILIO_VERIFY_SERVICE_SID` | On the Verify service's page. Starts with `VA` |
+| `TEXTS_PER_DAY` | The most texts for everyone together in a day. 200 if you leave it out |
+
+4. Save two more secrets. The first is the **Auth Token** from Twilio. For the second, run `openssl rand -hex 32` and paste what it prints. Keep a copy somewhere safe, because changing it later means everyone has to add their number again.
+   ```
+   npx firebase functions:secrets:set TWILIO_AUTH_TOKEN --project YOUR-PROJECT-ID
+   npx firebase functions:secrets:set PHONE_KEY --project YOUR-PROJECT-ID
+   ```
+5. Deploy again, as in step 7.
+6. Set `EXPO_PUBLIC_CONTACTS=on` in `apps/mobile/.env.local`, run `npx expo prebuild --clean`, and build the app again.
+
+A Twilio trial account only texts numbers you have added there yourself. That's enough for your own phones.
+
+## 12. Test
 
 1. Open the app on each phone, sign in, and say yes to notifications and the microphone.
 2. Send a test ring to one phone. `DEVICE_TESTING.md` shows how.
@@ -269,8 +295,20 @@ None of this is needed to use the app with your own phones.
 - **Safety.** Blocking, reporting and closing accounts are built in. Someone has to read the reports. [RUNNING](RUNNING.md) shows how to get an email for each one.
 - **Store links.** When the app has store pages, put them in `appStoreUrl` and `playStoreUrl` in `brand.ts`. The invite page then stops saying "Coming soon".
 
+**What the stores ask about data.** Answer for what is switched on. With everything on, the app collects these, all linked to the person, none for tracking or ads, and all to make the app work:
+
+| Kind | What it is |
+|---|---|
+| Name, email address, user ID | Profile, sign-in, username |
+| Phone number | Only if they add it. It's checked by text, and stored as two digits and a scrambled version |
+| Contacts | Phone numbers only, when they ask. Compared once and not kept. Google calls this "processed ephemerally". Apple's exception for data that isn't kept is narrow, so the safe answer there is to declare Contacts |
+| Photos | Only the picture they choose |
+| Other content | Notes, reports, call history |
+| Crash data | Not linked to the person |
+
 **Apple**
 
+- **Contacts.** Apple [doesn't allow](https://developer.apple.com/app-store/review/guidelines/) building a database from contacts, or messaging them in bulk. The app does neither: numbers aren't kept, and people are asked one at a time. Say so in the review notes.
 - Apps with Google sign-in generally have to offer Sign in with Apple too. Keep both.
 - Apple also asks apps to cut the link with Apple when an account is deleted. The app does this, and needs the Services ID and second key from step 6 to be in Firebase.
 - If an upload is refused with **ITMS-90683** about a camera text, it's because the calling library contains camera code, although the app never uses it. Set `APP_STORE_CAMERA_TEXT` (there's an example in `.env.example`) and build again.
@@ -279,6 +317,7 @@ None of this is needed to use the app with your own phones.
 **Google**
 
 - **Full-screen calls.** In Play Console, open **App content** and fill in the [full-screen intent declaration](https://support.google.com/googleplay/android-developer/answer/13392821?hl=en). Choose the option about receiving calls. Without approval, Android 14 and later may show calls as a banner until the person allows more.
+- **Contacts.** Only if you turned on step 11. Google wants [a declaration](https://support.google.com/googleplay/android-developer/answer/16935362?hl=en) for the contacts permission, and it's required from January 27, 2027. Choose friend matching. Explain that the app compares all contacts to show which friends are here, which picking one contact can't do.
 - **Foreground service.** On the same page, declare the **phone call** type. Google asks for a short video of a call being started.
 - **Deleting an account.** Google wants the in-app option and also [a web page](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) where people can ask for deletion without the app. Yours is `https://YOUR-PROJECT-ID.web.app/delete-account`.
 - **Testers.** A personal account created after 13 November 2023 needs [12 testers for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en-GB) before it can publish.
@@ -289,6 +328,7 @@ None of this is needed to use the app with your own phones.
 - **Google sign-in on Android** may need a separate Android client ID, and Expo now recommends a different library for it. Test this early. Until it works, use an iPhone or ask Claude Code to switch the library.
 - **Someone who installs the app from an invite has to open the link again.** The stores don't pass it along. The invite page tells them.
 - **Fake apps.** Firebase App Check, which proves a request comes from the real app, needs Firebase's native library and isn't set up. Every request still needs a sign-in, is checked, and is limited.
+- **Contact names and numbers have only been read from a pretend address book.** Try it on both phones.
 - **Nothing native has run on a phone.**
 
 ## If something goes wrong

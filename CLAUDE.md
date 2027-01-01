@@ -39,7 +39,7 @@ If a step needs any of these, build everything up to that point, write the exact
 
 Node 24.12+ and Java 21+ are required.
 
-- `npm run demo`: the whole app locally with six demo people
+- `npm run demo`: the whole app locally with eight demo people
 - `npm run typecheck`, `npm run lint`
 - `npm run build:site`: the public website. `npm run smoke -- --local`: outside checks against the running demo
 - `npm run test:unit`: pure logic. `npm run test:emulators`: rules and backend. `npm run test:e2e`: two browsers. The last two need the demo stopped
@@ -52,6 +52,7 @@ Node 24.12+ and Java 21+ are required.
 - Time zone work goes through Luxon in `packages/shared/src/time.ts`.
 - The name, bundle ID and colors come from `packages/shared/src/brand.ts`. Don't put the name anywhere else.
 - Privacy, Terms and deletion text is in `packages/shared/src/legal.ts`, used by the app and the website. If you change what is stored, change it there too, and in `functions/src/core/export.ts` and `account.ts`.
+- Phone numbers and contacts are never stored or logged. See decisions 27 to 34 before changing how people find each other. The owner added this, although the brief lists contact upload as left out.
 - Text and pictures from other people are never put on the website as HTML.
 - Screens use the components in `apps/mobile/src/ui` and the tokens in `docs/DESIGN.md`.
 - Never skip or weaken a test to get it passing.

@@ -1,7 +1,9 @@
+import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { call } from '../../lib/api';
 import { toAppError } from '../../lib/errors';
+import { contactsOn } from '../find/contacts';
 import { notify } from '../../ui';
 import { InviteFriendsView } from './InviteFriendsView';
 import { canShare, copyLink, inviteUrl, shareLink } from './link';
@@ -36,6 +38,7 @@ export const InviteFriends = ({ setup, onDone }: { setup: boolean; onDone: () =>
       onCopy={() => link && void act(async () => { await copyLink(link); return 'copied'; })}
       onRetry={load}
       onDone={onDone}
+      onContacts={contactsOn ? () => router.push('/contacts') : undefined}
     />
   );
 };

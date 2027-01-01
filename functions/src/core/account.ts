@@ -44,6 +44,9 @@ export const deleteAccount = async (ctx: Ctx, uid: string): Promise<{ ok: true }
     await batch.commit();
   }
   await deleteAll(is('invites', 'createdBy'));
+  await deleteAll(is('usernames', 'uid'));
+  await deleteAll(is('phones', 'uid'));
+  await deleteAll(has('declines', 'uids'));
 
   const current = await currentCallId(ctx, uid);
   if (current) await endCallNow(ctx, uid, current);

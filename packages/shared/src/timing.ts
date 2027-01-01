@@ -51,4 +51,10 @@ export const LIMITS = {
   photoMaxChars: 80_000,
   noteMaxChars: 200,
   tints: 5,
+  /** More than nearly anyone has saved. */
+  contactsMax: 2000,
+  /** A name someone gave up stays theirs this long, so nobody can step in and pose as them. */
+  usernameHoldMs: 30 * 24 * 60 * M,
+  /** After "Not now", the same person can't ask again for this long. */
+  declineMs: 30 * 24 * 60 * M,
 } as const;
