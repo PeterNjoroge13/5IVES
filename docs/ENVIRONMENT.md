@@ -9,5 +9,5 @@ Checked 2026-12-31. This was built in a Linux cloud container, not on Peter's Ma
 | Java | OpenJDK 21 | Emulators run with Firebase CLI 15. Version 16 would need Java 25 |
 | Chromium | yes, for Playwright | End-to-end tests run |
 | Firebase CLI | 15, as a project dependency | Nothing installed system-wide |
-| Xcode | no | `expo prebuild` only; native iOS code never compiled here |
-| Android SDK | no | Native Android code never compiled here |
+| Xcode | no | `expo prebuild` only; native iOS code compiles on GitHub instead |
+| Android SDK | no | Native Android code compiles on GitHub instead |
