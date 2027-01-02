@@ -7,7 +7,7 @@ on:
     paths: ['apps/mobile/**', 'packages/shared/src/**', 'package-lock.json', '.github/workflows/phones.yml']
   workflow_dispatch:
     inputs:
-      pictures: { description: 'Take the App Store pictures too', type: boolean, default: false }
+      pictures: { description: 'Only take the App Store pictures', type: boolean, default: false }
 permissions: { contents: read }
 concurrency: { group: 'phones-${{ github.ref }}', cancel-in-progress: true }
 env:
@@ -18,6 +18,7 @@ env:
   EXPO_NO_TELEMETRY: '1'
 jobs:
   android:
+    if: ${{ !inputs.pictures }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -34,6 +35,7 @@ jobs:
       - run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --console=plain
         working-directory: apps/mobile/android
   iphone:
+    if: ${{ !inputs.pictures }}
     runs-on: xcode-27
     timeout-minutes: 120
     steps:
@@ -66,7 +68,7 @@ jobs:
       EXPO_PUBLIC_BACKEND: emulator
       EXPO_PUBLIC_CALL_UI: local
       EXPO_PUBLIC_CALL_MEDIA: local
-      EXPO_PUBLIC_SHOTS: 'http://127.0.0.1:8099'
+      EXPO_PUBLIC_SHOTS: 'http://localhost:8099'
     runs-on: xcode-27
     timeout-minutes: 120
     steps:
@@ -91,7 +93,7 @@ jobs:
       - name: Take the pictures
         run: |
           app=$(ls -d "$RUNNER_TEMP"/built/Build/Products/Release-iphonesimulator/*.app)
-          node scripts/take-shots.mjs "$app" "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" shots "iPhone 17 Pro Max" "iPhone 17 Pro"
+          node scripts/take-shots.mjs "$app" "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" shots "Pro Max" "Pro"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: app-store-pictures, path: shots, retention-days: 30 }
