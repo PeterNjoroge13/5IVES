@@ -121,8 +121,6 @@ export default ({ config }: ConfigContext): ExpoConfig =>
     android: {
       package: brand.bundleId,
       versionCode: Number(buildNumber),
-      // iPhone gets this one by itself. Sign-in pages use it to come back to the app.
-      scheme: brand.bundleId,
       adaptiveIcon: { foregroundImage: image('adaptive-icon'), backgroundColor: brand.colors.night },
       blockedPermissions: ['android.permission.CAMERA', 'android.permission.SYSTEM_ALERT_WINDOW', 'android.permission.WRITE_CONTACTS', ...(contactsOn ? [] : ['android.permission.READ_CONTACTS'])],
       ...(hasGoogleServices && { googleServicesFile }),

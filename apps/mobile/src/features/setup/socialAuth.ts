@@ -1,13 +1,10 @@
 import * as Apple from 'expo-apple-authentication';
-import { exchangeCodeAsync } from 'expo-auth-session';
-import { discovery, useIdTokenAuthRequest } from 'expo-auth-session/providers/google';
 import * as Crypto from 'expo-crypto';
 import { GoogleAuthProvider, OAuthProvider, signInWithCredential, updateProfile } from 'firebase/auth';
 import { useMemo } from 'react';
 import { Platform } from 'react-native';
-import { env } from '../../lib/env';
 import { auth } from '../../lib/firebase';
-import { googleToken } from './googleToken';
+import { useGoogle } from './useGoogle';
 
 export interface SocialAuth {
   /** null when this phone or this build can't use it. Resolves false when the person closed the window. */
@@ -35,27 +32,19 @@ const withApple = async (): Promise<boolean> => {
 };
 
 export const useSocialAuth = (): SocialAuth => {
-  const configured = !!env.googleWebClientId && (Platform.OS !== 'ios' || !!env.googleIosClientId);
-  const [request, , prompt] = useIdTokenAuthRequest({
-    clientId: env.googleWebClientId || 'not-set-up',
-    iosClientId: env.googleIosClientId || 'not-set-up',
-    androidClientId: env.googleWebClientId || 'not-set-up',
-    // A code works once, and googleToken uses it.
-    shouldAutoExchangeCode: false,
-  });
+  const ask = useGoogle();
   return useMemo(
     () => ({
       apple: Platform.OS === 'ios' ? withApple : null,
-      google:
-        configured && request
-          ? async () => {
-              const token = await googleToken(await prompt(), request, (e) => exchangeCodeAsync(e, discovery));
-              if (!token) return false;
-              await signInWithCredential(auth, GoogleAuthProvider.credential(token));
-              return true;
-            }
-          : null,
+      google: ask
+        ? async () => {
+            const token = await ask();
+            if (!token) return false;
+            await signInWithCredential(auth, GoogleAuthProvider.credential(token));
+            return true;
+          }
+        : null,
     }),
-    [configured, request, prompt],
+    [ask],
   );
 };

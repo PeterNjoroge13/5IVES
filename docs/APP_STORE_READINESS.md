@@ -62,7 +62,7 @@ Last updated 2027-01-02. What stands between this app and the App Store, most im
 
 | What | Status | Proof, or what is missing |
 |---|---|---|
-| Apple and Google sign-in on a phone | Needs a phone | Fixed: Google could never finish on a phone. `google-token.test.ts` |
+| Apple and Google sign-in on a phone | Needs a phone | Fixed: Google could never finish on a phone. Android now uses Google's own library, because Google closed the old way there. `google-token.test.ts` |
 | The saved sign-in is stored safely | Needs a phone | Now in the Keychain. `vault.test.ts` |
 | Data download | Done | `care.test.ts`, `account.spec.ts` |
 | Blocking is enforced by the server | Done | `people.test.ts`, `rings.test.ts`, `rules.test.ts` |

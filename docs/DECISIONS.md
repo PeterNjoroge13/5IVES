@@ -97,3 +97,4 @@ The owner asked on 2027-01-02 for the app to be made as ready as it can be witho
 55. **The saved sign-in is in the Keychain,** readable after the phone was unlocked once. Stricter would break answering on a locked phone.
 56. **App Check waits.** It needs Firebase's native library, or Apple's App Attest wired up by hand, and a mistake locks everyone out. Every request already needs a sign-in, is checked and is limited. Add it once real calls work.
 57. **No analytics.** Crash reports already say what broke, without who. Counting people isn't needed to launch.
+58. **Google sign-in works differently on each phone.** iPhone opens Google's page in the browser. Google no longer lets Android apps do that, so Android uses `@react-native-google-signin/google-signin`. It's left out of the iPhone app, which doesn't need more code from Google.
