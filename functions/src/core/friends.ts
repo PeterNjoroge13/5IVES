@@ -82,12 +82,14 @@ export const redeemInvite = async (
     if (!invite) throw new AppError('inviteInvalid');
     const from = invite.createdBy;
     if (from === uid) throw new AppError('inviteOwn');
-    const [mine, theirs, blockA, blockB, friendshipSnap] = await Promise.all([
+    const [mine, theirs, blockA, blockB, friendshipSnap, theyDeclined, iDeclined] = await Promise.all([
       tx.get(r.profile(uid)),
       tx.get(r.profile(from)),
       tx.get(r.block(uid, from)),
       tx.get(r.block(from, uid)),
       tx.get(r.friendship(uid, from)),
+      tx.get(r.decline(from, uid)),
+      tx.get(r.decline(uid, from)),
     ]);
     const profile = theirs.data();
     // A block looks exactly like a link that stopped working.
@@ -102,6 +104,11 @@ export const redeemInvite = async (
     // Tapping the link twice changes nothing and doesn't use the invite up.
     if (old?.requestedBy === uid) return answer('pending', false);
     if (!usable(invite, ctx.now())) throw new AppError('inviteInvalid');
+    // After a "Not now" the same link must not ask again. A link they made since then is a new welcome.
+    const declined = theyDeclined.data();
+    if (!old && declined && invite.createdAt <= declined.at) throw new AppError('inviteInvalid');
+    tx.delete(theyDeclined.ref);
+    tx.delete(iDeclined.ref);
     tx.update(inviteSnap.ref, { useCount: invite.useCount + 1 });
     if (old) {
       // They asked first, and now I'm asking them. That's a yes from both.
@@ -239,6 +246,8 @@ export interface ReportDoc {
   reason: ApiInput<'reportUser'>['reason'];
   details: string;
   createdAt: number;
+  /** What the reporter saw, in case the person changes it. Removed if the person deletes their account. */
+  seen?: Pick<PublicProfile, 'displayName' | 'photoURL' | 'username'> | null;
   /** Set from scripts/admin.mjs once someone has looked. */
   handledAt?: number;
   outcome?: string;
@@ -247,13 +256,15 @@ export interface ReportDoc {
 export const reportUser = async (ctx: Ctx, uid: string, i: ApiInput<'reportUser'>) => {
   if (i.friendUid === uid) throw new AppError('invalid');
   await useLimit(ctx, { key: `report_${uid}`, uids: [uid], max: 10, windowMs: DAY });
-  if ((await at(ctx.db).profile(i.friendUid).get()).exists) {
+  const profile = (await at(ctx.db).profile(i.friendUid).get()).data();
+  if (profile) {
     const report: ReportDoc = {
       reporter: uid,
       about: i.friendUid,
       reason: i.reason,
       details: i.details,
       createdAt: ctx.now(),
+      seen: { displayName: profile.displayName, photoURL: profile.photoURL, ...(profile.username && { username: profile.username }) },
     };
     const { id } = await ctx.db.collection('reports').add(report);
     // Set up an alert on these words (docs/RUNNING.md), so that a report reaches a person.

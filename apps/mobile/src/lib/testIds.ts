@@ -6,7 +6,7 @@ export const ids = {
     permissions: 'screen-permissions', inviteFriends: 'screen-invite-friends', inviteLanding: 'screen-invite-landing',
     home: 'screen-home', friends: 'screen-friends', friend: 'screen-friend', report: 'screen-report',
     settings: 'screen-settings', profile: 'screen-profile', hours: 'screen-hours', timeZone: 'screen-time-zone',
-    pause: 'screen-pause', blocked: 'screen-blocked', privacy: 'screen-privacy', terms: 'screen-terms',
+    pause: 'screen-pause', blocked: 'screen-blocked', privacy: 'screen-privacy', support: 'screen-help', terms: 'screen-terms',
     deleteAccount: 'screen-delete-account', recap: 'screen-recap',
     incoming: 'screen-incoming', inCall: 'screen-in-call', afterCall: 'screen-after-call', gallery: 'screen-gallery',
     rhythm: 'screen-rhythm', look: 'screen-look', update: 'screen-update',
@@ -23,7 +23,7 @@ export const ids = {
   },
   tab: { home: 'tab-home', feed: 'tab-feed', friends: 'tab-friends', settings: 'tab-settings' },
   welcome: { start: 'btn-get-started' },
-  signIn: { apple: 'btn-sign-in-apple', google: 'btn-sign-in-google', person: (uid: string) => `btn-sign-in-${uid}`, newPerson: 'btn-sign-in-new' },
+  signIn: { apple: 'btn-sign-in-apple', google: 'btn-sign-in-google', person: (uid: string) => `btn-sign-in-${uid}`, newPerson: 'btn-sign-in-new', review: 'btn-sign-in-review', email: 'input-review-email', password: 'input-review-password' },
   username: { input: 'input-username', idea: (n: number) => `btn-username-idea-${n}` },
   add: { input: 'input-find-username', find: 'btn-find', person: 'found-person', ask: 'btn-ask', contacts: 'row-add-contacts', link: 'row-add-link', mine: 'my-username' },
   contacts: { next: 'btn-contacts-next', number: 'input-phone', code: 'input-code', again: 'btn-code-again', change: 'btn-change-number', add: (n: number) => `btn-add-contact-${n}`, invite: 'btn-contacts-invite', more: 'btn-contacts-more' },
@@ -45,7 +45,7 @@ export const ids = {
     /** The main area also has `home-state-<name>`. */
     state: (name: string) => `home-state-${name}`,
     notToday: 'btn-not-today', undoSkip: 'btn-undo-not-today', resume: 'btn-resume', invite: 'btn-home-invite',
-    editHours: 'btn-home-hours', hours: 'row-home-hours', callBack: 'btn-call-back', recap: 'btn-home-recap', requests: 'btn-home-requests',
+    editHours: 'btn-home-hours', hours: 'row-home-hours', turnOn: 'row-home-turn-on', callBack: 'btn-call-back', recap: 'btn-home-recap', requests: 'btn-home-requests',
     friend: (uid: string) => `row-friend-${uid}`,
   },
   friends: {
@@ -64,9 +64,10 @@ export const ids = {
   report: { reason: (r: string) => `choice-reason-${r}`, details: 'input-report-details', send: 'btn-report-send', block: 'btn-report-block', done: 'btn-report-done' },
   settings: {
     profile: 'row-profile', hours: 'row-hours', timeZone: 'row-time-zone', pause: 'row-pause', notifications: 'switch-notifications',
-    recaps: 'row-recaps', blocked: 'row-blocked', privacy: 'row-privacy', terms: 'row-terms', signOut: 'btn-sign-out', deleteAccount: 'row-delete-account',
+    recaps: 'row-recaps', blocked: 'row-blocked', help: 'row-help', privacy: 'row-privacy', terms: 'row-terms', signOut: 'btn-sign-out', deleteAccount: 'row-delete-account',
     rhythm: 'row-rhythm', look: 'row-look', findable: 'row-findable', feed: 'row-feed-settings', download: 'row-download-data',
   },
+  help: { write: 'btn-help-write' },
   rhythm: { option: (r: string) => `choice-rhythm-${r}` },
   look: { option: (l: string) => `choice-look-${l}` },
   update: { go: 'btn-update' },

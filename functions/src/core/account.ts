@@ -97,7 +97,7 @@ export const deleteAccount = async (ctx: Ctx, uid: string): Promise<{ ok: true }
   // Free text may name them, so only the kind of problem is kept.
   for (const side of ['reporter', 'about'])
     for (const d of (await is('reports', side).get()).docs)
-      await d.ref.update({ [side]: DELETED_UID, details: '' });
+      await d.ref.update({ [side]: DELETED_UID, details: '', ...(side === 'about' && { seen: null }) });
 
   if (ctx.isLocal) {
     await deleteAll(db.collectionGroup('pushes').where('fromUid', '==', uid));

@@ -84,3 +84,16 @@ The owner asked on 2026-12-31 for a temporary app to play with on a phone, befor
 
 48. **The real app and the real server code, not a mockup.** Both run inside the page. Only Firebase is swapped, for the small stand-ins in `apps/mobile/src/play/`. Normal and phone builds never include them.
 49. **It can't reach anyone.** No server, no real audio, and its invite links say they only work in the real app. Sample friends always pick up.
+50. **Respelled "Fives" as "5ives"** on 2027-01-01, at the owner's request. This replaces the spelling in decision 18. It's still said "fives", so usernames that look like either spelling stay blocked.
+
+## Getting ready for the App Store
+
+The owner asked on 2027-01-02 for the app to be made as ready as it can be without accounts or phones.
+
+51. **Reviewers get accounts of their own, with a friend who picks up by themselves.** Apple can't bring a friend or wait a day. What an account is can be told from its ID, which only the server picks. One ring a day, hours and limits hold for them too. The server refuses every other email and password sign-in, so turning that method on in Firebase lets nobody else in.
+52. **Names are checked against a short list.** Apple asks for a filter. It leans toward letting real names through, and reports and take-downs do the rest. Pictures aren't checked by a machine, because that means sending them to another company.
+53. **A report keeps what the reporter saw,** because names and pictures can be changed a second later. It goes away when the person deletes their account.
+54. **"Not now" to an invite sticks.** The same link can't ask again. A newer link can, because someone had to send it.
+55. **The saved sign-in is in the Keychain,** readable after the phone was unlocked once. Stricter would break answering on a locked phone.
+56. **App Check waits.** It needs Firebase's native library, or Apple's App Attest wired up by hand, and a mistake locks everyone out. Every request already needs a sign-in, is checked and is limited. Add it once real calls work.
+57. **No analytics.** Crash reports already say what broke, without who. Counting people isn't needed to launch.

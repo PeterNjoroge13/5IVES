@@ -12,6 +12,10 @@ export const env = {
   callMedia: pick(process.env.EXPO_PUBLIC_CALL_MEDIA, ['local', 'livekit'] as const, 'local'),
   /** Finding friends in the phone's contacts. Turn on only once the server can send texts. */
   contacts: pick(process.env.EXPO_PUBLIC_CONTACTS, ['on', 'off'] as const, 'off'),
+  /** Shows the sign-in for the people who check the app at Apple and Google. The server decides who it works for. */
+  reviewSignIn: process.env.EXPO_PUBLIC_REVIEW_SIGNIN === 'on',
+  /** Where scripts/take-shots.mjs listens, in a build made for App Store pictures. Never with a real server. */
+  shots: process.env.EXPO_PUBLIC_SHOTS ?? '',
   googleWebClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '',
   googleIosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID ?? '',
   firebase: {
@@ -22,6 +26,7 @@ export const env = {
   },
 } as const;
 
+if (env.shots && env.backend === 'live') throw new Error('App Store pictures use made-up people, never a real server.');
 if (env.play && env.backend === 'live') throw new Error('The play version never talks to a real server.');
 if (env.backend === 'live' && (env.callUI === 'local' || env.callMedia === 'local'))
   throw new Error('The local call stand-ins only work with the emulators. Set EXPO_PUBLIC_CALL_UI=system and EXPO_PUBLIC_CALL_MEDIA=livekit.');

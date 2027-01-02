@@ -3,7 +3,7 @@ import { useWindowDimensions, View } from 'react-native';
 import type { SessionView } from '../../calling/session';
 import { clockLeft, clockSoFar, firstName, spokenLeft } from '../../lib/format';
 import { ids } from '../../lib/testIds';
-import { Avatar, Button, CallButton, fitName, HangUpIcon, LinkButton, MicIcon, MicOffIcon, Rings, Screen, space, SpeakerIcon, Txt, type RingsMode } from '../../ui';
+import { Avatar, Button, CallButton, fitName, HangUpIcon, LinkButton, MicIcon, MicOffIcon, Rings, Screen, space, SpeakerIcon, Txt, useSpoken, type RingsMode } from '../../ui';
 import type { CallFace } from './IncomingView';
 
 export type InCallState = Pick<SessionView, 'phase' | 'quality' | 'muted' | 'speaker' | 'voted' | 'error'> & { call: CallDoc | null };
@@ -44,6 +44,8 @@ export const InCallView = ({ friend, note, state, now, level = 0, askingStarter,
   const asking = active && !call.extended && call.promptAt !== null && now >= call.promptAt;
   const lastMinute = active && call.extended && call.warnAt !== null && now >= call.warnAt;
   const starter = call?.starter === undefined ? undefined : STARTERS[call.starter];
+  useSpoken(statusOf(state, name));
+  useSpoken(asking ? (voted ? 'Got it' : 'Keep talking? Only if you both say yes.') : lastMinute ? 'One more minute' : active ? starter : null);
   const size = height < 620 ? 76 : height < 720 ? 122 : 158;
   return (
     <Screen
@@ -105,6 +107,8 @@ export const InCallView = ({ friend, note, state, now, level = 0, askingStarter,
             {note ? <Txt c="soft" center numberOfLines={3} testID={ids.call.note}>{note}</Txt> : null}
             <LinkButton label="Don't know what to talk about?" align="center" disabled={askingStarter} onPress={onStarter} testID={ids.call.nextStarter} />
           </View>
+        ) : state.error ? (
+          <Txt role="alert" c="dangerText" center>{state.error}</Txt>
         ) : null}
       </View>
     </Screen>

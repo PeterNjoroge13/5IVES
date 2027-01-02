@@ -26,6 +26,7 @@ import { at, eachSafely } from './db';
 import { AppError } from './errors';
 import { DAY } from './limits';
 import { pushTo, sendNote } from './notify';
+import { isPractice } from './practice';
 
 /** callTimings/{callId}: emulator only, so a fast call stays fast for every later timer. */
 const timingRef = (ctx: Ctx, callId: string) => ctx.db.doc(`callTimings/${callId}`);
@@ -141,12 +142,17 @@ export const applyEvent = async (
   });
   if (!result) return null;
   await runEffects(ctx, callId, result.state.call, result.effects);
+  // A reviewer's practice friend is there when they are, and always wants to keep talking.
+  if (event.type === 'connected' || event.type === 'vote') {
+    const friend = otherMember(result.state.call.members, event.uid);
+    if (isPractice(friend)) return applyEvent(ctx, callId, { type: event.type, uid: friend });
+  }
   return { state: result.state, changed: result.changed };
 };
 
 /** After the commit. Nothing here can undo the change, so failures are logged and passed over. */
-const runEffects = (ctx: Ctx, callId: string, call: CallDoc, effects: CallEffect[]): Promise<void> =>
-  eachSafely('A call follow-up', effects, async (e) => {
+const runEffects = async (ctx: Ctx, callId: string, call: CallDoc, effects: CallEffect[]): Promise<void> => {
+  const run = async (e: CallEffect): Promise<void> => {
     switch (e.type) {
       case 'wakeAt':
         return ctx.tasks.wakeAt(callId, e.at);
@@ -177,7 +183,13 @@ const runEffects = (ctx: Ctx, callId: string, call: CallDoc, effects: CallEffect
       case 'finished':
         return;
     }
-  });
+  };
+  // Notes go last, so every phone stops ringing before it says that the call didn't line up. Side by side, either could
+  // arrive first.
+  const isNote = (e: CallEffect) => e.type === 'missedNote';
+  await eachSafely('A call follow-up', effects.filter((e) => !isNote(e)), run);
+  await eachSafely('A call follow-up', effects.filter(isNote), run);
+};
 
 export interface NewCall {
   callId: string;
@@ -235,6 +247,9 @@ export const announceCall = async (ctx: Ctx, callId: string, state: CallState): 
         }),
       );
     }),
+    ...ringing
+      .filter(isPractice)
+      .map((uid) => answerCall(ctx, uid, { callId, deviceId: 'practice' }).catch((e) => console.error('A practice friend did not pick up', e))),
     // If this fails, the once-a-minute sweep still ends the call.
     ctx.tasks.wakeAt(callId, call.ringExpiresAt).catch((e) => console.error('A timer could not be set', e)),
   ]);

@@ -6,7 +6,7 @@ A late-evening phone call with a friend, in a kitchen with one lamp on. The colo
 
 ## The name and the mark
 
-**Fives.** Five minutes. The daily call is "your five". Everything else is plain: we "call" you, and phones "ring".
+**5ives**, said "fives". Five minutes. The daily call is "your five". Everything else is plain: we "call" you, and phones "ring".
 
 The mark is a 5 made by two people. The flag is one friend, the bowl is the other, and the bowl is the ring that counts down a call. The shape is in `src/ui/mark.ts`, and `scripts/make-icons.mjs` draws every icon from it. On screen it always sits beside the name, never alone.
 
@@ -42,6 +42,7 @@ Defined in `src/ui/theme.ts`. Screens never use a raw hex value. `test/theme.tes
 | `text` | `#EFF2E8` | `#10231F` | Main text |
 | `soft` | `#A9BDB2` | `#4A5D54` | Secondary text |
 | `lamp` / `onLamp` | `#F2B632` / `#10231F` | the same | Main button, incoming call |
+| `apple` / `onApple` | `#FFFFFF` / `#000000` | `#000000` / `#FFFFFF` | Only "Continue with Apple". Apple allows nothing else |
 | `lampText` | `#F2B632` | `#7A5200` | Small warm emphasis in text |
 | `me` | `#F2B632` | `#D9970F` | Your ring |
 | `friend` | `#7FA392` | `#2F6B58` | Your friend's ring |

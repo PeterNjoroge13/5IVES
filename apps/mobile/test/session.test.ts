@@ -1,7 +1,7 @@
 import { FAST_TIMING, newCall, type AppErrorCode, type AudioTicket, type CallDoc, type MyCallState } from '@app/shared';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { CallSession, type SessionApi } from '../src/calling/session';
-import type { CallMedia, MediaHandlers, NativeCallHandlers, NativeCallUI } from '../src/calling/types';
+import { CallSession, MICROPHONE_OFF, type SessionApi } from '../src/calling/session';
+import { MicrophoneOff, type CallMedia, type MediaHandlers, type NativeCallHandlers, type NativeCallUI } from '../src/calling/types';
 import { ServerClock } from '../src/lib/clock';
 
 const ME = 'me';
@@ -269,6 +269,25 @@ describe('call session', () => {
     k.waits.shift()?.go();
     await flush();
     expect(k.media.connect).toHaveBeenCalledTimes(2);
+  });
+
+  it('says when the microphone is off, keeps trying, and recovers', async () => {
+    k.media.connect.mockRejectedValueOnce(new MicrophoneOff());
+    ring(k);
+    await answer(k);
+    expect(k.view()).toMatchObject({ phase: 'getting', error: MICROPHONE_OFF });
+    k.waits.at(-1)?.go();
+    await flush();
+    k.audio().onConnected();
+    expect(k.view().error).toBeNull();
+  });
+
+  it('still says so after the call never connected', async () => {
+    k.media.connect.mockRejectedValue(new MicrophoneOff());
+    ring(k);
+    await answer(k);
+    k.put('c1', { status: 'ended', outcome: 'didntLineUp', endedAt: T0 + 1 });
+    expect(k.view()).toMatchObject({ phase: 'over', error: MICROPHONE_OFF });
   });
 
   it('hangs up: audio stops at once, the ending comes from the server', async () => {

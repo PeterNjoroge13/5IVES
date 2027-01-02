@@ -1,12 +1,13 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { REAL_TIMING as T, type DailySlotDoc } from '@app/shared';
+import { deleteAccount } from '../../src/core/account';
 import { answerCall, hangUp, markConnected, tickCall } from '../../src/core/calls';
 import { exportMyData } from '../../src/core/export';
 import { blockUser, createInvite, removeFriend, reportUser, setFriendFrequency, setFriendNote } from '../../src/core/friends';
 import { setRhythm, updateProfile } from '../../src/core/people';
 import { dispatchDue, planAll, saveRing, startCallback, tryFallback } from '../../src/core/rings';
-import { endSuspendedCalls, markHandled, openReports, restore, setMinVersion, suspend } from '../../src/core/safety';
-import { tidy } from '../../src/core/upkeep';
+import { endSuspendedCalls, markHandled, oneReport, openReports, restore, setMinVersion, suspend, takeDown } from '../../src/core/safety';
+import { beat, serverStatus, tidy } from '../../src/core/upkeep';
 import { invoke } from '../../src/invoke';
 import { DEVICE, everything, expectError, makeWorld, START, type World } from './world';
 
@@ -132,6 +133,28 @@ describe('keeping people safe', () => {
     await restore(w.ctx, uid);
     await expect(invoke(() => w.ctx, 'setPaused', uid, { pause: 'off' })).resolves.toEqual({ ok: true });
     await w.auth.deleteUser(uid);
+  });
+  it('a report keeps what the reporter saw, and a bad picture can be taken down', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const photo = 'data:image/png;base64,AAAA';
+    await w.addUser('ann', { photoURL: photo });
+    await w.addUser('bob');
+    await reportUser(w.ctx, 'bob', { friendUid: 'ann', reason: 'other', details: '' });
+    await takeDown(w.ctx, 'ann', 'photo');
+    await takeDown(w.ctx, 'ann', 'name');
+    expect((await w.r.profile('ann').get()).data()).toMatchObject({ photoURL: null, displayName: 'Friend' });
+    expect((await w.r.user('ann').get()).data()).toMatchObject({ photoURL: null, displayName: 'Friend' });
+    const [open] = await openReports(w.ctx);
+    expect(await oneReport(w.ctx, open?.id as string)).toMatchObject({ seen: { displayName: 'Name of ann', photoURL: photo } });
+    await deleteAccount(w.ctx, 'ann');
+    expect(JSON.stringify(await oneReport(w.ctx, open?.id as string))).not.toMatch(/ann|AAAA/);
+  });
+  it('notices when a regular job has stopped', async () => {
+    expect((await serverStatus(w.ctx)).jobs.every((j) => j.late)).toBe(true);
+    for (const job of ['plan', 'minute', 'hour'] as const) await beat(w.ctx, job);
+    expect(await serverStatus(w.ctx)).toMatchObject({ openReports: 0, liveCalls: 0, jobs: [{ late: false }, { late: false }, { late: false }] });
+    w.clock.now += 3_600_000;
+    expect((await serverStatus(w.ctx)).jobs.filter((j) => j.late).map((j) => j.job).sort()).toEqual(['minute', 'plan']);
   });
   it('the oldest working version is set per kind of phone', async () => {
     await setMinVersion(w.ctx, 'ios', '1.2.0');

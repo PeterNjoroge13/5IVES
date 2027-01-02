@@ -8,7 +8,7 @@ import {
   type MyCallState,
 } from '@app/shared';
 import type { ServerClock } from '../lib/clock';
-import type { CallMedia, CallPerson, LinkQuality, NativeCallUI } from './types';
+import { MicrophoneOff, type CallMedia, type CallPerson, type LinkQuality, type NativeCallUI } from './types';
 
 /**
  * One person's side of one call. It knows nothing about React or Firebase, so it can be tested with
@@ -86,6 +86,8 @@ const IDLE: SessionView = {
 };
 const RETRY_MS = [500, 1500, 3000];
 const REJOIN_MS = [1000, 3000, 6000];
+/** Shown to the person whose phone it is, never to the friend. */
+export const MICROPHONE_OFF = "Your microphone is off for this app, so your friend can't hear you. You can turn it on in your phone's settings.";
 /** If the server never confirms a hang up, stop showing the call anyway. */
 const ENDING_MS = 8000;
 
@@ -217,7 +219,7 @@ export class CallSession {
     this.set({
       phase: 'over',
       quality: 'good',
-      error: null,
+      error: this.v.error === MICROPHONE_OFF ? MICROPHONE_OFF : null,
       canTryElse: call.outcome === 'didntLineUp' && call.kind === 'daily' && this.answered,
     });
   }
@@ -399,8 +401,11 @@ export class CallSession {
       });
       if (!current()) return;
       if (this.v.muted) void this.d.media.setMuted(true);
-    } catch {
-      if (current()) void this.rejoin(this.rejoins++);
+    } catch (e) {
+      if (!current()) return;
+      // Keeps trying, in case they turn it on while the call waits.
+      if (e instanceof MicrophoneOff) this.set({ error: MICROPHONE_OFF });
+      void this.rejoin(this.rejoins++);
     }
   }
 

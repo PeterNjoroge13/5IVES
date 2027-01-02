@@ -145,3 +145,22 @@ describe('mute', () => {
     expect(ledger.requestMute('c1', true)).toBe('s1');
   });
 });
+
+describe('a no on the lock screen before the app was listening', () => {
+  it('does not ring again for that call, and says so once', () => {
+    ledger.vanishedEarly('s1', 1_000);
+    expect(ledger.wasDismissedEarly('c1', 9_000)).toBe(true);
+    expect(ledger.needsShowing('c1')).toBe(false);
+    expect(ledger.wasDismissedEarly('c1', 9_000)).toBe(false);
+  });
+  it('does not swallow a later call', () => {
+    ledger.vanishedEarly('s1', 1_000);
+    expect(ledger.wasDismissedEarly('c2', 100_000)).toBe(false);
+    expect(ledger.needsShowing('c2')).toBe(true);
+  });
+  it('leaves a call alone that is still on the screen', () => {
+    ledger.added(ringing('s1', 'c1'));
+    ledger.vanishedEarly('s1', 1_000);
+    expect(ledger.wasDismissedEarly('c1', 2_000)).toBe(false);
+  });
+});

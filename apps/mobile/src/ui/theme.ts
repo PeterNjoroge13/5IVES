@@ -23,6 +23,9 @@ export interface Palette {
   dangerText: string;
   knob: string;
   scrim: string;
+  /** Apple allows its sign-in button only in black or white. */
+  apple: string;
+  onApple: string;
 }
 
 const shared = { lamp, onLamp: night, onLampSoft: '#4A3A08', tomato, onTomato: '#FFFFFF', danger: '#C93D25', onDanger: '#FFFFFF', knob: '#FFFFFF' };
@@ -41,6 +44,8 @@ export const palettes: { dark: Palette; light: Palette } = {
     friend: '#7FA392',
     dangerText: '#F58A74',
     scrim: 'rgba(4, 12, 10, 0.72)',
+    apple: '#FFFFFF',
+    onApple: '#000000',
   },
   light: {
     ...shared,
@@ -55,6 +60,8 @@ export const palettes: { dark: Palette; light: Palette } = {
     friend: '#2F6B58',
     dangerText: '#B23319',
     scrim: 'rgba(16, 35, 31, 0.45)',
+    apple: '#000000',
+    onApple: '#FFFFFF',
   },
 };
 

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useCallFriend } from '../../features/call/CallProvider';
 import { homeState } from '../../features/home/homeState';
 import { HomeView } from '../../features/home/HomeView';
+import { useCallNeed } from '../../features/home/useCallNeed';
 import { call } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { useData } from '../../lib/data';
@@ -19,6 +20,7 @@ export default function Home() {
   const now = useNow(20_000);
   const callFriend = useCallFriend();
   const [noOverlap, setNoOverlap] = useState<string[] | null>(null);
+  const { need, turnOn } = useCallNeed();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -60,6 +62,7 @@ export default function Home() {
       recapMonth={recap ? monthName(recap.month) : null}
       now={now}
       zone={me.timeZone}
+      off={need}
       busy={busy}
       error={error}
       on={{
@@ -70,6 +73,7 @@ export default function Home() {
         callBack: (friendUid) => void run(async () => setError(await callFriend(friendUid))),
         openFriend: (id) => router.push(`/friend/${id}`),
         openRequests: () => router.push('/friends'),
+        turnOn,
         openRecap: () => recap && router.push(`/recap/${recap.month}`),
       }}
     />

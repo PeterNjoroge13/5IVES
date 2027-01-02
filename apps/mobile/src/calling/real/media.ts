@@ -8,8 +8,9 @@ import {
 import { AudioPresets, ConnectionState, Room, RoomEvent } from 'livekit-client';
 import { Platform } from 'react-native';
 import { env } from '../../lib/env';
-import type { CallMedia, LinkQuality, MediaHandlers } from '../types';
+import { MicrophoneOff, type CallMedia, type LinkQuality, type MediaHandlers } from '../types';
 import { freshLink, linkQuality, type LinkState } from './link-quality';
+import { callPermissions } from './permissions';
 
 /**
  * Call sound over LiveKit. Written but needs a real phone.
@@ -122,6 +123,8 @@ export const realCallMedia: CallMedia = {
     };
     live = call;
     try {
+      // Only asks if the phone never has. Otherwise it answers at once.
+      if ((await callPermissions.askMicrophone()) !== 'granted') throw new MicrophoneOff();
       await prepare();
       watch(call, handlers);
       await call.room.connect(ticket.url, ticket.token, { autoSubscribe: true });

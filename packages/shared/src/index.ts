@@ -12,6 +12,7 @@ export * from './rhythm';
 export * from './version';
 export * from './legal';
 export * from './username';
+export * from './decency';
 export * from './phone';
 export * from './moment';
 export * from './feed';

@@ -182,6 +182,20 @@ describe('invites', () => {
     expect(await w.count('friendships')).toBe(0);
   });
 
+  it('do not ask again with the same link after a no, but a newer link does', async () => {
+    const { code } = await createInvite(w.ctx, 'ann');
+    await redeem('bob', code);
+    await respondToFriendRequest(w.ctx, 'ann', { friendUid: 'bob', accept: false });
+    const notes = w.pushes('note').length;
+    await expectError(redeem('bob', code), 'inviteInvalid');
+    expect(w.pushes('note')).toHaveLength(notes);
+    expect((await redeem('cat', code)).status).toBe('pending'); // Everyone else can still use it.
+    w.clock.now += 1000;
+    const newer = await createInvite(w.ctx, 'ann');
+    expect((await redeem('bob', newer.code)).status).toBe('pending');
+    expect(await w.count('declines')).toBe(0);
+  });
+
   it('stop working when expired, used up, your own, or never real', async () => {
     const { code } = await createInvite(w.ctx, 'ann');
     await expectError(redeem('ann', code), 'inviteOwn');

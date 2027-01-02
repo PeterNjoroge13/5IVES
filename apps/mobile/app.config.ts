@@ -20,17 +20,38 @@ const contactsOn = process.env.EXPO_PUBLIC_CONTACTS === 'on';
 const linkDomain = process.env.APP_LINK_DOMAIN?.trim() || null;
 
 /**
- * The WebRTC plugin always adds a camera text. This app has no camera feature, so take it out again.
- * Apple's upload check may still ask for one (ITMS-90683), because the WebRTC library contains camera code.
- * Only if that happens, set APP_STORE_CAMERA_TEXT to an honest sentence. The app still never opens the camera.
+ * This app has no camera feature, but the WebRTC and photo libraries contain camera code, and Apple refuses an upload
+ * without a text for it (ITMS-90683). Nobody ever sees it, because nothing asks for the camera. So it just says so.
  */
-const withoutCameraText: ConfigPlugin = (config) =>
+const withHonestCameraText: ConfigPlugin = (config) =>
   withInfoPlist(config, (c) => {
-    const text = process.env.APP_STORE_CAMERA_TEXT;
-    if (text) c.modResults.NSCameraUsageDescription = text;
-    else delete c.modResults.NSCameraUsageDescription;
+    c.modResults.NSCameraUsageDescription = `${brand.name} doesn't use your camera. Calls are sound only.`;
     return c;
   });
+
+/** Goes up with every upload to the same version. EAS can count by itself, see eas.json. */
+const buildNumber = process.env.APP_BUILD_NUMBER?.trim() || '1';
+if (!/^[1-9]\d*$/.test(buildNumber)) throw new Error('APP_BUILD_NUMBER should be a whole number.');
+
+/**
+ * What the server keeps, for Apple's privacy report. The same facts as in packages/shared/src/legal.ts and
+ * docs/app-store/PRIVACY_ANSWERS.md: change them together. React Native adds the reasons for system APIs by itself.
+ */
+const collected = (type: string, linked = true) => ({
+  NSPrivacyCollectedDataType: `NSPrivacyCollectedDataType${type}`,
+  NSPrivacyCollectedDataTypeLinked: linked,
+  NSPrivacyCollectedDataTypeTracking: false,
+  NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
+});
+const privacyManifests = {
+  NSPrivacyTracking: false,
+  NSPrivacyTrackingDomains: [],
+  NSPrivacyCollectedDataTypes: [
+    ...['Name', 'EmailAddress', 'PhotosorVideos', 'OtherUserContent', 'UserID', 'DeviceID', 'OtherDataTypes'].map((t) => collected(t)),
+    ...(contactsOn ? [collected('PhoneNumber'), collected('Contacts')] : []),
+    collected('CrashData', false),
+  ],
+};
 
 const plugins: NonNullable<ExpoConfig['plugins']> = [
   // The play version is one file, so its pages can't be loaded one by one.
@@ -61,6 +82,8 @@ const plugins: NonNullable<ExpoConfig['plugins']> = [
   ['@config-plugins/react-native-webrtc', { microphonePermission: microphoneText }],
   ['expo-notifications', { icon: image('notification-icon'), color: brand.colors.tomato }],
   'expo-apple-authentication',
+  // No Face ID text: the saved sign-in never asks for it.
+  ['expo-secure-store', { faceIDPermission: false }],
   ['expo-contacts', { contactsPermission: `${brand.name} checks which of your contacts are here, so you can add them. The numbers are compared once and not kept.` }],
   [
     'expo-image-picker',
@@ -76,18 +99,20 @@ const plugins: NonNullable<ExpoConfig['plugins']> = [
 
 export default ({ config }: ConfigContext): ExpoConfig =>
   // Applied before the other plugins, because the first one added has the last word.
-  withoutCameraText({
+  withHonestCameraText({
     ...config,
     name: brand.name,
     slug: brand.slug,
     scheme: brand.scheme,
-    version: '0.1.0',
+    version: '1.0.0',
     orientation: 'portrait',
     icon: image('icon'),
     userInterfaceStyle: 'automatic',
     backgroundColor: brand.colors.paper,
     ios: {
       bundleIdentifier: brand.bundleId,
+      buildNumber,
+      privacyManifests,
       supportsTablet: false,
       deploymentTarget: '16.4',
       usesAppleSignIn: true,
@@ -95,6 +120,7 @@ export default ({ config }: ConfigContext): ExpoConfig =>
     },
     android: {
       package: brand.bundleId,
+      versionCode: Number(buildNumber),
       // iPhone gets this one by itself. Sign-in pages use it to come back to the app.
       scheme: brand.bundleId,
       adaptiveIcon: { foregroundImage: image('adaptive-icon'), backgroundColor: brand.colors.night },

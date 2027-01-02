@@ -3,6 +3,7 @@ import type { Feed } from './feed';
 import { LIMITS } from './timing';
 import { isValidTimeZone, minutesOf } from './time';
 import { WEEKDAYS } from './types';
+import { isIndecent, isReadable, poses, tidyName } from './decency';
 import { usernameSchema } from './username';
 
 /** One schema per function the app can call, and the shape each one returns. */
@@ -20,7 +21,21 @@ const dayWindows = z.array(timeWindowSchema).max(6);
 export const availabilitySchema = z.strictObject(
   Object.fromEntries(WEEKDAYS.map((d) => [d, dayWindows])) as Record<(typeof WEEKDAYS)[number], typeof dayWindows>,
 );
-export const displayNameSchema = z.string().trim().min(1, 'Add your name').max(40, 'That name is a little long');
+const PICK_ANOTHER = "That name can't be used here. Pick another one.";
+export const displayNameSchema = z
+  .string()
+  .max(200, 'That name is a little long')
+  .transform(tidyName)
+  .pipe(
+    z
+      .string()
+      .min(1, 'Add your name')
+      .max(40, 'That name is a little long')
+      .refine(isReadable, 'Add your name')
+      .refine((n) => !isIndecent(n) && !poses(n), PICK_ANOTHER),
+  );
+/** For choosing one. Looking someone up takes any username, so an old one still works. */
+const newUsername = usernameSchema.refine((n) => !isIndecent(n), PICK_ANOTHER.replace('name', 'username'));
 /** A small picture stored inline. Never a web address: loading one would tell its owner who is looking, and from where. */
 export const photoSchema = z
   .string()
@@ -39,7 +54,7 @@ export const api = {
     photoURL: photoSchema,
     timeZone,
     availability: availabilitySchema,
-    username: usernameSchema.optional(),
+    username: newUsername.optional(),
     isAdultConfirmed: z.literal(true, 'You need to be 18 or older'),
   }),
   updateProfile: z.strictObject({
@@ -50,8 +65,8 @@ export const api = {
     tint: z.number().int().min(0).max(LIMITS.tints - 1).nullable().optional(),
   }),
   /** Is this name free? If not, a few that are. */
-  checkUsername: z.strictObject({ username: usernameSchema }),
-  setUsername: z.strictObject({ username: usernameSchema }),
+  checkUsername: z.strictObject({ username: newUsername }),
+  setUsername: z.strictObject({ username: newUsername }),
   setFindable: z.strictObject({ username: z.boolean().optional(), phone: z.boolean().optional() }),
   /** Texts a code to a number, to prove it's mine. */
   startPhone: z.strictObject({ phone }),

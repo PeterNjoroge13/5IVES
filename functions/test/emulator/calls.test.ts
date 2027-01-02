@@ -249,6 +249,8 @@ describe('a decline', () => {
     const silent = await story('nothing', bobAnswers);
     expect(declined.end).toEqual(silent.end);
     expect(declined.pushes).toEqual(silent.pushes);
+    // The phone stops ringing before the note arrives, every time.
+    if (!bobAnswers) expect(silent.pushes?.map((p) => p.type).slice(-2)).toEqual(['stopRinging', 'note']);
     expect(declined.wakes).toEqual(silent.wakes);
   });
 
@@ -392,7 +394,8 @@ describe('talking', () => {
     }
     expect(new Set(endings.map((e) => JSON.stringify(e))).size).toBe(1);
     expect(endings[0]).toMatchObject({ status: 'ended', extended: false });
-  });
+    // Four calls. In each, both people answer at once, and the emulator can take 3 to 7 seconds to sort that out.
+  }, 60_000);
 
   it('a timer that is a moment early waits instead of being wasted', async () => {
     const id = await talking();
@@ -476,6 +479,20 @@ describe('with LiveKit', () => {
     wait(T.dropGraceMs);
     await tickCall(ctx, id);
     expect(await w.call(id)).toMatchObject({ status: 'ended', durationSeconds: 110 });
+  });
+
+  it('checks a late "they are here" before believing it', async () => {
+    const ctx = make();
+    const id = await answered();
+    for (const u of ['ann', 'bob'])
+      await handleWebhook(ctx, event('track_published', u, id, TrackType.AUDIO));
+    const late = { ...event('track_published', 'ann', id, TrackType.AUDIO), createdAt: BigInt(Math.floor(w.clock.now / 1000)) };
+    wait(30_000);
+    await handleWebhook(ctx, event('participant_left', 'ann', id));
+    await handleWebhook(ctx, late as unknown as WebhookEvent);
+    expect((await w.part(id, 'ann')).leftAt).not.toBeNull();
+    await handleWebhook(make(true), late as unknown as WebhookEvent);
+    expect((await w.part(id, 'ann')).leftAt).toBeNull();
   });
 
   it('closes the room again if someone turns up after the end', async () => {

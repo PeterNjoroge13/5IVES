@@ -30,7 +30,7 @@ const callable = async (url, data) => {
   return { status: res.status, body: await res.json().catch(() => ({})) };
 };
 
-for (const page of ['/', '/privacy', '/terms', '/delete-account', '/i/abcdefgh12345678'])
+for (const page of ['/', '/support', '/privacy', '/terms', '/delete-account', '/i/abcdefgh12345678'])
   await check(`page ${page}`, async () => {
     const res = await get(site + page);
     if (res.status !== 200) return `answered ${res.status}`;
@@ -56,7 +56,7 @@ if (!local)
     }
   });
 await check('the database is closed to strangers', async () => {
-  for (const name of ['users', 'publicProfiles', 'friendships', 'calls', 'scheduledRings', 'dailySlots', 'invites', 'reports', 'suspensions']) {
+  for (const name of ['users', 'publicProfiles', 'friendships', 'calls', 'scheduledRings', 'dailySlots', 'invites', 'reports', 'suspensions', 'usernames', 'phones', 'ops']) {
     const { status } = await get(`${firestore}/${name}`);
     if (status !== 403) return `${name} answered ${status}`;
   }

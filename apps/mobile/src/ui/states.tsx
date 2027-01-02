@@ -8,6 +8,7 @@ import { Rings } from './Rings';
 import { Screen } from './Screen';
 import { space } from './theme';
 import { Txt } from './Txt';
+import { useSpoken } from './useSpoken';
 import { useColors } from './useTheme';
 
 /** Stays blank for a moment so quick loads don't flash. */
@@ -54,15 +55,17 @@ export const InlineError = ({ message, onRetry }: { message: string; onRetry: ()
   </View>
 );
 
+const OFFLINE = "You're offline. We'll catch up when you're back.";
 export const OfflineBar = () => {
   const c = useColors();
   const online = useOnline();
+  useSpoken(online ? null : OFFLINE);
   const edge = useSafeAreaInsets();
   return (
     <View aria-live="polite" style={{ backgroundColor: c.raised }}>
       {online ? null : (
         <View testID={ids.offline} style={{ paddingTop: edge.top + space.s, paddingBottom: space.s, paddingHorizontal: space.xl, alignItems: 'center' }}>
-          <Txt v="smallStrong">You&apos;re offline. We&apos;ll catch up when you&apos;re back.</Txt>
+          <Txt v="smallStrong">{OFFLINE}</Txt>
         </View>
       )}
     </View>

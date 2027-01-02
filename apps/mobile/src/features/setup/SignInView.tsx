@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { zoneCity } from '../../lib/format';
 import { ids } from '../../lib/testIds';
-import { Avatar, Button, PlusIcon, Row, Screen, space, Txt } from '../../ui';
+import { Avatar, Button, Field, PlusIcon, Row, Screen, space, Txt } from '../../ui';
 
 export interface LocalPerson {
   uid: string;
@@ -57,12 +57,42 @@ export const PlaySignInView = ({ onNew, onSample, onBack }: { onNew: () => Promi
   </Screen>
 );
 
-export const LiveSignInView = ({ buttons, error, onBack, onTerms, onPrivacy }: { buttons: ReactNode; error?: string | null; onBack: () => void; onTerms: () => void; onPrivacy: () => void }) => (
+export const LiveSignInView = ({ buttons, error, onBack, onTerms, onPrivacy, onReview }: { buttons: ReactNode; error?: string | null; onBack: () => void; onTerms: () => void; onPrivacy: () => void; onReview?: () => void }) => (
   <Screen testID={ids.screen.signIn} title="Sign in" onBack={onBack} footer={<View style={{ gap: space.m }}>{buttons}</View>}>
-    <Txt c="soft">We use this to keep your account safe. We never post anything or look at your contacts.</Txt>
+    <Txt c="soft">We use this only to know it's you. We never post anything.</Txt>
     {error ? <Txt c="dangerText" role="alert" style={{ marginTop: space.l }}>{error}</Txt> : null}
     <View style={{ flexGrow: 1 }} />
+    <Txt v="small" c="soft">By continuing you agree to the Terms. Harassment and abuse get an account closed.</Txt>
     <Row title="Terms" onPress={onTerms} testID={ids.settings.terms} />
     <Row title="Privacy" onPress={onPrivacy} testID={ids.settings.privacy} />
+    {onReview ? <Row title="App review sign-in" onPress={onReview} testID={ids.signIn.review} /> : null}
   </Screen>
 );
+
+/** For the people who check the app before it's published. They can't be asked to use their own Apple or Google account. */
+export const ReviewSignInView = ({ onSignIn, onBack }: { onSignIn: (email: string, password: string) => Promise<void>; onBack: () => void }) => {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const go = async () => {
+    if (busy || !email.trim() || !password) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await onSignIn(email.trim(), password);
+    } catch {
+      setError("That sign-in didn't work. Check the email and password in the review notes.");
+      setBusy(false);
+    }
+  };
+  return (
+    <Screen testID={ids.screen.signIn} title="App review sign-in" onBack={onBack} footer={<Button label="Sign in" busy={busy} disabled={!email.trim() || !password} onPress={() => void go()} testID={ids.signIn.review} />}>
+      <Txt c="soft" style={{ marginBottom: space.xl }}>Only for the accounts in the review notes.</Txt>
+      <View style={{ gap: space.l }}>
+        <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="username" testID={ids.signIn.email} />
+        <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} textContentType="password" onSubmitEditing={() => void go()} error={error} testID={ids.signIn.password} />
+      </View>
+    </Screen>
+  );
+};

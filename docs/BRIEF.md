@@ -1,4 +1,4 @@
-> The original request, kept as written. The app was renamed from "Ring" to "Fives" afterward.
+> The original request, kept as written. The app was renamed from "Ring" to "Fives" afterward, and then respelled "5ives".
 
 # Build "Ring": a daily 5-minute call with a friend
 
