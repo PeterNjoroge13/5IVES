@@ -249,6 +249,8 @@ describe('a decline', () => {
     const silent = await story('nothing', bobAnswers);
     expect(declined.end).toEqual(silent.end);
     expect(declined.pushes).toEqual(silent.pushes);
+    // The phone stops ringing before the note arrives, every time.
+    if (!bobAnswers) expect(silent.pushes?.map((p) => p.type).slice(-2)).toEqual(['stopRinging', 'note']);
     expect(declined.wakes).toEqual(silent.wakes);
   });
 
