@@ -59,8 +59,18 @@ async function adoptCurrent(): Promise<void> {
   if (session) adopt(session);
 }
 
+/**
+ * A "no" on the lock screen while the app was still starting reaches nobody: the library drops that event. All that
+ * is left is that a call was reported, and that it's gone. Without this the phone would ring for it a second time.
+ */
+async function noticeVanished(sessionId: string, at: string): Promise<void> {
+  const session = await Calls.getActiveCallSession();
+  if (session?.id !== sessionId) ledger.vanishedEarly(sessionId, Date.parse(at));
+}
+
 async function show(person: CallPerson): Promise<void> {
   await adoptCurrent();
+  if (ledger.wasDismissedEarly(person.callId, Date.now())) return handlers?.onDecline(person.callId);
   if (!ledger.needsShowing(person.callId)) return;
   await Calls.reportIncomingCall({
     ...callOptions,
@@ -88,6 +98,9 @@ export const realCallUI: NativeCallUI = {
     handlers = next;
     const subscriptions = [
       Calls.addCallSessionAddedListener(({ session }) => adopt(session)),
+      Calls.addIncomingCallReportedListener(({ id, meta }) => {
+        if (meta.flushed) quietly(noticeVanished(id, meta.timestamp));
+      }),
       Calls.addCallAnsweredListener(({ id, requestId }) => {
         heardAnswer(id, requestId);
         if (!ledger.callIdOf(id)) quietly(adoptCurrent());

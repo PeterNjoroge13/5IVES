@@ -479,6 +479,20 @@ describe('with LiveKit', () => {
     expect(await w.call(id)).toMatchObject({ status: 'ended', durationSeconds: 110 });
   });
 
+  it('checks a late "they are here" before believing it', async () => {
+    const ctx = make();
+    const id = await answered();
+    for (const u of ['ann', 'bob'])
+      await handleWebhook(ctx, event('track_published', u, id, TrackType.AUDIO));
+    const late = { ...event('track_published', 'ann', id, TrackType.AUDIO), createdAt: BigInt(Math.floor(w.clock.now / 1000)) };
+    wait(30_000);
+    await handleWebhook(ctx, event('participant_left', 'ann', id));
+    await handleWebhook(ctx, late as unknown as WebhookEvent);
+    expect((await w.part(id, 'ann')).leftAt).not.toBeNull();
+    await handleWebhook(make(true), late as unknown as WebhookEvent);
+    expect((await w.part(id, 'ann')).leftAt).toBeNull();
+  });
+
   it('closes the room again if someone turns up after the end', async () => {
     const id = await answered();
     await hangUp(w.ctx, 'ann', { callId: id });

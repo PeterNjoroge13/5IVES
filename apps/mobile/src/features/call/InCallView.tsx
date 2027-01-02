@@ -105,6 +105,8 @@ export const InCallView = ({ friend, note, state, now, level = 0, askingStarter,
             {note ? <Txt c="soft" center numberOfLines={3} testID={ids.call.note}>{note}</Txt> : null}
             <LinkButton label="Don't know what to talk about?" align="center" disabled={askingStarter} onPress={onStarter} testID={ids.call.nextStarter} />
           </View>
+        ) : state.error ? (
+          <Txt role="alert" c="dangerText" center>{state.error}</Txt>
         ) : null}
       </View>
     </Screen>

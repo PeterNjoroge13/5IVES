@@ -11,6 +11,9 @@ export const readWebhook = (
   apiSecret: string,
 ) => new WebhookReceiver(apiKey, apiSecret).receive(rawBody, authHeader);
 
+/** Older than this, a "they're here" is checked before it's believed. */
+const STALE_MS = 10_000;
+
 /** Someone counts as connected once their voice is in the room, not merely when they join. */
 export const handleWebhook = async (ctx: Ctx, e: WebhookEvent): Promise<void> => {
   const callId = e.room?.name;
@@ -18,6 +21,10 @@ export const handleWebhook = async (ctx: Ctx, e: WebhookEvent): Promise<void> =>
   if (!callId || callId.includes('/') || !uid) return;
 
   if (e.event === 'track_published' && e.track?.type === TrackType.AUDIO) {
+    // LiveKit tries again for a while when we don't answer. By then the person may have left, and counting them as
+    // present would keep a dead call open.
+    const sentAt = Number(e.createdAt) * 1000;
+    if (sentAt && ctx.now() - sentAt > STALE_MS && !(await ctx.rooms.isStillThere(callId, uid, ''))) return;
     const done = await applyEvent(ctx, callId, { type: 'connected', uid });
     // A pass outlives a very short call, and joining would open the room again.
     if (done && isOver(done.state.call)) await ctx.rooms.close(done.state.call.roomName);

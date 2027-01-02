@@ -1,12 +1,12 @@
-import { requestRecordingPermissionsAsync } from 'expo-audio';
-import { requestPermissionsAsync } from 'expo-notifications';
+import { callPermissions } from '../../calling/real/permissions';
 
 export interface Granted {
   notifications: boolean;
   microphone: boolean;
 }
 export const askPermissions = async (): Promise<Granted> => {
-  const notifications = await requestPermissionsAsync().then((r) => r.granted, () => false);
-  const microphone = await requestRecordingPermissionsAsync().then((r) => r.granted, () => false);
-  return { notifications, microphone };
+  // One prompt at a time.
+  const notifications = await callPermissions.askNotifications().catch(() => 'blocked');
+  const microphone = await callPermissions.askMicrophone().catch(() => 'blocked');
+  return { notifications: notifications === 'granted', microphone: microphone === 'granted' };
 };

@@ -5,6 +5,7 @@ import { firstName, resumeTime } from '../../lib/format';
 import { ids } from '../../lib/testIds';
 import { Avatar, Button, LinkButton, Rings, Row, Screen, space, Txt, type RingsMode } from '../../ui';
 import { AnyOfThem } from './AnyOfThem';
+import type { CallNeed } from './useCallNeed';
 import type { HomeState } from './homeState';
 
 export interface HomeActions {
@@ -16,6 +17,8 @@ export interface HomeActions {
   openFriend(uid: string): void;
   openRequests(): void;
   openRecap(): void;
+  /** Something a call needs is off on this phone. */
+  turnOn(): void;
 }
 type Person = (uid: string) => { name: string; photoURL: string | null; tint?: number | null };
 
@@ -59,10 +62,14 @@ const words = (s: HomeState, person: Person, zone: string, now: Millis, several:
       return { title: `You'll get your ${noun} sometime today`, body: pickUp, mode: 'apart' };
   }
 };
+const NEEDS: Record<CallNeed, { title: string; detail: string }> = {
+  microphone: { title: 'Turn on your microphone', detail: "It's off for this app, so friends can't hear you" },
+  notifications: { title: 'Turn on notifications', detail: "They're off, so you won't hear about missed calls" },
+};
 const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export const HomeView = ({
-  state, person, friends, possible, hours, requestCount, recapMonth, now, zone, busy, error, on, dev,
+  state, person, friends, possible, hours, requestCount, recapMonth, now, zone, off = null, busy, error, on, dev,
 }: {
   state: HomeState;
   person: Person;
@@ -76,6 +83,7 @@ export const HomeView = ({
   recapMonth: string | null;
   now: Millis;
   zone: string;
+  off?: CallNeed | null;
   busy?: boolean;
   error?: string | null;
   on: HomeActions;
@@ -104,6 +112,7 @@ export const HomeView = ({
       </View>
 
       <View style={{ marginTop: space.xl }}>
+          {off ? <Row title={NEEDS[off].title} detail={NEEDS[off].detail} onPress={on.turnOn} testID={ids.home.turnOn} /> : null}
           <Row title="When we can call you" detail={hours} onPress={on.editHours} testID={ids.home.hours} />
           {requestCount ? <Row title={requestCount === 1 ? 'Someone wants to be friends' : `${requestCount} people want to be friends`} detail="Take a look" onPress={on.openRequests} testID={ids.home.requests} /> : null}
           {recapMonth ? <Row title={`Your ${recapMonth}`} detail="Who you kept up with" onPress={on.openRecap} testID={ids.home.recap} /> : null}

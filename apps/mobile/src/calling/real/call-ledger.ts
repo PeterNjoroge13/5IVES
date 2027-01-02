@@ -40,11 +40,16 @@ export type ConnectStep = { kind: 'fulfill'; requestId: string } | { kind: 'repo
 
 /** Enough to recognize a late push. Old calls are forgotten after this many newer ones. */
 const REMEMBER = 20;
+/** As long as a ring, and a little slack for a slow start. */
+const REMEMBER_VANISHED_MS = 45_000;
 
 export class CallLedger {
   private calls = new Map<string, Entry>();
   /** Answers that arrived before we knew which call they belong to. */
   private earlyAnswers = new Map<string, string>();
+
+  /** Calls the phone showed and lost before this code was listening, by when they began. Which call it was isn't known. */
+  private vanished = new Map<string, number>();
 
   private entry(callId: string): Entry {
     let entry = this.calls.get(callId);
@@ -79,6 +84,23 @@ export class CallLedger {
   needsShowing(callId: string): boolean {
     const entry = this.calls.get(callId);
     return !entry || (!entry.sessionId && !entry.ended);
+  }
+
+  /** The phone showed a call while the app was still starting, and it's already off the screen. */
+  vanishedEarly(sessionId: string, at: number): void {
+    if (!this.bySession(sessionId)) this.vanished.set(sessionId, at);
+  }
+
+  /**
+   * True if this ringing call is the one that vanished: the person already said no on the lock screen, so it must
+   * not ring again. There is only ever one call at a time, and a ring is short, so a recent one has to be it.
+   */
+  wasDismissedEarly(callId: string, now: number): boolean {
+    const recent = [...this.vanished].some(([, at]) => Math.abs(now - at) < REMEMBER_VANISHED_MS);
+    this.vanished.clear();
+    if (!recent || !this.needsShowing(callId)) return false;
+    this.entry(callId).ended = 'ended';
+    return true;
   }
 
   /** The system is showing a call, however it got there. */

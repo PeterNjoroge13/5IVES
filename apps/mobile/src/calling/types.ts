@@ -56,6 +56,9 @@ export interface MediaHandlers {
   onDisconnected(): void;
 }
 
+/** The phone's settings don't let this app use the microphone. Trying again can't fix it, only the person can. */
+export class MicrophoneOff extends Error {}
+
 /** Carries the sound. One call at a time. */
 export interface CallMedia {
   connect(ticket: AudioTicket, handlers: MediaHandlers): Promise<void>;
