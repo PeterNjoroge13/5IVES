@@ -6,13 +6,13 @@ export const brand = {
   /** What the app calls the daily call, used in sentences like "You'll get your five sometime today". */
   callNoun: 'five',
   tagline: 'Five minutes with a friend, once a day.',
-  bundleId: 'com.example.friendcall',
+  bundleId: 'com.fivesapp.friendcall',
   scheme: 'friendcall',
   slug: 'friend-call-app',
   /** Placeholder until a real domain exists. */
   webOrigin: 'https://example.com',
-  /** Placeholder. Shown in Privacy, Terms and on the website. */
-  supportEmail: 'support@example.com',
+  /** Shown in Privacy, Terms and on the website. */
+  supportEmail: '5ives.support@gmail.com',
   /** Store pages, once they exist. Until then the website says "Coming soon". */
   appStoreUrl: null as string | null,
   playStoreUrl: null as string | null,

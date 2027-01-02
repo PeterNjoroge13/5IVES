@@ -41,7 +41,7 @@ SAFETY (Guideline 1.2)
 - People are only connected if both say yes. There is no browsing and there are no calls with strangers.
 - Report and Block are on every friend's page, and on every friend request.
 - Names and usernames are checked for abusive words. We can take down a name or a picture and close an account.
-- We look at each report within 24 hours (ONLY PROMISE THIS IF YOU WILL). Contact: SUPPORT EMAIL.
+- We look at each report within 24 hours (ONLY PROMISE THIS IF YOU WILL). Contact: 5ives.support@gmail.com.
 
 BACKGROUND MODES
 "voip" and "audio" are for incoming calls and the sound during them. Every VoIP push shows a call through CallKit.
