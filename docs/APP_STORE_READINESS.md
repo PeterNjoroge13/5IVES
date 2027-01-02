@@ -30,6 +30,7 @@ Last updated 2027-01-02. What stands between this app and the App Store, most im
 | Ringing, answering, missing, hanging up, keep talking, trying someone else | Done on the server and in browsers | `call.test.ts`, `calls.test.ts`, `calls.spec.ts` |
 | A decline looks like no answer, and votes stay secret | Done | `calls.test.ts` compares everything the friend can read |
 | Late, repeated and out-of-order messages | Done | `calls.test.ts`. Fixed: an old "they're here" from LiveKit could keep a finished call open |
+| The phone stops ringing before the "didn't line up" note arrives | Done | Fixed: either could come first. `calls.test.ts` |
 | Lost timers, several phones, reinstalling, closing the app in a call | Done on the server | `calls.test.ts`, `people.test.ts`, `session.test.ts` |
 | "Decline" on the locked screen while the app starts | Needs a phone | Fixed: the phone would have rung a second time. `real-call-ledger.test.ts` |
 | Microphone turned off | Needs a phone | Fixed: it looked like a bad connection. Now Home and the call say what's wrong. `session.test.ts` |
@@ -46,7 +47,7 @@ Last updated 2027-01-02. What stands between this app and the App Store, most im
 | Filter, report, block, contact (1.2) | Done | `decency.test.ts`, `care.test.ts`, `people.test.ts`. The contact address is still a placeholder |
 | Someone answers reports within a day (1.2) | Needs you | `npm run admin -- reports`, and an email alert from [RUNNING](RUNNING.md) |
 | Delete the account in the app (5.1.1) | Done. The Apple part needs a phone | `people.test.ts`, `account.spec.ts` |
-| Sign in with Apple next to Google (4.8) | Needs a phone | |
+| Sign in with Apple next to Google (4.8) | Needs a phone | The buttons now look the way Apple and Google require. Ours was yellow, and Apple allows only black or white |
 | Privacy policy in the app and online (5.1.1) | Needs you | Both exist. `legalIsDraft` is on until someone qualified has read it |
 | Privacy manifest and data answers | Done | `check-built-app.mjs` on the built app. [PRIVACY_ANSWERS](app-store/PRIVACY_ANSWERS.md) |
 | App Tracking Transparency | Not needed | There is no tracking |
