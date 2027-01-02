@@ -24,6 +24,7 @@ Last updated 2027-01-02. The app is built, except what needs real phones or acco
 - The iPhone and Android apps compile, on GitHub, for every push. The iPhone one is a simulator build without signing
 - The name filter, a declined invite that stays declined, and reports that keep what was shown at the time
 - Reviewer accounts: a practice friend who rings, answers and agrees to go on, and no way around the sign-in
+- Seven main screens open in the real iPhone app, in Apple's simulator
 - The admin commands, the status check and the checks in front of a deploy
 - The content of Apple and Google push messages, LiveKit tokens and webhook signatures
 

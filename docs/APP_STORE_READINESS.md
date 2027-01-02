@@ -91,7 +91,8 @@ Last updated 2027-01-02. What stands between this app and the App Store, most im
 | Contrast and button size | Done | `theme.test.ts`, 48 points |
 | VoiceOver | Needs a phone | Fixed: an iPhone wouldn't have said that a call connected or "Keep talking?" |
 | Large text, less motion | Needs a phone | Built in, seen only in a browser |
-| iPhone pictures | See below | [`app-store/screenshots`](app-store/screenshots/) |
+| Main screens in the real iPhone app | Done in a simulator | Seven screens opened on an iPhone 18 Pro and Pro Max without trouble: `take-shots.mjs`, the "pictures" job |
+| iPhone pictures for the store | Needs you | Made on GitHub, but nobody has looked at them yet. [Where they are](app-store/screenshots/README.md) |
 
 ## 6. Store page and builds
 
