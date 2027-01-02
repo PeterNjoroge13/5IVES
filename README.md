@@ -1,4 +1,4 @@
-# Fives
+# 5ives
 
 Once a day, at a surprise time, your phone and a friend's phone ring at the same moment, and you talk for five minutes.
 

@@ -1,6 +1,8 @@
 /** Everything that changes if the app is renamed. Nothing else may hard-code these. */
 export const brand = {
-  name: 'Fives',
+  name: '5ives',
+  /** How the name is said, in lowercase letters. Usernames that sound official are blocked with it. */
+  spoken: 'fives',
   /** What the app calls the daily call, used in sentences like "You'll get your five sometime today". */
   callNoun: 'five',
   tagline: 'Five minutes with a friend, once a day.',

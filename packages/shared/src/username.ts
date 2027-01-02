@@ -14,16 +14,16 @@ export const usernameSchema = z
   .regex(/^[a-z0-9._]+$/, 'Use only letters, numbers, dots and underscores')
   .regex(/^(?!.*[._]{2}).*[a-z0-9]$/, "Dots and underscores can't be doubled or come last");
 
-const NAME = brand.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+const NAMES = [brand.name.toLowerCase().replace(/[^a-z0-9]/g, ''), brand.spoken];
 /** Names that would let someone pass for the people who run the app. */
 const OFFICIAL = new Set([
-  NAME, 'admin', 'administrator', 'moderator', 'support', 'help', 'helpdesk', 'official', 'staff', 'team', 'security',
+  ...NAMES, 'admin', 'administrator', 'moderator', 'support', 'help', 'helpdesk', 'official', 'staff', 'team', 'security',
   'safety', 'system', 'root', 'owner', 'privacy', 'terms', 'abuse', 'report', 'contact', 'info', 'billing', 'apple', 'google', 'null', 'undefined', 'deleted', 'everyone',
 ]);
 /** "f1ves_support" and "Admin99" count too. */
 export const isOfficial = (username: string): boolean => {
   const plain = username.replace(/[._]/g, '').replace(/1/g, 'i').replace(/0/g, 'o').replace(/\d+$/, '');
-  return OFFICIAL.has(plain) || OFFICIAL.has(username) || (plain.startsWith(NAME) && OFFICIAL.has(plain.slice(NAME.length)));
+  return OFFICIAL.has(plain) || OFFICIAL.has(username) || NAMES.some((name) => plain.startsWith(name) && OFFICIAL.has(plain.slice(name.length)));
 };
 
 /** "Zoë Hart" as "zoehart". Empty when there's nothing to work with, such as a name in another script. */

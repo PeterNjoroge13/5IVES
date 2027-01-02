@@ -8,7 +8,7 @@ describe('usernames', () => {
   it.each(['ab', 'a'.repeat(21), '9ann', '.ann', 'ann.', 'ann_', 'a..b', 'a._b', 'ann lee', 'ann-lee', 'añn', 'аnn', 'a/b', '__proto__', '@ann'])(
     'refuses %s', (u) => expect(read(u).success).toBe(false));
   it('keeps official-sounding names away from people', () => {
-    for (const u of ['admin', 'fives', 'f1ves', 'fives_support', 'supp0rt', 'support99', 'fives.help']) expect(isOfficial(u), u).toBe(true);
+    for (const u of ['admin', 'fives', 'f1ves', 'fives_support', 'supp0rt', 'support99', 'fives.help', '5ives', '5ives_support']) expect(isOfficial(u), u).toBe(true);
     for (const u of ['ann', 'five', 'fiveson', 'helpful', 'teammate']) expect(isOfficial(u), u).toBe(false);
   });
   it('can be suggested from a name', () => {

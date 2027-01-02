@@ -7,6 +7,8 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
+// With .ts on purpose: plain Node loads this file.
+import { brand } from '../packages/shared/src/brand.ts';
 
 const root = join(import.meta.dirname, '..');
 const built = join(root, 'play/build');
@@ -82,11 +84,11 @@ writeFileSync(
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fives</title>
-<meta name="claude:search" content="A version of the Fives app to play with on a phone. Fives calls you and a friend at the same surprise moment once a day, for five minutes. This one runs by itself with sample friends who pick up. There is no real audio and nothing is sent anywhere.">
+<title>${brand.name}</title>
+<meta name="claude:search" content="A version of the ${brand.name} app to play with on a phone. ${brand.name} calls you and a friend at the same surprise moment once a day, for five minutes. This one runs by itself with sample friends who pick up. There is no real audio and nothing is sent anywhere.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Fives">
+<meta name="apple-mobile-web-app-title" content="${brand.name}">
 <link rel="icon" href="data:image/x-icon;base64,${readFileSync(join(built, 'favicon.ico')).toString('base64')}">
 <style>
 html, body { height: 100%; margin: 0; }

@@ -1,6 +1,6 @@
 # Working on this app
 
-Fives (called "Ring" in the original brief, and the name may change again) is a daily, surprise, 5-minute call between two mutual friends. The full brief is in `docs/BRIEF.md`. Start with `docs/PROGRESS.md`.
+5ives, said "fives" (called "Ring" in the original brief, and the name may change again) is a daily, surprise, 5-minute call between two mutual friends. The full brief is in `docs/BRIEF.md`. Start with `docs/PROGRESS.md`.
 
 ## Boundaries
 

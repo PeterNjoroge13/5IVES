@@ -84,3 +84,4 @@ The owner asked on 2026-12-31 for a temporary app to play with on a phone, befor
 
 48. **The real app and the real server code, not a mockup.** Both run inside the page. Only Firebase is swapped, for the small stand-ins in `apps/mobile/src/play/`. Normal and phone builds never include them.
 49. **It can't reach anyone.** No server, no real audio, and its invite links say they only work in the real app. Sample friends always pick up.
+50. **Respelled "Fives" as "5ives"** on 2027-01-01, at the owner's request. This replaces the spelling in decision 18. It's still said "fives", so usernames that look like either spelling stay blocked.

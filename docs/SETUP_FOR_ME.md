@@ -39,7 +39,7 @@ Git ignores the first two files, and also `.p8` files and `google-services.json`
 
 Do this first. The bundle ID is the app's permanent ID with Apple and Google. After the app is in a store, it can't change.
 
-1. Settle the name. It's "Fives" for now. Before you register anything, search the App Store, Google Play and a trademark database for it.
+1. Settle the name. It's "5ives", with "5ives: Stay Connected" as the App Store listing name. You only find out if a listing name is free when you create the listing.
 2. Open `packages/shared/src/brand.ts` and change:
    - `name` and `tagline`: what people see
    - `bundleId`: something only you would use, like `com.yourname.appname`. Use small letters and numbers, with no spaces or dashes
