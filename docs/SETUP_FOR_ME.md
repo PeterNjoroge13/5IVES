@@ -33,6 +33,14 @@ Keep a private note with these as you collect them. Three places hold them:
 
 Git ignores the first two files, and also `.p8` files and `google-services.json`. The repo is public, so run `git status` before every commit and make sure none of them is listed.
 
+**Check as you go.** After steps 2, 3, 4 and 6, run this in the project's main folder:
+
+```
+npm run check-setup
+```
+
+It asks Firebase, LiveKit and Apple if your values work, and says what to fix. It changes nothing and rings no phone. It asks for the LiveKit key and Apple's `.p8` file, and doesn't save them.
+
 ---
 
 ## 1. Choose the name and the bundle ID

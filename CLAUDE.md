@@ -42,6 +42,7 @@ Node 24.12+ and Java 21+ are required.
 - `npm run demo`: the whole app locally with eight demo people
 - `npm run typecheck`, `npm run lint`
 - `npm run build:site`: the public website. `npm run smoke -- --local`: outside checks against the running demo
+- `npm run check-setup`: asks Firebase, LiveKit and Apple if the owner's values work. For the owner, while setting up
 - `npm run preflight`: what is still missing for a store build. `npm run deploy` and EAS builds are for the owner only
 - `npm run test:unit`: pure logic. `npm run test:emulators`: rules and backend. `npm run test:e2e`: two browsers. The last two need the demo stopped
 
