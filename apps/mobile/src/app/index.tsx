@@ -2,6 +2,8 @@ import { router, usePathname, type Href } from 'expo-router';
 import { useEffect } from 'react';
 import { signOut, useAuth } from '../lib/auth';
 import { useData } from '../lib/data';
+import { Tour } from '../features/dev/Tour';
+import { env } from '../lib/env';
 import { useFlow } from '../lib/flow';
 import { ErrorScreen, Loading } from '../ui';
 
@@ -30,6 +32,7 @@ export default function Index() {
   const { uid } = useAuth();
   const { status, me, retry } = useData();
   const { loaded, finishingSetup } = useFlow();
+  if (env.shots) return <Tour />;
   if (uid === undefined || !loaded) return <Loading />;
   if (uid === null) return <GoTo href="/welcome" />;
   if (status === 'error') return <ErrorScreen onRetry={retry} onSignOut={() => void signOut()} />;
