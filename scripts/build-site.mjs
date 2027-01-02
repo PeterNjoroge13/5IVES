@@ -58,7 +58,7 @@ ${secret ? '<meta name="robots" content="noindex">\n' : ''}<link rel="icon" href
 <body>
 <header>${logo}</header>
 <main>${body}</main>
-<footer><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/delete-account">Delete your account</a><a href="mailto:${esc(brand.supportEmail)}">Contact</a></footer>
+<footer><a href="/support">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/delete-account">Delete your account</a><a href="mailto:${esc(brand.supportEmail)}">Contact</a></footer>
 ${script}</body>
 </html>
 `;
@@ -66,8 +66,9 @@ const ring = (x, y, color, inside = '') => `${inside}<circle cx="${x}" cy="${y}"
 const rings = (apart, inside = '') => `<div class="rings"><svg viewBox="0 0 340 220" aria-hidden="true">${ring(86, 130, 'var(--me)')}${ring(apart ? 254 : 220, 90, 'var(--friend)', inside)}</svg></div>`;
 const store = (name, url) => (url ? `<li><a href="${esc(url)}">${name}</a></li>` : `<li>${name}<span>Coming soon</span></li>`);
 const stores = `<ul class="stores">${store('iPhone app', brand.appStoreUrl)}${store('Android app', brand.playStoreUrl)}</ul>`;
-const legalPage = ({ title, parts }) =>
-  `<h1>${esc(title)}</h1><p class="small">${legalIsDraft ? `Draft. The final version will be here before ${esc(brand.name)} opens to the public.` : `Last changed ${esc(legalUpdated)}.`}</p>` +
+const legalPage = ({ title, parts }, dated = true) =>
+  `<h1>${esc(title)}</h1>` +
+  (dated ? `<p class="small">${legalIsDraft ? `Draft. The final version will be here before ${esc(brand.name)} opens to the public.` : `Last changed ${esc(legalUpdated)}.`}</p>` : '') +
   parts.map(([h, t]) => `<section><h2>${esc(h)}</h2><p>${esc(t)}</p></section>`).join('');
 
 rmSync(out, { recursive: true, force: true });
@@ -102,6 +103,7 @@ ${stores}
 }));
 write('privacy.html', page({ title: `Privacy at ${brand.name}`, description: 'What we keep, who sees it, and how to delete it.', body: legalPage(legal.privacy) }));
 write('terms.html', page({ title: `Terms of ${brand.name}`, description: 'The rules, in plain words.', body: legalPage(legal.terms) }));
+write('support.html', page({ title: `Help with ${brand.name}`, description: 'Answers to common questions, and how to reach us.', body: legalPage(legal.support, false) }));
 write('delete-account.html', page({ title: `Delete your ${brand.name} account`, description: 'How to delete your account and what is deleted.', body: legalPage(legal.deletion) }));
 write('404.html', page({ title: 'Nothing here', description: brand.tagline, secret: true, body: `${rings(true)}<h1>Nothing here</h1><p>That page doesn't exist. <a href="/">Go to the start</a></p>` }));
 if (teamId)

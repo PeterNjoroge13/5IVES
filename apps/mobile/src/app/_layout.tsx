@@ -4,7 +4,7 @@ import { InstrumentSans_400Regular } from '@expo-google-fonts/instrument-sans/40
 import { InstrumentSans_500Medium } from '@expo-google-fonts/instrument-sans/500Medium';
 import { InstrumentSans_600SemiBold } from '@expo-google-fonts/instrument-sans/600SemiBold';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -12,6 +12,7 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { CallProvider } from '../features/call/CallProvider';
 import { useInviteAfterSetup } from '../features/invite/useInviteAfterSetup';
+import { useNotificationTaps } from '../features/useNotificationTaps';
 import { UpdateGate } from '../features/UpdateGate';
 import { AuthProvider, useAuth } from '../lib/auth';
 import { DataProvider, useData } from '../lib/data';
@@ -67,14 +68,17 @@ const Pages = () => {
   const { me, status } = useData();
   const { loaded } = useFlow();
   const c = useColors();
+  const here = usePathname();
   useInviteAfterSetup();
   // Wait once, at launch, so a link straight to a page isn't turned away before we know who this is.
   const known = loaded && (uid === null || (!!uid && status !== 'loading'));
   const [started, setStarted] = useState(known);
   if (known && !started) setStarted(true);
+  const inside = !!uid && status === 'ready' && !!me?.onboardingComplete;
+  // The start page has to send people home first, or it would replace the page the notification opened.
+  useNotificationTaps(started && inside && here !== '/');
   if (!started) return <Loading />;
 
-  const inside = !!uid && status === 'ready' && !!me?.onboardingComplete;
   const settingUp = !!uid && status === 'ready' && !me?.onboardingComplete;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
@@ -112,6 +116,7 @@ const Pages = () => {
         <Stack.Screen name="dev/gallery" />
       </Stack.Protected>
       <Stack.Screen name="i/[code]" options={{ animation: 'fade' }} />
+      <Stack.Screen name="help" />
       <Stack.Screen name="privacy" />
       <Stack.Screen name="terms" />
       <Stack.Screen name="+not-found" />

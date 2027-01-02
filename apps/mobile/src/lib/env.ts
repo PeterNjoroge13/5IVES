@@ -12,6 +12,8 @@ export const env = {
   callMedia: pick(process.env.EXPO_PUBLIC_CALL_MEDIA, ['local', 'livekit'] as const, 'local'),
   /** Finding friends in the phone's contacts. Turn on only once the server can send texts. */
   contacts: pick(process.env.EXPO_PUBLIC_CONTACTS, ['on', 'off'] as const, 'off'),
+  /** Shows the sign-in for the people who check the app at Apple and Google. The server decides who it works for. */
+  reviewSignIn: process.env.EXPO_PUBLIC_REVIEW_SIGNIN === 'on',
   googleWebClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? '',
   googleIosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID ?? '',
   firebase: {

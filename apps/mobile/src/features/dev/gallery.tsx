@@ -2,7 +2,7 @@ import { addDays, AVAILABILITY_PRESETS, everyDay, localDate, NO_FEED, type CallD
 import type { ReactNode } from 'react';
 import type { Friend } from '../../lib/data';
 import { ids } from '../../lib/testIds';
-import { Confirm, ErrorScreen, Loading, Screen, Txt } from '../../ui';
+import { AppleMark, Button, Confirm, ErrorScreen, Loading, Screen, Txt } from '../../ui';
 import { UpdateView } from '../UpdateGate';
 import { AfterCallView } from '../call/AfterCallView';
 import { IncomingView } from '../call/IncomingView';
@@ -25,7 +25,7 @@ import { PauseView, SettingsView } from '../settings/SettingsView';
 import { HoursView } from '../setup/HoursView';
 import { PermissionsView } from '../setup/PermissionsView';
 import { ProfileView } from '../setup/ProfileView';
-import { LocalSignInView } from '../setup/SignInView';
+import { LiveSignInView, LocalSignInView, ReviewSignInView } from '../setup/SignInView';
 import { WelcomeView } from '../setup/WelcomeView';
 
 /** Every screen in every state, from made-up data. Local only. Open /dev/gallery?show=<name>. */
@@ -58,7 +58,7 @@ const me: UserDoc = {
 };
 
 const home = (state: HomeState, extra: Partial<Parameters<typeof HomeView>[0]> = {}) => (
-  <HomeView state={state} person={person} friends={friends} possible={friends} hours="Every day, 6 pm to 9 pm" requestCount={0} recapMonth={null} now={NOW} zone={zone} on={{ invite: none, editHours: none, resume: none, skip: none, callBack: none, openFriend: none, openRequests: none, openRecap: none }} {...extra} />
+  <HomeView state={state} person={person} friends={friends} possible={friends} hours="Every day, 6 pm to 9 pm" requestCount={0} recapMonth={null} now={NOW} zone={zone} on={{ invite: none, editHours: none, resume: none, skip: none, callBack: none, openFriend: none, openRequests: none, openRecap: none, turnOn: none }} {...extra} />
 );
 
 const base: CallDoc = {
@@ -124,6 +124,7 @@ export const GALLERY: Record<string, () => ReactNode> = {
   'home-hours-over': () => home({ kind: 'hoursOver' }),
   'home-talked': () => home({ kind: 'talked', friendUid: 'demo-tom', seconds: 300 }),
   'home-missed': () => home({ kind: 'missed', friendUid: 'demo-marcus', canCallBack: true }),
+  'home-microphone-off': () => home({ kind: 'waiting' }, { off: 'microphone' }),
   'home-missed-error': () => home({ kind: 'missed', friendUid: 'demo-marcus', canCallBack: true }, { error: "They can't be reached right now. Try another time." }),
   'home-paused': () => home({ kind: 'paused', until: NOW + 7 * DAY }),
   'home-paused-forever': () => home({ kind: 'paused', until: null }),
@@ -191,6 +192,9 @@ export const GALLERY: Record<string, () => ReactNode> = {
   'blocked-empty': () => <BlockedView people={[]} onRetry={none} onUnblock={soon} onBack={none} />,
   delete: () => <DeleteAccountView onDelete={soon} onBack={none} />,
   confirm: () => <Screen testID={ids.screen.gallery}><Txt>Behind the dialog</Txt><Confirm open title="Block Marcus?" body="Marcus can't call you or send you another invite. Marcus isn't told. You can undo this in Settings." confirm="Block" danger onConfirm={none} onClose={none} /></Screen>,
+  help: () => <LegalView page="support" onBack={none} />,
+  'review-sign-in': () => <ReviewSignInView onBack={none} onSignIn={soon} />,
+  'live-sign-in': () => <LiveSignInView buttons={<Button label="Continue with Apple" icon={AppleMark} onPress={none} testID={ids.signIn.apple} />} onBack={none} onTerms={none} onPrivacy={none} onReview={none} />,
   privacy: () => <LegalView page="privacy" onBack={none} />,
   terms: () => <LegalView page="terms" onBack={none} />,
   'landing-valid': () => landing({ kind: 'valid', name: 'Maya Okafor', photoURL: null }),

@@ -1,11 +1,11 @@
 import { brand, legal, legalIsDraft, legalUpdated, type Millis, type Rhythm } from '@app/shared';
 import { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { zoneCity, zoneTime } from '../../lib/format';
 import type { Look } from '../../lib/look';
 import { ids } from '../../lib/testIds';
 import { LOOKS, RHYTHMS } from './SettingsView';
-import { Button, Choices, Confirm, Field, InlineError, InlineLoading, LinkButton, Row, Screen, space, Txt } from '../../ui';
+import { Button, Choices, Confirm, Field, InlineError, InlineLoading, LinkButton, notify, Row, Screen, space, Txt } from '../../ui';
 
 /** Used if the phone can't list every zone. */
 const COMMON = [
@@ -108,14 +108,15 @@ export const LookView = ({ value, onChoose, onBack }: { value: Look; onChoose: (
   </Screen>
 );
 
-export const LegalView = ({ page, onBack }: { page: 'privacy' | 'terms'; onBack: () => void }) => (
+export const LegalView = ({ page, onBack }: { page: 'privacy' | 'terms' | 'support'; onBack: () => void }) => (
   <Screen testID={ids.screen[page]} title={legal[page].title} onBack={onBack}>
-    <Txt v="small" c="soft" style={{ marginBottom: space.l }}>{legalIsDraft ? `Draft. The final version will be here before ${brand.name} opens to the public.` : `Last changed ${legalUpdated}.`}</Txt>
+    {page === 'support' ? null : <Txt v="small" c="soft" style={{ marginBottom: space.l }}>{legalIsDraft ? `Draft. The final version will be here before ${brand.name} opens to the public.` : `Last changed ${legalUpdated}.`}</Txt>}
     {legal[page].parts.map(([heading, text]) => (
       <View key={heading} style={{ marginBottom: space.xl }}>
         <Txt v="heading">{heading}</Txt>
         <Txt style={{ marginTop: space.xs }}>{text}</Txt>
       </View>
     ))}
+    {page === 'support' ? <Button label="Write to us" kind="quiet" onPress={() => void Linking.openURL(`mailto:${brand.supportEmail}`).catch(() => notify(`Write to ${brand.supportEmail}`))} testID={ids.help.write} /> : null}
   </Screen>
 );

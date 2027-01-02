@@ -88,7 +88,7 @@ test('an account from start to finish: invite on the website, download, report, 
   await web.page.screenshot({ path: '.artifacts/site-invite.png', fullPage: true });
   await web.page.goto(`${SITE}/i/thisisnotacode123`);
   await expect(web.page.getByRole('heading', { name: 'This invite has run out' })).toBeVisible();
-  for (const [path, title] of [['/', /Your phone rings/], ['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/delete-account', 'Delete your account']] as const) {
+  for (const [path, title] of [['/', /Your phone rings/], ['/support', 'Help'], ['/privacy', 'Privacy'], ['/terms', 'Terms'], ['/delete-account', 'Delete your account']] as const) {
     await web.page.goto(SITE + path);
     await expect(web.page.getByRole('heading', { level: 1, name: title })).toBeVisible();
     await web.page.screenshot({ path: `.artifacts/site-${path.slice(1) || 'home'}.png`, fullPage: true });
