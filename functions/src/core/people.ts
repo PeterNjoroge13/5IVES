@@ -14,6 +14,8 @@ import { at } from './db';
 import { AppError } from './errors';
 import { claimUsername } from './names';
 import { removeDevices } from './notify';
+import { isReviewer } from './practice';
+import { planReviewRing } from './review';
 
 const OK = { ok: true } as const;
 
@@ -153,6 +155,7 @@ export const registerDevice = async (ctx: Ctx, uid: string, i: ApiInput<'registe
     tx.set(r.device(uid, deviceId), { ...device, updatedAt: ctx.now() });
     tx.update(user.ref, { hasDevice: true });
   });
+  if (isReviewer(uid)) await planReviewRing(ctx, uid);
   return OK;
 };
 

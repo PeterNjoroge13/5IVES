@@ -2,11 +2,48 @@ import type { Query } from 'firebase-admin/firestore';
 import { LIMITS } from '@app/shared';
 import type { Ctx } from './ctx';
 import { chunks } from './db';
-import { DAY } from './limits';
+import { DAY, MINUTE } from './limits';
 
 /** Planning data must outlive the longest look back, which is a week for people who want fewer calls. */
 const KEEP_MS = 14 * DAY;
 const PER_RUN = 2000;
+
+/** ops/heartbeat: server only. When each regular job last got through, so a stopped schedule can be noticed. */
+export type Job = 'plan' | 'minute' | 'hour';
+const heartbeat = (ctx: Ctx) => ctx.db.doc('ops/heartbeat');
+export const beat = async (ctx: Ctx, job: Job): Promise<void> => void (await heartbeat(ctx).set({ [job]: ctx.now() }, { merge: true }));
+
+const EXPECTED_MS: Record<Job, number> = { minute: 5 * MINUTE, plan: 40 * MINUTE, hour: 130 * MINUTE };
+export interface ServerStatus {
+  jobs: { job: Job; last: number | null; late: boolean }[];
+  openReports: number;
+  /** Longest wait first. */
+  oldestReportAt: number | null;
+  /** How many calls are going on. Never who, and never anything about rings still to come. */
+  liveCalls: number;
+  accounts: number;
+}
+/** For `npm run admin -- status`. */
+export const serverStatus = async (ctx: Ctx): Promise<ServerStatus> => {
+  const now = ctx.now();
+  const [beats, reports, live, accounts] = await Promise.all([
+    heartbeat(ctx).get(),
+    ctx.db.collection('reports').select('createdAt', 'handledAt').get(),
+    ctx.db.collection('calls').where('status', 'in', ['ringing', 'connecting', 'active']).count().get(),
+    ctx.db.collection('users').count().get(),
+  ]);
+  const open = reports.docs.filter((d) => !d.get('handledAt')).map((d) => d.get('createdAt') as number);
+  return {
+    jobs: (Object.keys(EXPECTED_MS) as Job[]).map((job) => {
+      const last = (beats.get(job) as number | undefined) ?? null;
+      return { job, last, late: last === null || now - last > EXPECTED_MS[job] };
+    }),
+    openReports: open.length,
+    oldestReportAt: open.length ? Math.min(...open) : null,
+    liveCalls: live.data().count,
+    accounts: accounts.data().count,
+  };
+};
 
 const clear = async (ctx: Ctx, old: Query): Promise<number> => {
   const docs = (await old.limit(PER_RUN).select().get()).docs;

@@ -60,6 +60,21 @@ export const markHandled = async (ctx: Ctx, id: string, outcome: string): Promis
   await ctx.db.doc(`reports/${id}`).update({ handledAt: ctx.now(), outcome });
 };
 
+export const oneReport = async (ctx: Ctx, id: string): Promise<(ReportDoc & { id: string }) | null> => {
+  const d = await ctx.db.doc(`reports/${id}`).get();
+  return d.exists ? { id, ...(d.data() as ReportDoc) } : null;
+};
+
+/** Takes down a picture, or a name, that breaks the rules. The account stays open, and they can pick another. */
+export const takeDown = async (ctx: Ctx, uid: string, what: 'photo' | 'name'): Promise<void> => {
+  const r = at(ctx.db);
+  const change = what === 'photo' ? { photoURL: null } : { displayName: 'Friend' };
+  const batch = ctx.db.batch();
+  batch.update(r.user(uid), change);
+  batch.update(r.profile(uid), change);
+  await batch.commit();
+};
+
 /** Apps older than this ask to be updated and do nothing else. */
 export const setMinVersion = async (ctx: Ctx, platform: 'ios' | 'android' | 'web', version: string): Promise<void> => {
   await ctx.db.doc('config/app').set({ minVersion: { [platform]: version } } satisfies AppConfigDoc, { merge: true });

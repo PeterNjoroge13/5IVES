@@ -4,7 +4,7 @@ import { getFirestore } from 'firebase-admin/firestore';
 import { getFunctions } from 'firebase-admin/functions';
 import { getMessaging } from 'firebase-admin/messaging';
 import { setGlobalOptions } from 'firebase-functions/v2';
-import { onCall, onRequest } from 'firebase-functions/v2/https';
+import { HttpsError, onCall, onRequest } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { onTaskDispatched } from 'firebase-functions/v2/tasks';
 import { defineSecret } from 'firebase-functions/params';
@@ -14,7 +14,8 @@ import type { Ctx } from './core/ctx';
 import { makeRecaps } from './core/recaps';
 import { dispatchDue, planAll } from './core/rings';
 import { endSuspendedCalls } from './core/safety';
-import { tidy } from './core/upkeep';
+import { mayUse } from './core/practice';
+import { beat, tidy } from './core/upkeep';
 import { localTiming } from './dev/dev';
 import { runDemoFriends } from './dev/demoFriends';
 import { invoke, type DevName } from './invoke';
@@ -71,7 +72,11 @@ const getCtx = (): Ctx => {
 };
 
 const callable = (name: ApiName | DevName) =>
-  onCall((r) => invoke(getCtx, name, r.auth?.uid ?? null, r.data, r.rawRequest.ip));
+  onCall((r) => {
+    // The demo people sign in with passwords, so this can't hold in the emulator.
+    if (r.auth && !inEmulator && !mayUse(r.auth, Date.now())) throw new HttpsError('permission-denied', 'This sign-in no longer works.', { code: 'closed' });
+    return invoke(getCtx, name, r.auth?.uid ?? null, r.data, r.rawRequest.ip);
+  });
 
 export const completeOnboarding = callable('completeOnboarding');
 export const updateProfile = callable('updateProfile');
@@ -116,20 +121,27 @@ export const exportMyData = callable('exportMyData');
 export const reportProblem = callable('reportProblem');
 export const deleteAccount = callable('deleteAccount');
 
-export const planJob = onSchedule('every 15 minutes', async () => void (await planAll(getCtx())));
+// Planning reads everyone, so it gets more time and memory than the rest.
+export const planJob = onSchedule({ schedule: 'every 15 minutes', timeoutSeconds: 300, memory: '512MiB' }, async () => {
+  const c = getCtx();
+  await planAll(c);
+  await beat(c, 'plan');
+});
 export const minuteJob = onSchedule('every 1 minutes', async () => {
   const c = getCtx();
   // Each part runs even if another fails.
   const results = await Promise.allSettled([dispatchDue(c), sweepCalls(c), endSuspendedCalls(c)]);
   for (const r of results)
     if (r.status === 'rejected') console.error('Part of the minute job failed', r.reason);
+  if (results.every((r) => r.status === 'fulfilled')) await beat(c, 'minute');
 });
 /** Two hourly jobs in one, because Google charges for each schedule after the third. */
-export const recapJob = onSchedule('every 1 hours', async () => {
+export const recapJob = onSchedule({ schedule: 'every 1 hours', timeoutSeconds: 300, memory: '512MiB' }, async () => {
   const c = getCtx();
   const results = await Promise.allSettled([makeRecaps(c), tidy(c)]);
   for (const r of results)
     if (r.status === 'rejected') console.error('Part of the hourly job failed', r.reason);
+  if (results.every((r) => r.status === 'fulfilled')) await beat(c, 'hour');
 });
 
 export const callTick = onTaskDispatched<{ callId: string }>(

@@ -3,7 +3,7 @@ rules_version = '2';
 // The app reads what belongs to it and writes nothing. Every change goes through a function.
 // Anything not listed here is closed: scheduledRings, dailySlots, calls/*/private, pairStats, invites,
 // blocks, reports, rateLimits, suspensions, devices,
-// usernames, phones, declines.
+// usernames, phones, declines, ops.
 service cloud.firestore {
   match /databases/{database}/documents {
     function me() {

@@ -28,6 +28,7 @@ import type { Ctx } from './ctx';
 import { at, eachSafely, isReachable, newId, readPair, ringIdFor, type BlockDoc, type PairFacts } from './db';
 import { AppError } from './errors';
 import { checkLimit, DAY, HOUR, MINUTE } from './limits';
+import { isOutsideThePlan } from './practice';
 
 /** Does everything about this pair allow a ring at this moment? Never says which part didn't. */
 const mayRing = (ctx: Ctx, f: PairFacts, now: Millis): boolean =>
@@ -173,7 +174,7 @@ export const planAll = async (ctx: Ctx): Promise<number> => {
     };
 
   const plan = planRings({
-    users: [...people].map(([uid, u]) => ({ ...u, uid, reachable: isReachable(ctx, u) })),
+    users: [...people].filter(([uid]) => !isOutsideThePlan(uid)).map(([uid, u]) => ({ ...u, uid, reachable: isReachable(ctx, u) })),
     friendships: friendships.docs.map((d) => ({
       members: (d.data() as FriendshipDoc).members,
       accepted: true,
