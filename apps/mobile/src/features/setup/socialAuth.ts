@@ -1,11 +1,13 @@
 import * as Apple from 'expo-apple-authentication';
-import { useIdTokenAuthRequest } from 'expo-auth-session/providers/google';
+import { exchangeCodeAsync } from 'expo-auth-session';
+import { discovery, useIdTokenAuthRequest } from 'expo-auth-session/providers/google';
 import * as Crypto from 'expo-crypto';
 import { GoogleAuthProvider, OAuthProvider, signInWithCredential, updateProfile } from 'firebase/auth';
 import { useMemo } from 'react';
 import { Platform } from 'react-native';
 import { env } from '../../lib/env';
 import { auth } from '../../lib/firebase';
+import { googleToken } from './googleToken';
 
 export interface SocialAuth {
   /** null when this phone or this build can't use it. Resolves false when the person closed the window. */
@@ -38,6 +40,8 @@ export const useSocialAuth = (): SocialAuth => {
     clientId: env.googleWebClientId || 'not-set-up',
     iosClientId: env.googleIosClientId || 'not-set-up',
     androidClientId: env.googleWebClientId || 'not-set-up',
+    // A code works once, and googleToken uses it.
+    shouldAutoExchangeCode: false,
   });
   return useMemo(
     () => ({
@@ -45,9 +49,9 @@ export const useSocialAuth = (): SocialAuth => {
       google:
         configured && request
           ? async () => {
-              const result = await prompt();
-              if (result.type !== 'success') return false;
-              await signInWithCredential(auth, GoogleAuthProvider.credential(result.params.id_token));
+              const token = await googleToken(await prompt(), request, (e) => exchangeCodeAsync(e, discovery));
+              if (!token) return false;
+              await signInWithCredential(auth, GoogleAuthProvider.credential(token));
               return true;
             }
           : null,

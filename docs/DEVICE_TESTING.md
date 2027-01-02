@@ -128,11 +128,34 @@ Some Android makers close apps to save battery, and Android doesn't deliver anyt
 - [ ] Contacts (only with step 11 of the setup guide): the code arrives and fills in by itself, and a friend in the contacts shows up
 - [ ] Contacts refused, and on iPhone "only some contacts": the app explains it, and "Share more contacts" works
 
+- [ ] With the microphone off, Home says "Turn on your microphone", and tapping it opens the right place. It goes away after you allow it
+- [ ] Answering with the microphone off: the call screen says why nobody can hear you
+
 ## 8. One person, two phones
 
 - [ ] Both ring
 - [ ] After answering on one, the other stops within a few seconds
 - [ ] After signing out on one, only the other rings
+
+## 9. Starting, closing and signing in
+
+- [ ] iPhone, app fully closed and phone locked: "Decline" on the locked screen. Open the app right away. **It must not ring again for the same call**
+- [ ] The same with the app in the background
+- [ ] Tapping "Want to call back?" opens the friend's page, also when the app was closed
+- [ ] Tapping "used your invite" opens Friends
+- [ ] You stay signed in after closing the app, after restarting the phone, and after an update
+- [ ] iPhone: delete the app, install it again. You have to sign in again
+- [ ] Sign in with Apple, with the email hidden too. Sign in with Google
+- [ ] Delete an account that used Apple. The app is gone from iPhone Settings > your name > Sign in with Apple
+- [ ] A review account: it rings within two minutes, the practice friend picks up, "Keep talking?" works, and "Call now" works afterward
+
+## 10. Seeing, hearing and reading
+
+- [ ] VoiceOver: go through setup, Home, a friend's page and Settings. Everything has a name and the order makes sense
+- [ ] VoiceOver during a call: it says "Connecting", "On the line", "Keep talking?" and how the call ended
+- [ ] The largest text size, also under Accessibility: nothing is cut off, and every button can be reached
+- [ ] Reduce Motion: nothing moves on its own
+- [ ] Dark mode, a small iPhone, a large iPhone, and the app on an iPad (Apple's reviewers do that)
 
 ## The parts most likely to break
 

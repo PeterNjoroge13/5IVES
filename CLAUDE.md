@@ -1,6 +1,6 @@
 # Working on this app
 
-5ives, said "fives" (called "Ring" in the original brief, and the name may change again) is a daily, surprise, 5-minute call between two mutual friends. The full brief is in `docs/BRIEF.md`. Start with `docs/PROGRESS.md`.
+5ives, said "fives" (called "Ring" in the original brief, and the name may change again) is a daily, surprise, 5-minute call between two mutual friends. The full brief is in `docs/BRIEF.md`. Start with `docs/PROGRESS.md`. What's left for the App Store is in `docs/APP_STORE_READINESS.md`.
 
 ## Boundaries
 
@@ -42,6 +42,7 @@ Node 24.12+ and Java 21+ are required.
 - `npm run demo`: the whole app locally with eight demo people
 - `npm run typecheck`, `npm run lint`
 - `npm run build:site`: the public website. `npm run smoke -- --local`: outside checks against the running demo
+- `npm run preflight`: what is still missing for a store build. `npm run deploy` and EAS builds are for the owner only
 - `npm run test:unit`: pure logic. `npm run test:emulators`: rules and backend. `npm run test:e2e`: two browsers. The last two need the demo stopped
 
 ## Conventions

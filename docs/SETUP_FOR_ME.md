@@ -156,7 +156,7 @@ Run everything from the project's main folder. The project already includes the 
    npx firebase functions:secrets:set LIVEKIT_API_SECRET --project YOUR-PROJECT-ID
    ```
    The last two ask you to paste the value. Nothing appears while you paste. That's normal.
-4. Deploy:
+4. Deploy. (`npm run deploy -- --project YOUR-PROJECT-ID` does the same with checks before and after. The first time, the plain command is easier to follow.)
    ```
    npx firebase deploy --project YOUR-PROJECT-ID --only firestore:rules,firestore:indexes,functions,hosting
    ```
@@ -231,7 +231,7 @@ After you change anything in `brand.ts` or `app.config.ts`, run `npx expo prebui
 
 1. Create an account at [expo.dev](https://expo.dev).
 2. In `apps/mobile`, run `npx eas-cli login`, then `npx eas-cli init`. It creates a project and shows an ID. Add it to `.env.local` as `EAS_PROJECT_ID`.
-3. Run `npx eas-cli build:configure`. It creates `eas.json`.
+3. `eas.json` is already there, with a `preview` profile for your own phones and a `production` one for TestFlight and the App Store.
 4. EAS can't see the files Git ignores, so give it the values. On expo.dev, open your project's **Environment variables** and add every `EXPO_PUBLIC_` value and `EAS_PROJECT_ID`. Add `google-services.json` as a **file** variable called `GOOGLE_SERVICES_JSON`.
 5. Run `npx eas-cli device:create` and open the link on your iPhone to register it.
 6. Run `npx eas-cli build --profile preview --platform all`.
@@ -311,8 +311,7 @@ None of this is needed to use the app with your own phones.
 - **Contacts.** Apple [doesn't allow](https://developer.apple.com/app-store/review/guidelines/) building a database from contacts, or messaging them in bulk. The app does neither: numbers aren't kept, and people are asked one at a time. Say so in the review notes.
 - Apps with Google sign-in generally have to offer Sign in with Apple too. Keep both.
 - Apple also asks apps to cut the link with Apple when an account is deleted. The app does this, and needs the Services ID and second key from step 6 to be in Firebase.
-- If an upload is refused with **ITMS-90683** about a camera text, it's because the calling library contains camera code, although the app never uses it. Set `APP_STORE_CAMERA_TEXT` (there's an example in `.env.example`) and build again.
-- You'll be asked about encryption. Calls are encrypted with standard methods. Read Apple's questions and answer for yourself.
+- You'll be asked about encryption. [EXPORT_AND_LEGAL](app-store/EXPORT_AND_LEGAL.md) says what is true about the app. The answer is yours.
 
 **Google**
 
@@ -322,6 +321,25 @@ None of this is needed to use the app with your own phones.
 - **Deleting an account.** Google wants the in-app option and also [a web page](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) where people can ask for deletion without the app. Yours is `https://YOUR-PROJECT-ID.web.app/delete-account`.
 - **Testers.** A personal account created after 13 November 2023 needs [12 testers for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en-GB) before it can publish.
 - **Sign-in.** Play signs the app with its own key. Copy that key's SHA-1 from Play Console into Firebase, or Google sign-in will fail for people who install from the store.
+
+## From a working build to the App Store
+
+Do this after the first real calls work. Everything you paste or upload is in [`docs/app-store/`](app-store/).
+
+1. **Reviewers' sign-in.** In Firebase, open **Authentication > Sign-in method** and turn on **Email/Password**. Leave "Email link" off. Only the review accounts can use it, because the server turns everyone else away. Then run:
+   ```
+   npm run admin -- --project YOUR-PROJECT-ID review-open 30 YOUR-DOMAIN
+   ```
+   Keep the passwords in your private note. Sign in with the first one on a real iPhone and check that it rings within two minutes.
+2. **Ask the project what is missing.** `npm run preflight` lists it. It should end with "Ready to build".
+3. **Deploy** with `APNS_ENV=production`: `npm run deploy -- --project YOUR-PROJECT-ID`. It checks your settings, runs the tests, deploys, and looks at the result from outside. Add `--dry-run` to only see what it would do.
+4. **Make the app in App Store Connect.** Go to [appstoreconnect.apple.com](https://appstoreconnect.apple.com) > **Apps** > **+**. Choose iOS, your bundle ID, and any SKU, such as `app-1`. The name is in [LISTING](app-store/LISTING.md).
+5. **Build and upload.** One of:
+   - **EAS:** in `apps/mobile`, run `npx eas-cli build --profile production --platform ios`, then `npx eas-cli submit --platform ios`. It makes the certificates for you and counts the build number.
+   - **Your Mac:** in `apps/mobile`, run `npx expo prebuild --platform ios --clean` with your `.env.local` in place. Open the `.xcworkspace` in `ios`. Under **Signing & Capabilities**, tick **Automatically manage signing** and choose your team. Choose **Any iOS Device** at the top, then **Product > Archive**, then **Distribute App > App Store Connect**. For each new upload of the same version, raise `APP_BUILD_NUMBER` and run prebuild again. Apple needs Xcode 26 or later.
+6. **TestFlight.** The build shows up after some minutes. Answer the encryption question. Add yourself under **Internal Testing**, install it with the TestFlight app, and go through [DEVICE_TESTING](DEVICE_TESTING.md). Up to 100 people on your team can test with no review. Friends outside your team need a short review first.
+7. **Fill in the listing:** texts and age rating from [LISTING](app-store/LISTING.md), data questions from [PRIVACY_ANSWERS](app-store/PRIVACY_ANSWERS.md), the reviewer's notes from [REVIEW_NOTES](app-store/REVIEW_NOTES.md), and the pictures.
+8. **Submit for review.** Choose **Manually release this version**, so nothing goes live while you're asleep. After approval, run `review-close`.
 
 ## Known gaps
 
