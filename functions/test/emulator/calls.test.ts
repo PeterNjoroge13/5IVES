@@ -392,7 +392,8 @@ describe('talking', () => {
     }
     expect(new Set(endings.map((e) => JSON.stringify(e))).size).toBe(1);
     expect(endings[0]).toMatchObject({ status: 'ended', extended: false });
-  });
+    // Four calls. In each, both people answer at once, and the emulator can take 3 to 7 seconds to sort that out.
+  }, 60_000);
 
   it('a timer that is a moment early waits instead of being wasted', async () => {
     const id = await talking();
