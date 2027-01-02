@@ -61,6 +61,8 @@ const plugins: NonNullable<ExpoConfig['plugins']> = [
   ['@config-plugins/react-native-webrtc', { microphonePermission: microphoneText }],
   ['expo-notifications', { icon: image('notification-icon'), color: brand.colors.tomato }],
   'expo-apple-authentication',
+  // No Face ID text: the saved sign-in never asks for it.
+  ['expo-secure-store', { faceIDPermission: false }],
   ['expo-contacts', { contactsPermission: `${brand.name} checks which of your contacts are here, so you can add them. The numbers are compared once and not kept.` }],
   [
     'expo-image-picker',
