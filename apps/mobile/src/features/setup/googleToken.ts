@@ -27,3 +27,19 @@ export const googleToken = async (
   if (!idToken) throw new Error('Google sent no token');
   return idToken;
 };
+
+/** The parts of Google's Android library used here. */
+export interface PlayServices {
+  hasPlayServices(o: { showPlayServicesUpdateDialog: boolean }): Promise<boolean>;
+  signOut(): Promise<null>;
+  signIn(): Promise<{ type: 'success'; data: { idToken: string | null } } | { type: 'cancelled' }>;
+}
+/** On Android. Without forgetting the last account first, someone with two could never pick the other one. */
+export const playToken = async (google: PlayServices): Promise<string | null> => {
+  await google.hasPlayServices({ showPlayServicesUpdateDialog: true });
+  await google.signOut().catch(() => null);
+  const answer = await google.signIn();
+  if (answer.type === 'cancelled') return null;
+  if (!answer.data.idToken) throw new Error('Google sent no token');
+  return answer.data.idToken;
+};

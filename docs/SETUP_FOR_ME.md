@@ -136,7 +136,7 @@ In Firebase, open **Authentication > Sign-in method**.
    ```
    Copy the line that starts with `SHA1`. In Firebase, open your Android app's settings and press **Add fingerprint**. Then download `google-services.json` again.
 
-   Google sign-in on Android is the least certain part of sign-in. See "Known gaps" at the end.
+   Without this, Google sign-in on Android fails with `DEVELOPER_ERROR`. Google Play signs the app again with its own key, so once it's there, add that SHA-1 too. It's in Play Console under **App signing**.
 
 ## 7. Put the server online
 
@@ -351,7 +351,6 @@ Do this after the first real calls work. Everything you paste or upload is in [`
 
 ## Known gaps
 
-- **Google sign-in on Android** may need a separate Android client ID, and Expo now recommends a different library for it. Test this early. Until it works, use an iPhone or ask Claude Code to switch the library.
 - **Someone who installs the app from an invite has to open the link again.** The stores don't pass it along. The invite page tells them.
 - **Fake apps.** Firebase App Check, which proves a request comes from the real app, needs Firebase's native library and isn't set up. Every request still needs a sign-in, is checked, and is limited.
 - **Contact names and numbers have only been read from a pretend address book.** Try it on both phones.
@@ -367,4 +366,5 @@ Do this after the first real calls work. Everything you paste or upload is in [`
 | `... is not set` in the function logs | That setting is missing from `functions/.env`, or the secret wasn't saved. Fix it and deploy again |
 | CocoaPods can't find `LiveKitWebRTC` | Run `npx expo prebuild --clean`, then build again |
 | The app says the local stand-ins only work with the emulators | Set the three values at the start of step 9 |
+| `DEVELOPER_ERROR` when signing in with Google on Android | The SHA-1 from step 6 is missing in Firebase, or belongs to another key |
 | Android never rings | Check that `google-services.json` was in `apps/mobile` when you built |
