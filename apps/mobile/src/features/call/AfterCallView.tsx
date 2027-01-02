@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { firstName } from '../../lib/format';
 import { haptics } from '../../lib/haptics';
 import { ids } from '../../lib/testIds';
-import { Avatar, Button, Field, LinkButton, Rings, Screen, space, Txt, WEEK_LANDS_MS, Weeks } from '../../ui';
+import { Avatar, Button, Field, LinkButton, Rings, Screen, space, Txt, useSpoken, WEEK_LANDS_MS, Weeks } from '../../ui';
 import type { CallFace } from './IncomingView';
 
 const weeksLine = (n: number) => (n === 1 ? "That's one week." : `${n} weeks in a row`);
@@ -33,6 +33,8 @@ export const AfterCallView = ({ friend, call, together = null, note = '', canTry
   const [saving, setSaving] = useState(false);
   const [noteError, setNoteError] = useState<string | null>(null);
   const name = firstName(friend.name);
+  const outcome = talked ? `You and ${name} talked for ${talkedFor(call.durationSeconds)}.` : "Didn't line up this time.";
+  useSpoken(outcome);
 
   useEffect(() => {
     if (!weeks) return;
@@ -72,7 +74,7 @@ export const AfterCallView = ({ friend, call, together = null, note = '', canTry
         <Rings mode={talked ? 'touching' : 'parted'} size={writing ? 96 : 150} photo={(size) => <Avatar {...friend} size={size} />} />
         <View aria-live="polite" accessibilityLiveRegion="polite" style={{ marginTop: space.xl }}>
           <Txt v="title" testID={ids.call.outcome}>
-            {talked ? `You and ${name} talked for ${talkedFor(call.durationSeconds)}.` : "Didn't line up this time."}
+            {outcome}
           </Txt>
           {moment ? <Txt c="soft" style={{ marginTop: space.s }} testID={ids.call.moment}>{moment}</Txt> : null}
           {weeks ? (

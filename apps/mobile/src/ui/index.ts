@@ -9,5 +9,6 @@ export * from './Screen';
 export * from './states';
 export * from './theme';
 export * from './Txt';
+export * from './useSpoken';
 export * from './useTheme';
 export * from './Weeks';

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Text, type StyleProp, type TextProps, type TextStyle } from 'react-native';
 import { type, type Palette, type TypeStyle } from './theme';
+import { useSpoken } from './useSpoken';
 import { useColors } from './useTheme';
 
 /** Shrinks a big name just enough that its longest word stays on one line. */
@@ -27,6 +28,7 @@ export const Txt = ({
   children: ReactNode;
 }) => {
   const colors = useColors();
+  useSpoken(rest.role === 'alert' && typeof children === 'string' ? children : null);
   return (
     <Text
       {...(v === 'hero' || v === 'title' ? { role: 'heading' as const, 'aria-level': 1 } : v === 'heading' ? { role: 'heading' as const, 'aria-level': 2 } : {})}

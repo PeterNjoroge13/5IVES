@@ -23,6 +23,7 @@
     "test:sound": "node e2e/sound-test.mjs",
     "build:site": "node --env-file-if-exists=site/.env scripts/build-site.mjs",
     "admin": "node scripts/admin.mjs",
+    "deploy": "node scripts/deploy.mjs",
     "preflight": "node scripts/preflight.mjs",
     "smoke": "node scripts/smoke.mjs",
     "check": "npm run typecheck && npm run lint && npm run test"
