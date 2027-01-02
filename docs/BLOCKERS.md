@@ -8,7 +8,6 @@ Whether a locked phone rings can only be checked on real phones, with real Apple
 
 | What | Why it can't be done here | Where |
 |---|---|---|
-| Bundle ID and support email | They're yours to choose, and the bundle ID is permanent. `com.peternjoroge.friendcall` was suggested | `packages/shared/src/brand.ts` |
 | Firebase, LiveKit and Apple accounts | Accounts, terms and payment | `SETUP_FOR_ME.md` |
 | Legal review | Needs someone qualified | `app-store/EXPORT_AND_LEGAL.md` |
 | Testing on two phones | No phones here | `DEVICE_TESTING.md` |

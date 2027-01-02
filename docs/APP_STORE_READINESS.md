@@ -14,7 +14,7 @@ Last updated 2027-01-02. What stands between this app and the App Store, most im
 
 ## What you have to do, in order
 
-1. Choose the bundle ID and a support email, in `packages/shared/src/brand.ts`. The bundle ID can never change after the first upload
+1. Done: the bundle ID and support email are chosen, in `packages/shared/src/brand.ts`. The bundle ID can never change after the first upload
 2. Set up Firebase, LiveKit and Apple: [SETUP_FOR_ME](SETUP_FOR_ME.md), steps 2 to 8
 3. Put the app on two phones and go through [DEVICE_TESTING](DEVICE_TESTING.md). Expect to find problems
 4. Have someone qualified read the privacy policy, the terms and [EXPORT_AND_LEGAL](app-store/EXPORT_AND_LEGAL.md)
@@ -44,7 +44,7 @@ Last updated 2027-01-02. What stands between this app and the App Store, most im
 | What | Status | Proof, or what is missing |
 |---|---|---|
 | Reviewers can try a call (2.1) | Done on the server. Needs a phone | `review.test.ts`, [REVIEW_NOTES](app-store/REVIEW_NOTES.md). No way around sign-in: `review-sign-in.test.ts` |
-| Filter, report, block, contact (1.2) | Done | `decency.test.ts`, `care.test.ts`, `people.test.ts`. The contact address is still a placeholder |
+| Filter, report, block, contact (1.2) | Done | `decency.test.ts`, `care.test.ts`, `people.test.ts` |
 | Someone answers reports within a day (1.2) | Needs you | `npm run admin -- reports`, and an email alert from [RUNNING](RUNNING.md) |
 | Delete the account in the app (5.1.1) | Done. The Apple part needs a phone | `people.test.ts`, `account.spec.ts` |
 | Sign in with Apple next to Google (4.8) | Needs a phone | The buttons now look the way Apple and Google require. Ours was yellow, and Apple allows only black or white |
