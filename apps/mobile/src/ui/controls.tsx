@@ -13,8 +13,8 @@ export const Button = ({
 }: {
   label: string;
   onPress: () => void;
-  /** main: lamp yellow, one per screen. quiet: outlined. danger: can't be undone. */
-  kind?: 'main' | 'quiet' | 'danger';
+  /** main: lamp yellow, one per screen. quiet: outlined. danger: can't be undone. apple: only for signing in with Apple. */
+  kind?: 'main' | 'quiet' | 'danger' | 'apple';
   icon?: Icon;
   busy?: boolean;
   disabled?: boolean;
@@ -22,7 +22,7 @@ export const Button = ({
   hint?: string;
 }) => {
   const c = useColors();
-  const [bg, fg] = kind === 'main' ? [c.lamp, c.onLamp] : kind === 'danger' ? [c.danger, c.onDanger] : ['transparent', c.text];
+  const [bg, fg] = kind === 'main' ? [c.lamp, c.onLamp] : kind === 'danger' ? [c.danger, c.onDanger] : kind === 'apple' ? [c.apple, c.onApple] : ['transparent', c.text];
   const off = disabled || busy;
   return (
     <Pressable

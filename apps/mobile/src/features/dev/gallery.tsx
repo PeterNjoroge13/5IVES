@@ -2,7 +2,7 @@ import { addDays, AVAILABILITY_PRESETS, everyDay, localDate, NO_FEED, type CallD
 import type { ReactNode } from 'react';
 import type { Friend } from '../../lib/data';
 import { ids } from '../../lib/testIds';
-import { AppleMark, Button, Confirm, ErrorScreen, Loading, Screen, Txt } from '../../ui';
+import { AppleMark, GoogleMark, Button, Confirm, ErrorScreen, Loading, Screen, Txt } from '../../ui';
 import { UpdateView } from '../UpdateGate';
 import { AfterCallView } from '../call/AfterCallView';
 import { IncomingView } from '../call/IncomingView';
@@ -194,7 +194,7 @@ export const GALLERY: Record<string, () => ReactNode> = {
   confirm: () => <Screen testID={ids.screen.gallery}><Txt>Behind the dialog</Txt><Confirm open title="Block Marcus?" body="Marcus can't call you or send you another invite. Marcus isn't told. You can undo this in Settings." confirm="Block" danger onConfirm={none} onClose={none} /></Screen>,
   help: () => <LegalView page="support" onBack={none} />,
   'review-sign-in': () => <ReviewSignInView onBack={none} onSignIn={soon} />,
-  'live-sign-in': () => <LiveSignInView buttons={<Button label="Continue with Apple" icon={AppleMark} onPress={none} testID={ids.signIn.apple} />} onBack={none} onTerms={none} onPrivacy={none} onReview={none} />,
+  'live-sign-in': () => <LiveSignInView buttons={<><Button label="Continue with Apple" kind="apple" icon={AppleMark} onPress={none} testID={ids.signIn.apple} /><Button label="Continue with Google" kind="quiet" icon={GoogleMark} onPress={none} testID={ids.signIn.google} /></>} onBack={none} onTerms={none} onPrivacy={none} onReview={none} />,
   privacy: () => <LegalView page="privacy" onBack={none} />,
   terms: () => <LegalView page="terms" onBack={none} />,
   'landing-valid': () => landing({ kind: 'valid', name: 'Maya Okafor', photoURL: null }),

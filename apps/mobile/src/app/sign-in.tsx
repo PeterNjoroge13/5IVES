@@ -45,8 +45,8 @@ const Live = () => {
       onPrivacy={() => router.push('/privacy')}
       buttons={
         <>
-          {apple ? <Button label="Continue with Apple" icon={AppleMark} busy={busy === 'apple'} disabled={!!busy} onPress={() => void run('apple', apple)} testID={ids.signIn.apple} /> : null}
-          {google ? <Button label="Continue with Google" kind={apple ? 'quiet' : 'main'} icon={GoogleMark} busy={busy === 'google'} disabled={!!busy} onPress={() => void run('google', google)} testID={ids.signIn.google} /> : null}
+          {apple ? <Button label="Continue with Apple" kind="apple" icon={AppleMark} busy={busy === 'apple'} disabled={!!busy} onPress={() => void run('apple', apple)} testID={ids.signIn.apple} /> : null}
+          {google ? <Button label="Continue with Google" kind="quiet" icon={GoogleMark} busy={busy === 'google'} disabled={!!busy} onPress={() => void run('google', google)} testID={ids.signIn.google} /> : null}
           {!apple && !google ? <Txt>Sign-in isn&apos;t set up in this version yet.</Txt> : null}
         </>
       }
